@@ -1,41 +1,6 @@
 {
-  "totalContributions": 10270,
+  "totalContributions": 10271,
   "contributions": [
-    {
-      "date": "2025-11-23",
-      "count": 12,
-      "level": 1
-    },
-    {
-      "date": "2025-11-24",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-11-25",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-11-26",
-      "count": 1,
-      "level": 1
-    },
-    {
-      "date": "2025-11-27",
-      "count": 1,
-      "level": 1
-    },
-    {
-      "date": "2025-11-28",
-      "count": 8,
-      "level": 1
-    },
-    {
-      "date": "2025-11-29",
-      "count": 2,
-      "level": 1
-    },
     {
       "date": "2025-11-30",
       "count": 20,
@@ -1854,6 +1819,11 @@
     {
       "date": "2026-11-28",
       "count": 2,
+      "level": 1
+    },
+    {
+      "date": "2026-11-29",
+      "count": 1,
       "level": 1
     }
   ]
