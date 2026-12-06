@@ -2,8 +2,8 @@
 import type { CSSProperties } from 'react';
 import { ACCENT, AMBER, ANIM, caption, CoverFrame, GREEN, label, LINE, LINE_SOFT, mono, Panel, ROSE, Tag, TEXT, TEXT_MUTED, type CoverComponent } from '../shared';
 
-const INK = '#0b0f17';
-const PAPER = '#f2f4f8';
+const INK = '#FFFFFF';
+const PAPER = '#0B1426';
 
 /* Nine terraced parcels tiling a 352x232 box, in local coordinates. */
 const FIELDS: [string, string, number][] = [
@@ -167,7 +167,7 @@ const WeightBlend: CoverComponent = ({ uid, title, className }) => (
 
     <rect x={72} y={64} width={188} height={36} rx={4} fill={ACCENT} fillOpacity={0.12} stroke={ACCENT} strokeOpacity={0.5} strokeWidth={1.25} />
     <rect x={192} y={64} width={188} height={36} rx={4} fill={GREEN} fillOpacity={0.12} stroke={GREEN} strokeOpacity={0.5} strokeWidth={1.25} />
-    <rect x={192} y={64} width={68} height={36} fill="#fff" fillOpacity={0.06} />
+    <rect x={192} y={64} width={68} height={36} fill="#0B1426" fillOpacity={0.06} />
     <text {...label} x={132} y={86} textAnchor="middle" fill={ACCENT}>window A</text>
     <text {...caption} x={226} y={86} textAnchor="middle">overlap</text>
     <text {...label} x={320} y={86} textAnchor="middle" fill={GREEN}>window B</text>

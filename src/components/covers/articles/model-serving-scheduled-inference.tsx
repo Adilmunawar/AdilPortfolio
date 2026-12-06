@@ -2,7 +2,7 @@
 import type { CSSProperties } from 'react';
 import { ACCENT, AMBER, ANIM, caption, CoverFrame, delay, Edge, GREEN, label, LINE, mono, NODE_FILL, Panel, ROSE, Tag, TEXT, TEXT_MUTED, type CoverComponent } from '../shared';
 
-const WHITE = '#f2f4f8';
+const WHITE = '#0B1426';
 
 const ON = 'msi-on';
 const DONE = 'msi-done';
@@ -14,7 +14,7 @@ const STYLE = `
 .msi-go{opacity:0}
 .msi-hid{opacity:0}
 .msi-draw{stroke-dasharray:1}
-@media (hover:hover) and (min-width:768px){
+@media all{
 .cover-live .msi-on{animation:msi-on 12s linear infinite both}
 .cover-live .msi-done{animation:msi-done 12s linear infinite both}
 .cover-live .msi-go{animation:msi-go 12s linear infinite both}

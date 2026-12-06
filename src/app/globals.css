@@ -8,31 +8,31 @@
 /* ------------------------------------------------------------------ */
 @layer base {
   :root {
-    --background: 220 35% 7%;           /* #0b0f17 bg-0 */
-    --foreground: 220 30% 96%;          /* #f2f4f8 text-primary */
-    --card: 222 33% 10%;                /* #111622 bg-1 */
-    --card-foreground: 220 30% 96%;
-    --popover: 222 33% 10%;
-    --popover-foreground: 220 30% 96%;
-    --primary: 220 30% 96%;
-    --primary-foreground: 220 35% 7%;
-    --secondary: 222 30% 13%;           /* #171d2b bg-2 */
-    --secondary-foreground: 220 30% 96%;
-    --muted: 222 30% 13%;
-    --muted-foreground: 219 17% 69%;    /* #a4adbe text-secondary */
-    --accent: 216 100% 50%;             /* #0066ff */
+    --background: 216 33% 97%;          /* #F6F8FB bg-0 */
+    --foreground: 220 55% 10%;          /* #0B1426 ink */
+    --card: 0 0% 100%;
+    --card-foreground: 220 55% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 55% 10%;
+    --primary: 224 100% 56%;            /* #1F5EFF */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 216 33% 96%;
+    --secondary-foreground: 220 55% 10%;
+    --muted: 216 33% 96%;
+    --muted-foreground: 218 14% 41%;    /* #5B6678 */
+    --accent: 224 100% 56%;
     --accent-foreground: 0 0% 100%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 0 0% 100% / 0.1;
-    --input: 0 0% 100% / 0.1;
-    --ring: 216 100% 50%;
-    --radius: 0.5rem;
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 30% 91%;
+    --input: 220 30% 91%;
+    --ring: 224 100% 56%;
+    --radius: 0.75rem;
 
-    /* Legacy var() names, re-pointed at the ladder. */
-    --cyber-dark: #111622;
-    --cyber-gray: #171d2b;
-    --vivid-blue: #0066ff;
+    /* Legacy var() names, re-pointed at the light ladder. */
+    --cyber-dark: #FFFFFF;
+    --cyber-gray: #F2F5FA;
+    --vivid-blue: #1F5EFF;
   }
 }
 
@@ -49,12 +49,12 @@
     text-rendering: optimizeLegibility;
   }
   ::selection {
-    background: rgba(0, 102, 255, 0.35);
-    color: #f2f4f8;
+    background: #1F5EFF;
+    color: #ffffff;
   }
   /* One focus treatment for every interactive element. */
   :where(a, button, [role="button"], input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 2px solid rgba(0, 102, 255, 0.45);
+    outline: 2px solid #1F5EFF;
     outline-offset: 2px;
   }
 }

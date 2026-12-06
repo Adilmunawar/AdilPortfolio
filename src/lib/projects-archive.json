@@ -1,0 +1,246 @@
+[
+  {
+    "id": "hrnet-w48-kishtwar",
+    "slug": "hrnet-w48-kishtwar",
+    "published": false,
+    "title": "HRNet-W48 Field Boundary Delineation, Kishtwar",
+    "category": "Agri-Tech & Geospatial",
+    "kind": "model",
+    "client": "Zaraat Dost Private Limited",
+    "domain": "Agri-Tech",
+    "year": null,
+    "description": "Semantic segmentation of agricultural parcel boundaries from high-resolution satellite imagery of the Kishtwar region, using an HRNet-W48 backbone that keeps full-resolution feature maps so thin field edges survive downsampling. Trained with a boundary-aware loss on digitised reference parcels, with tiled and overlap-stitched inference, morphological cleanup and vectorisation of the boundary raster into GIS-ready polygons.",
+    "tech": [
+      "PyTorch",
+      "HRNet-W48",
+      "Rasterio",
+      "GDAL",
+      "GeoPandas",
+      "QGIS"
+    ],
+    "github": null,
+    "live": null,
+    "highlight": true,
+    "spec": {
+      "architecture": "HRNet-W48",
+      "task": "Field Boundary Segmentation",
+      "framework": "PyTorch"
+    }
+  },
+  {
+    "id": "jarvis",
+    "slug": "jarvis",
+    "published": false,
+    "title": "Jarvis Voice AI Assistant",
+    "category": "Machine Learning",
+    "kind": "repo",
+    "client": null,
+    "domain": "Product",
+    "year": null,
+    "description": "Modular Python assistant built around speech-to-text and text-to-speech, with a central router that dispatches voice commands to automation, web, scheduling and computer-vision modules.",
+    "tech": [
+      "Python",
+      "Speech Recognition",
+      "OpenCV",
+      "Selenium"
+    ],
+    "github": "https://github.com/Adilmunawar/Jarvis",
+    "live": null,
+    "highlight": false,
+    "spec": {
+      "architecture": "STT → Router → Skills",
+      "task": "Voice Agent",
+      "framework": "Python"
+    }
+  },
+  {
+    "id": "adigon",
+    "slug": "adigon",
+    "published": false,
+    "title": "AdiGon AI Assistant",
+    "category": "LLM & Agents",
+    "kind": "product",
+    "client": null,
+    "domain": "Product",
+    "year": null,
+    "image": "/adigon.jpg",
+    "description": "Conversational assistant that understands multi-format inputs (PDF, code, documents), with built-in voice recognition, a developer mode and Markdown rendering on a Supabase backend.",
+    "tech": [
+      "TypeScript",
+      "React",
+      "Gemini",
+      "Supabase"
+    ],
+    "github": "https://github.com/Adilmunawar/AdiGon-AI",
+    "live": "https://adigon.vercel.app",
+    "highlight": false
+  },
+  {
+    "id": "adihunt",
+    "slug": "adihunt",
+    "published": false,
+    "title": "AdiHunt SEO Content Intelligence",
+    "category": "LLM & Agents",
+    "kind": "product",
+    "client": null,
+    "domain": "Product",
+    "year": null,
+    "description": "AI SEO platform generating long-form optimised articles with keyword research, competitor analysis and technical audits, plus content planning and team collaboration.",
+    "tech": [
+      "React",
+      "TypeScript",
+      "Gemini",
+      "Supabase"
+    ],
+    "github": "https://github.com/Adilmunawar/AdiHunt",
+    "live": "https://adihunt.vercel.app",
+    "highlight": false,
+    "spec": {
+      "architecture": "LLM Content Pipeline",
+      "task": "SEO Generation",
+      "framework": "Gemini"
+    }
+  },
+  {
+    "id": "adiflux",
+    "slug": "adiflux",
+    "published": false,
+    "title": "AdiFlux Image Generator",
+    "category": "Products",
+    "kind": "product",
+    "client": null,
+    "domain": "Product",
+    "year": null,
+    "image": "/adiflux.jpg",
+    "description": "Text-to-image generation web app with no login required, built on Google's Genkit framework with a streamlined component-based Next.js interface.",
+    "tech": [
+      "Next.js",
+      "Genkit",
+      "Gemini",
+      "Firebase"
+    ],
+    "github": "https://github.com/Adilmunawar/AdiFlux",
+    "live": "https://adiflux.vercel.app",
+    "highlight": false
+  },
+  {
+    "id": "adimage",
+    "slug": "adimage",
+    "published": false,
+    "title": "AdiMage AI Photo Editor",
+    "category": "Products",
+    "kind": "product",
+    "client": null,
+    "domain": "Product",
+    "year": null,
+    "description": "AI photo editing tool for object removal, background replacement and detail upscaling with template-based workflows, built on Google's GenAI SDK.",
+    "tech": [
+      "React",
+      "TypeScript",
+      "Google GenAI"
+    ],
+    "github": "https://github.com/Adilmunawar/AdiMage",
+    "live": "https://adimage.vercel.app",
+    "highlight": false,
+    "spec": {
+      "architecture": "Generative Editing",
+      "task": "Image Enhancement",
+      "framework": "GenAI SDK"
+    }
+  },
+  {
+    "id": "adify",
+    "slug": "adify",
+    "published": false,
+    "title": "AdiFy AI Resume Builder",
+    "category": "LLM & Agents",
+    "kind": "product",
+    "client": null,
+    "domain": "Product",
+    "year": null,
+    "image": "/adify.jpg",
+    "description": "AI-assisted resume builder with content refinement and professional templates, powered by Gemini through Genkit, including image cropping and export tooling.",
+    "tech": [
+      "Next.js",
+      "Genkit",
+      "Gemini",
+      "Firebase"
+    ],
+    "github": "https://github.com/Adilmunawar/AdiFy",
+    "live": "https://adifyai.vercel.app",
+    "highlight": false
+  },
+  {
+    "id": "aditron",
+    "slug": "aditron",
+    "published": false,
+    "title": "Aditron Social Chat",
+    "category": "Products",
+    "kind": "product",
+    "client": null,
+    "domain": "Product",
+    "year": null,
+    "image": "/aditron.jpg",
+    "description": "Real-time social chat application with emoji support and OTP/QR utilities on a Supabase realtime backend.",
+    "tech": [
+      "React",
+      "TypeScript",
+      "Supabase",
+      "Realtime"
+    ],
+    "github": "https://github.com/Adilmunawar/aditrondev",
+    "live": "https://aditron.vercel.app",
+    "highlight": false
+  },
+  {
+    "id": "nureh",
+    "slug": "nureh",
+    "published": false,
+    "title": "NUREH E-Commerce Storefront",
+    "category": "Products",
+    "kind": "product",
+    "client": null,
+    "domain": "Product",
+    "year": null,
+    "description": "Clothing storefront optimised for fast loads with LCP asset preloading and layout-shift prevention, featuring video reels, a cart drawer and product carousels.",
+    "tech": [
+      "React",
+      "Vite",
+      "Vanilla CSS"
+    ],
+    "github": "https://github.com/Adilmunawar/Nureh",
+    "live": "https://nureh.pk",
+    "highlight": false,
+    "spec": {
+      "architecture": "Static Storefront",
+      "task": "E-Commerce",
+      "framework": "React + Vite"
+    }
+  },
+  {
+    "id": "federals",
+    "slug": "federals",
+    "published": false,
+    "title": "Federals.live News CMS",
+    "category": "Products",
+    "kind": "product",
+    "client": null,
+    "domain": "Product",
+    "year": null,
+    "description": "Production news CMS with a Markdown editor, SEO tooling, breaking-news ticker and a role-secured admin portal backed by Supabase row-level security.",
+    "tech": [
+      "React",
+      "Vite",
+      "Supabase",
+      "PostgreSQL"
+    ],
+    "github": "https://github.com/Adilmunawar/Federals.live",
+    "live": "https://federals-live.vercel.app",
+    "highlight": false,
+    "spec": {
+      "architecture": "Headless CMS",
+      "task": "Publishing",
+      "framework": "React + Supabase"
+    }
+  }
+]

@@ -2,7 +2,7 @@
 import type { CSSProperties } from 'react';
 import { ACCENT, AMBER, ANIM, caption, CoverFrame, Edge, GREEN, label, LINE_SOFT, mono, NODE_FILL_2, Panel, ROSE, Tag, TEXT_MUTED, type CoverComponent } from '../shared';
 
-const INK = '#0b0f17';
+const INK = '#FFFFFF';
 
 /* Windows are fractions of one loop (--mcp-t): hop 5%, travel 10%, long 30%, on 60% with strokes drawing over the first 20%. */
 const STYLE = `
@@ -11,7 +11,7 @@ const STYLE = `
 @keyframes mcp-travel { 0% { offset-distance: 0%; opacity: 0; } 1% { opacity: 1; } 9% { opacity: 1; } 10% { offset-distance: 100%; opacity: 0; } 100% { offset-distance: 100%; opacity: 0; } }
 @keyframes mcp-long { 0% { offset-distance: 0%; opacity: 0; } 2% { opacity: 1; } 28% { opacity: 1; } 30% { offset-distance: 100%; opacity: 0; } 100% { offset-distance: 100%; opacity: 0; } }
 .mcp-on, .mcp-hop, .mcp-travel, .mcp-long { opacity: 0; }
-@media (hover: hover) and (min-width: 768px) {
+@media all{
   .cover-live .mcp-on { animation: mcp-on var(--mcp-t, 10s) linear infinite; }
   .cover-live .mcp-hop { animation: mcp-hop var(--mcp-t, 10s) linear infinite; }
   .cover-live .mcp-travel { animation: mcp-travel var(--mcp-t, 10s) linear infinite; }

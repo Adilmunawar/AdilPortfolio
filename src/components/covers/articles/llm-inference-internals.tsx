@@ -2,7 +2,7 @@
 import type { CSSProperties } from 'react';
 import { ACCENT, AMBER, ANIM, caption, CoverFrame, delay, Edge, GREEN, LINE, LINE_SOFT, mono, NODE_FILL, NODE_FILL_2, Panel, ROSE, Tag, TEXT_MUTED, type CoverComponent } from '../shared';
 
-const PAPER = '#f2f4f8';
+const PAPER = '#0B1426';
 
 const GATE = 'lii-gate';
 const GO = 'lii-go';
@@ -14,7 +14,7 @@ const STYLE = `
 .lii-run{transform:translateX(1px)}
 .lii-cur{opacity:0}
 .lii-draw{stroke-dasharray:1}
-@media (hover:hover) and (min-width:768px){
+@media all{
 .cover-live .lii-gate{animation:lii-gate 12s linear infinite both}
 .cover-live .lii-go{animation:lii-go 12s linear infinite}
 .cover-live .lii-run{animation:lii-run 12s linear infinite}

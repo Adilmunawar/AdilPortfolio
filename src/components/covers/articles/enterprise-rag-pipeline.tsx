@@ -2,12 +2,12 @@
 import type { CSSProperties } from 'react';
 import { ACCENT, AMBER, ANIM, caption, CoverFrame, delay, Edge, GREEN, label, LINE, LINE_SOFT, mono, NODE_FILL, Panel, ROSE, Tag, TEXT, TEXT_MUTED, type CoverComponent } from '../shared';
 
-const WHITE = '#f2f4f8';
+const WHITE = '#0B1426';
 
 const ERP_CSS = `
 .erp-hop, .erp-far, .erp-live { opacity: 0; }
 .erp-grow { transform-box: fill-box; transform-origin: left center; }
-@media (hover: hover) and (min-width: 768px) {
+@media all{
   .cover-live .erp-hop { animation: erp-hop var(--erp-t, 10s) linear infinite both; }
   .cover-live .erp-far { animation: erp-far var(--erp-t, 10s) linear infinite both; }
   .cover-live .erp-show, .cover-live .erp-live { animation: erp-show var(--erp-t, 10s) ease-in-out infinite both; }
@@ -70,7 +70,7 @@ function Verifying({ x, y, w, ms, text }: { x: number; y: number; w: number; ms:
   );
 }
 
-function Bar({ x, y, w, h = 4, fill = '#fff', o = 0.18, grow, ms = 0 }: { x: number; y: number; w: number; h?: number; fill?: string; o?: number; grow?: boolean; ms?: number }) {
+function Bar({ x, y, w, h = 4, fill = '#0B1426', o = 0.18, grow, ms = 0 }: { x: number; y: number; w: number; h?: number; fill?: string; o?: number; grow?: boolean; ms?: number }) {
   return <rect x={x} y={y} width={w} height={h} rx={h / 2} fill={fill} fillOpacity={o} className={grow ? 'erp-grow' : undefined} style={grow ? delay(ms) : undefined} />;
 }
 

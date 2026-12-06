@@ -3,13 +3,13 @@ import type { CSSProperties } from 'react';
 import type { CoverComponent } from '../shared';
 import { ACCENT, ACCENT_DEEP, AMBER, ANIM, CoverFrame, Edge, GREEN, LINE, LINE_SOFT, NODE_FILL, NODE_FILL_2, Panel, ROSE, TEXT, TEXT_MUTED, Tag, caption, label, mono } from '../shared';
 
-const BRIGHT = '#f2f4f8';
+const BRIGHT = '#0B1426';
 const band = (x: number, y: number, w: number) => `M${x} ${y + 8}q0-8 8-8h${w - 16}q8 0 8 8v16H${x}z`;
 
 const CSS = `
 .mlc-hop,.mlc-run,.mlc-on{opacity:0}
 .mlc-in{transform-box:fill-box;transform-origin:left center}
-@media (hover:hover) and (min-width:768px){
+@media all{
 .cover-live .mlc-hop{animation:mlc-hop 10s linear infinite both}
 .cover-live .mlc-run{animation:mlc-run 10s linear infinite both}
 .cover-live .mlc-on{animation:mlc-on 10s linear infinite both}
@@ -54,7 +54,7 @@ const CropYield: CoverComponent = ({ uid, title, className }) => (
         <g key={name}>
           {i > 0 && <path d={`M48 ${cy - 10}h152`} stroke={LINE_SOFT} />}
           <text {...mono} x="52" y={cy + 3} fontSize={8}>{name}</text>
-          <rect x="136" y={cy - 2} width={w} height="4" rx="2" fill="#fff" fillOpacity={0.18} />
+          <rect x="136" y={cy - 2} width={w} height="4" rx="2" fill="#0B1426" fillOpacity={0.18} />
         </g>
       );
     })}
@@ -132,7 +132,7 @@ const CONV: [number, number, number, number, string][] = [[168, 112, 40, 80, '64
 const CLASSES: [string, number][] = [['cropland', 0.82], ['water', 0.06], ['urban', 0.04], ['forest', 0.08]];
 const STAGE_AT = [2200, 4000, 5800];
 
-const CnnLandcover: CoverComponent = ({ uid, title, className }) => (
+const LandcoverClassification: CoverComponent = ({ uid, title, className }) => (
   <CoverFrame uid={uid} title={title} className={className} glow={[280, 160, 180]}>
     {STYLE}
     <text {...caption} x="40" y="48">Multispectral patch</text>
@@ -152,7 +152,7 @@ const CnnLandcover: CoverComponent = ({ uid, title, className }) => (
 
     <Edge d="M136 152h24" uid={uid} />
     <Pulse d="M128 152H176" ms={1400} />
-    <text {...caption} x="256" y="88" textAnchor="middle">ResNet backbone</text>
+    <text {...caption} x="256" y="88" textAnchor="middle">Shared backbone</text>
     {CONV.map(([x, y, w, h, ch], b) => (
       <g key={ch}>
         {Array.from({ length: b + 2 }, (_, s) => (
@@ -174,9 +174,9 @@ const CnnLandcover: CoverComponent = ({ uid, title, className }) => (
     <rect x={376} y={136} width={40} height={32} rx={8} fill={ACCENT} fillOpacity={0.14} stroke={ACCENT} strokeOpacity={0.8} className="mlc-on" style={at(7600)} />
     <Edge d="M416 152h20" uid={uid} />
     <Pulse d="M408 152H456" ms={7700} />
-    <Tag x={168} y={248} text="4-band stem" tone="amber" />
-    <Tag x={256} y={248} text="focal loss" tone="rose" />
-    <Tag x={336} y={248} text="ImageNet init" />
+    <Tag x={168} y={248} text="all bands" tone="amber" />
+    <Tag x={256} y={248} text="rare classes" tone="rose" />
+    <Tag x={344} y={248} text="class report" />
 
     <Panel x={440} y={64} w={160} h={176} />
     <Tag x={452} y={76} text="softmax" tone="accent" />
@@ -187,7 +187,7 @@ const CnnLandcover: CoverComponent = ({ uid, title, className }) => (
         <g key={name}>
           <text {...mono} x="452" y={y} fontSize={8} fill={top ? BRIGHT : TEXT_MUTED}>{name}</text>
           <text {...mono} x="588" y={y} fontSize={8} textAnchor="end" fill={top ? ACCENT : TEXT_MUTED} className="mlc-in" style={at(8500 + i * 100)}>{p.toFixed(2)}</text>
-          <rect x="452" y={y + 6} width="136" height="6" rx="3" fill="#fff" fillOpacity={0.06} />
+          <rect x="452" y={y + 6} width="136" height="6" rx="3" fill="#0B1426" fillOpacity={0.06} />
           <rect x="452" y={y + 6} width={136 * p} height="6" rx="3" fill={top ? ACCENT : TEXT_MUTED} fillOpacity={top ? 0.9 : 0.6} className="mlc-in" style={at(8500 + i * 100, SX)} />
         </g>
       );
@@ -196,14 +196,14 @@ const CnnLandcover: CoverComponent = ({ uid, title, className }) => (
   </CoverFrame>
 );
 
-/* NDVI curve with stage markers -> unrolled LSTM cells -> reconstruction-error strip with one spike. */
+/* NDVI curve with stage markers -> unrolled sequence cells -> reconstruction-error strip with one spike. */
 const NDVI = [176, 174, 168, 152, 128, 108, 96, 100, 112, 132, 152, 166, 174];
 const STAGES: [number, string, 'green' | 'amber' | 'rose', string, number][] = [[3, 'emergence', 'green', GREEN, 750], [6, 'peak', 'amber', AMBER, 1500], [10, 'senescence', 'rose', ROSE, 2500]];
 const ERR = [8, 10, 6, 12, 8, 10, 48, 12, 8, 6, 10];
 const PTS = NDVI.map((y, i) => `${56 + i * 20} ${y}`);
 const CELLS = [48, 120, 192, 264];
 
-const LstmPhenology: CoverComponent = ({ uid, title, className }) => (
+const PhenologyAnomaly: CoverComponent = ({ uid, title, className }) => (
   <CoverFrame uid={uid} title={title} className={className} glow={[200, 176, 180]}>
     {STYLE}
     <text {...caption} x="40" y="48">NDVI sequence</text>
@@ -233,7 +233,7 @@ const LstmPhenology: CoverComponent = ({ uid, title, className }) => (
       <g key={x}>
         <Edge d={`M${x + 20} 208v16`} uid={uid} />
         <Panel x={x} y={232} w={40} h={40} fill={NODE_FILL_2} stroke={ACCENT} strokeOpacity={0.5} />
-        <text {...mono} x={x + 20} y="256" fontSize={8} textAnchor="middle" fill={BRIGHT}>LSTM</text>
+        <text {...mono} x={x + 20} y="256" fontSize={8} textAnchor="middle" fill={BRIGHT}>cell</text>
         <rect x={x} y={232} width={40} height={40} rx={8} fill={ACCENT} fillOpacity={0.14} stroke={ACCENT} strokeOpacity={0.8} className="mlc-on" style={at(1500 + k * 800)} />
         <Pulse d={`M${x + 20} 196V240`} ms={700 + k * 800} tone={GREEN} />
         {k < 3 && <Pulse d={`M${x + 28} 252H${x + 92}`} ms={1800 + k * 800} />}
@@ -241,7 +241,7 @@ const LstmPhenology: CoverComponent = ({ uid, title, className }) => (
     ))}
     <Pulse d="M292 252H352" ms={4200} />
     <text {...mono} x="320" y="244" fontSize={8} textAnchor="middle">h(t)</text>
-    <text {...caption} x="40" y="304">Bi-LSTM autoencoder</text>
+    <text {...caption} x="40" y="304">Sequence autoencoder</text>
     <Tag x={344} y={304} text="per-field" />
     <Tag x={416} y={304} text="MLflow" tone="accent" />
 
@@ -412,7 +412,7 @@ const Jarvis: CoverComponent = ({ uid, title, className }) => (
     </g>
     <path d="M352 200v32" stroke={LINE} strokeWidth={1.25} />
     <Edge d="M320 184C288 208 288 232 272 232" uid={uid} />
-    <circle cx="352" cy="160" r="40" fill="#111622" stroke={ACCENT} strokeOpacity={0.7} strokeWidth={1.25} />
+    <circle cx="352" cy="160" r="40" fill="#F6F8FB" stroke={ACCENT} strokeOpacity={0.7} strokeWidth={1.25} />
     <circle cx="352" cy="160" r="30" fill="none" stroke={ACCENT} strokeOpacity={0.35} strokeWidth={1.25} strokeDasharray="2 4" />
     <g className="mlc-on" style={at(3400)}>
       <circle cx="352" cy="160" r="30" fill="none" stroke={ACCENT} strokeOpacity={0.9} strokeWidth={1.5} strokeDasharray="2 4" className={ANIM.flow} />
@@ -451,7 +451,7 @@ const Jarvis: CoverComponent = ({ uid, title, className }) => (
 );
 
 /* Drifting satellite above an Earth arc; tiles fall along beams into four task cards. */
-const TASKS: [string, string][] = [['Classification', 'ResNet'], ['Segmentation', 'U-Net'], ['Detection', 'YOLO'], ['Change', 'Siamese']];
+const TASKS: [string, string][] = [['Classification', 'Scenes'], ['Segmentation', 'Parcels'], ['Detection', 'Objects'], ['Change', 'Pairs']];
 const LAND_AT = [2300, 3500, 5500, 8300];
 
 const thumb = (k: number, x: number, y: number) =>
@@ -460,7 +460,7 @@ const thumb = (k: number, x: number, y: number) =>
       <rect x={x + 2} y={y + 2} width="13" height="13" rx="2" fill={GREEN} fillOpacity={0.5} />
       <rect x={x + 17} y={y + 2} width="13" height="13" rx="2" fill={ACCENT} fillOpacity={0.5} />
       <rect x={x + 2} y={y + 17} width="13" height="13" rx="2" fill={AMBER} fillOpacity={0.45} />
-      <rect x={x + 17} y={y + 17} width="13" height="13" rx="2" fill="#fff" fillOpacity={0.1} />
+      <rect x={x + 17} y={y + 17} width="13" height="13" rx="2" fill="#0B1426" fillOpacity={0.1} />
     </>
   ) : k === 1 ? (
     <path d={`M${x + 6} ${y + 20}q4-14 12-12t8 6q4 8-6 12t-14-6z`} fill={GREEN} fillOpacity={0.45} stroke={GREEN} strokeOpacity={0.8} strokeWidth={1.25} />
@@ -543,9 +543,8 @@ const SatelliteDl: CoverComponent = ({ uid, title, className }) => (
 
 export const ML_COVERS: Record<string, CoverComponent> = {
   'crop-yield-xgboost': CropYield,
-  'cnn-landcover': CnnLandcover,
-  'lstm-phenology': LstmPhenology,
+  'landcover-classification': LandcoverClassification,
+  'phenology-anomaly': PhenologyAnomaly,
   'mlops-inference': MlopsInference,
-  jarvis: Jarvis,
   'satellite-dl': SatelliteDl,
 };

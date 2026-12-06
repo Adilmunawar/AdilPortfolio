@@ -1,27 +1,24 @@
 /* TEAM */
-	Developer: Adil Munawar
-	Role: Machine-learning engineer (agricultural remote sensing), full-stack developer
-	Also: Project Lead & Web Developer at Nexsus Orbits; Database Administrator at AOS
-	Location: Lahore, Pakistan (UTC+5), remote worldwide
+	Adil Munawar
+	Role: Head of AI, AOS Group
+	Also: Co-founder, NovaScope; AI lead, Zaraat Dost; Project lead, Nexus Orbits Pakistan
+	Location: Lahore, Pakistan (UTC+5)
 	Site: https://adilmunawar.vercel.app
 	GitHub: https://github.com/AdilMunawar
 	LinkedIn: https://www.linkedin.com/in/adilmunawar/
-	Email: adilmunawarx@gmail.com
 
 /* SITE */
-	Last update: 2026-09-05
+	Last update: 2026-12-06
 	Language: English
-	Standards: HTML5, CSS3, JSON-LD (schema.org Person + WebSite), llms.txt
+	Standards: HTML5, CSS3, JSON-LD (schema.org Person, WebSite, Article), llms.txt
 	Framework: Next.js 14 (App Router), React 18, TypeScript
-	Styling: Tailwind CSS 3, Inter and JetBrains Mono via next/font
-	Content: react-markdown, remark-gfm, Mermaid diagrams
-	Assistant: Zenith chat widget (src/app/api/chat)
+	Type: Jost, Inter and IBM Plex Mono via next/font
+	Assistant: Zenith (src/app/api/chat)
 	Hosting: Vercel, Vercel Analytics, Google Analytics
 	Automation: GitHub Actions refresh LeetCode and GitHub stats
 	Machine-readable profile: /llms.txt, /llms-full.txt, /ai-profile.json
 
 /* FOCUS */
-	Field boundary delineation and crop-type mapping from Sentinel-2 and high-resolution imagery
-	RAG pipelines, MCP tool servers and agentic workflows
-	Next.js, TypeScript and PostgreSQL/PostGIS products
-	Geospatial data pipelines with GDAL, Rasterio and PostGIS on Azure and Vercel
+	Earth-observation AI: super resolution, crop classification and field boundaries from satellite imagery
+	Production ML platforms, RAG pipelines, MCP tool servers and agentic systems
+	Full-scale platforms for government, enterprise and international clients

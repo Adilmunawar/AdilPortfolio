@@ -4,10 +4,10 @@ import {
   caption, delay, label, mono, type CoverComponent,
 } from '../shared';
 
-const WHITE = '#f2f4f8';
-const INK = '#0b0f17';
+const WHITE = '#0B1426';
+const INK = '#FFFFFF';
 
-function Bar({ x, y, w, h = 4, fill = '#fff', o = 0.18 }: { x: number; y: number; w: number; h?: number; fill?: string; o?: number }) {
+function Bar({ x, y, w, h = 4, fill = '#0B1426', o = 0.18 }: { x: number; y: number; w: number; h?: number; fill?: string; o?: number }) {
   return <rect x={x} y={y} width={w} height={h} rx={h / 2} fill={fill} fillOpacity={o} />;
 }
 
@@ -216,10 +216,10 @@ const AdiGaze: CoverComponent = ({ uid, title, className }) => {
       <Tag x={320} y={136} text="Python" tone="accent" />
       <text {...caption} x={236} y={168} fontSize={8}>experience</text>
       <Bar x={236} y={178} w={72} h={5} o={0.35} />
-      <text {...mono} x={372} y={184} fontSize={8} textAnchor="end" fill={TEXT_MUTED}>2022 – 24</text>
+      <text {...mono} x={372} y={184} fontSize={8} textAnchor="end" fill={TEXT_MUTED}>2022 to 24</text>
       <Bar x={236} y={190} w={112} h={3} />
       <Bar x={236} y={206} w={56} h={5} o={0.35} />
-      <text {...mono} x={372} y={212} fontSize={8} textAnchor="end" fill={TEXT_MUTED}>2019 – 22</text>
+      <text {...mono} x={372} y={212} fontSize={8} textAnchor="end" fill={TEXT_MUTED}>2019 to 22</text>
       <Bar x={236} y={218} w={96} h={3} />
       <text {...caption} x={304} y={280} textAnchor="middle" fontSize={8}>edge functions</text>
       <Edge d="M388 160h28" uid={uid} />
@@ -341,13 +341,13 @@ const AdiHunt: CoverComponent = ({ uid, title, className }) => {
       <text {...caption} x={52} y={244} fontSize={8}>Competitors</text>
       <rect x={196} y={237} width={6} height={6} rx={1.5} fill={ACCENT} />
       <text {...caption} x={206} y={244} fontSize={8}>you</text>
-      <rect x={228} y={237} width={6} height={6} rx={1.5} fill="#fff" fillOpacity={0.25} />
+      <rect x={228} y={237} width={6} height={6} rx={1.5} fill="#0B1426" fillOpacity={0.25} />
       <text {...caption} x={238} y={244} fontSize={8}>rivals</text>
       <path d="M52 300h208" stroke={LINE_SOFT} />
       {you.map((h, i) => (
         <g key={i}>
           <rect x={64 + i * 52} y={300 - h} width={12} height={h} rx={2} fill={ACCENT} fillOpacity={0.85} />
-          <rect x={80 + i * 52} y={300 - rivals[i]} width={12} height={rivals[i]} rx={2} fill="#fff" fillOpacity={0.18} />
+          <rect x={80 + i * 52} y={300 - rivals[i]} width={12} height={rivals[i]} rx={2} fill="#0B1426" fillOpacity={0.18} />
         </g>
       ))}
 
@@ -384,7 +384,7 @@ const AdiFy: CoverComponent = ({ uid, title, className }) => (
     <text {...caption} x={600} y={44} textAnchor="end">Refine · export</text>
 
     <Panel x={48} y={64} w={88} h={56} r={6} />
-    <rect x={56} y={72} width={24} height={40} rx={2} fill="#fff" fillOpacity={0.08} />
+    <rect x={56} y={72} width={24} height={40} rx={2} fill="#0B1426" fillOpacity={0.08} />
     <Bar x={88} y={74} w={36} h={3} /><Bar x={88} y={82} w={28} h={3} /><Bar x={88} y={92} w={36} h={3} /><Bar x={88} y={100} w={24} h={3} />
     <text {...caption} x={92} y={134} textAnchor="middle" fontSize={8}>Modern</text>
 
@@ -397,16 +397,16 @@ const AdiFy: CoverComponent = ({ uid, title, className }) => (
     <Edge d="M140 180h28" uid={uid} />
 
     <Panel x={48} y={240} w={88} h={56} r={6} />
-    <rect x={56} y={248} width={72} height={8} rx={2} fill="#fff" fillOpacity={0.1} />
+    <rect x={56} y={248} width={72} height={8} rx={2} fill="#0B1426" fillOpacity={0.1} />
     <Bar x={56} y={264} w={56} h={3} /><Bar x={56} y={272} w={44} h={3} /><Bar x={56} y={280} w={60} h={3} />
     <text {...caption} x={92} y={310} textAnchor="middle" fontSize={8}>Minimal</text>
 
     <Panel x={176} y={48} w={216} h={272} />
     <Bar x={196} y={72} w={96} h={8} o={0.45} />
     <Bar x={196} y={88} w={64} h={4} o={0.2} />
-    <circle cx={364} cy={80} r={16} fill="#fff" fillOpacity={0.06} stroke={LINE} strokeWidth={1.25} />
-    <circle cx={364} cy={76} r={5} fill="#fff" fillOpacity={0.25} />
-    <path d="M354 92a10 10 0 0 1 20 0" fill="#fff" fillOpacity={0.25} />
+    <circle cx={364} cy={80} r={16} fill="#0B1426" fillOpacity={0.06} stroke={LINE} strokeWidth={1.25} />
+    <circle cx={364} cy={76} r={5} fill="#0B1426" fillOpacity={0.25} />
+    <path d="M354 92a10 10 0 0 1 20 0" fill="#0B1426" fillOpacity={0.25} />
 
     <Bar x={196} y={118} w={56} h={5} fill={ACCENT} o={0.6} />
     <Tag x={328} y={116} text="AI refine" tone="accent" />
@@ -418,10 +418,10 @@ const AdiFy: CoverComponent = ({ uid, title, className }) => (
 
     <Bar x={196} y={176} w={72} h={5} fill={ACCENT} o={0.6} />
     <Bar x={196} y={190} w={88} h={5} o={0.35} />
-    <text {...mono} x={380} y={196} fontSize={8} textAnchor="end" fill={TEXT_MUTED}>2022 – now</text>
+    <text {...mono} x={380} y={196} fontSize={8} textAnchor="end" fill={TEXT_MUTED}>2022 to now</text>
     <Bar x={196} y={202} w={168} h={3} /><Bar x={196} y={212} w={136} h={3} />
     <Bar x={196} y={228} w={72} h={5} o={0.35} />
-    <text {...mono} x={380} y={234} fontSize={8} textAnchor="end" fill={TEXT_MUTED}>2019 – 22</text>
+    <text {...mono} x={380} y={234} fontSize={8} textAnchor="end" fill={TEXT_MUTED}>2019 to 22</text>
     <Bar x={196} y={240} w={152} h={3} /><Bar x={196} y={250} w={120} h={3} />
     <Bar x={196} y={272} w={40} h={5} fill={ACCENT} o={0.6} />
     <Tag x={196} y={292} text="React" /><Tag x={244} y={292} text="Node" /><Tag x={286} y={292} text="SQL" /><Tag x={324} y={292} text="Figma" />
@@ -447,7 +447,4 @@ export const LLM_COVERS: Record<string, CoverComponent> = {
   'enterprise-rag': EnterpriseRag,
   'agentic-mcp': AgenticMcp,
   adigaze: AdiGaze,
-  adigon: AdiGon,
-  adihunt: AdiHunt,
-  adify: AdiFy,
 };

@@ -14,7 +14,7 @@ const PARCELS = [
 const FIELD_FILLS = [GREEN, AMBER, GREEN, GREEN, AMBER, GREEN, AMBER];
 const FIELD_ALPHA = [0.28, 0.18, 0.2, 0.34, 0.14, 0.24, 0.2];
 const CLOUD = 'M-28 8C-36 -4 -24 -18 -10 -12C-4 -28 18 -28 22 -12C36 -14 40 6 28 10C24 18 -18 20 -28 8Z';
-const INK = '#0b0f17';
+const INK = '#FFFFFF';
 
 const pick = <T,>(v: T | T[], i: number): T => (Array.isArray(v) ? v[i % v.length] : v) as T;
 
@@ -33,7 +33,7 @@ function Parcels({ x, y, s = 1, fill = GREEN, fillOpacity = 0.2, stroke = 'none'
   );
 }
 
-/* Raster tile -> four HRNet resolution streams with fusion crossings -> traced polygons. */
+/* Raster tile -> four resolution streams with fusion crossings -> traced polygons. */
 const HrnetKishtwar: CoverComponent = ({ uid, title, className }) => {
   const rows = [96, 128, 160, 192];
   const starts = [232, 272, 312, 352];
@@ -45,14 +45,14 @@ const HrnetKishtwar: CoverComponent = ({ uid, title, className }) => {
   });
   return (
     <CoverFrame uid={uid} title={title} className={className} glow={[320, 160, 200]}>
-      <text {...caption} x={40} y={44}>Kishtwar tile</text>
+      <text {...caption} x={40} y={44}>Field tile</text>
       <text {...caption} x={600} y={44} textAnchor="end">Vector boundaries</text>
 
       <Panel x={40} y={72} w={160} h={176} />
       <Parcels x={40} y={72} fill={FIELD_FILLS} fillOpacity={FIELD_ALPHA} />
       <Tag x={40} y={272} text="Satellite raster" />
 
-      <text {...label} x={232} y={84}>HRNet</text>
+      <text {...label} x={232} y={84}>Boundary model</text>
       <Tag x={280} y={80} text="W48" tone="accent" />
       {rows.map((y, i) => (
         <rect key={y} x={starts[i]} y={y} width={408 - starts[i]} height={12} rx={3} fill={ACCENT} fillOpacity={0.6 - i * 0.12} />
@@ -78,8 +78,8 @@ const HrnetKishtwar: CoverComponent = ({ uid, title, className }) => {
   );
 };
 
-/* Twelve-month NDVI curves per crop -> sequence model -> parcel map in three class colours. */
-const CropTypeTimeseries: CoverComponent = ({ uid, title, className }) => {
+/* Spectral signature per crop across the ten bands -> classifier -> parcel map in three class colours. */
+const CropClassification: CoverComponent = ({ uid, title, className }) => {
   const curves: [string, string][] = [
     [AMBER, 'M64 168C88 128 112 112 136 120S176 200 208 216L256 216C280 212 304 184 328 160'],
     [GREEN, 'M64 216H160C184 216 208 128 232 120S280 176 304 212L328 216'],
@@ -90,18 +90,18 @@ const CropTypeTimeseries: CoverComponent = ({ uid, title, className }) => {
       <defs>
         <clipPath id={`${uid}-plot`}><rect x={64} y={96} width={264} height={136} /></clipPath>
       </defs>
-      <text {...caption} x={40} y={44}>NDVI phenology</text>
+      <text {...caption} x={40} y={44}>Spectral signatures</text>
       <text {...caption} x={600} y={44} textAnchor="end">Per-parcel output</text>
 
       <Panel x={40} y={64} w={304} h={200} />
       <Tag x={56} y={84} text="Wheat" tone="amber" />
       <Tag x={104} y={84} text="Rice" tone="green" />
       <Tag x={152} y={84} text="Sugarcane" tone="accent" />
-      <text {...caption} x={328} y={88} textAnchor="end">12 months</text>
+      <text {...caption} x={328} y={88} textAnchor="end">10 bands</text>
       <path d="M64 128H328M64 160H328M64 192H328" stroke={LINE_SOFT} strokeWidth={1.25} />
       <path d="M64 232H328" stroke={LINE} strokeWidth={1.25} />
-      {Array.from({ length: 12 }, (_, i) => <path key={i} d={`M${64 + i * 24} 232v4`} stroke={LINE} strokeWidth={1.25} />)}
-      {['Jan', 'Apr', 'Jul', 'Oct'].map((m, i) => <text key={m} {...mono} x={64 + i * 72} y={250} textAnchor="middle">{m}</text>)}
+      {Array.from({ length: 10 }, (_, i) => <path key={i} d={`M${64 + i * 29.3} 232v4`} stroke={LINE} strokeWidth={1.25} />)}
+      {['Visible', 'Red edge', 'NIR', 'SWIR'].map((m, i) => <text key={m} {...mono} x={84 + i * 76} y={250} textAnchor="middle">{m}</text>)}
       <g fill="none" strokeWidth={1.25} strokeLinecap="round">
         {curves.map(([c, d]) => <path key={c} d={d} stroke={c} strokeOpacity={0.9} />)}
       </g>
@@ -117,15 +117,15 @@ const CropTypeTimeseries: CoverComponent = ({ uid, title, className }) => {
         <Edge uid={uid} d="M456 160H484" dashed />
       </g>
       <Panel x={376} y={136} w={80} h={48} stroke={ACCENT} strokeOpacity={0.5} />
-      <text {...label} x={416} y={156} textAnchor="middle">1D-CNN</text>
-      <text {...label} x={416} y={172} textAnchor="middle">LSTM</text>
+      <text {...label} x={416} y={156} textAnchor="middle">Crop</text>
+      <text {...label} x={416} y={172} textAnchor="middle">classifier</text>
       <text {...caption} x={416} y={204} textAnchor="middle">per-class confidence</text>
 
       <Panel x={488} y={96} w={112} h={128} />
       <Parcels x={492} y={100} s={0.65} fill={[AMBER, GREEN, ACCENT, GREEN, AMBER, ACCENT, GREEN]} fillOpacity={0.5} stroke={INK} strokeOpacity={0.8} />
       <Tag x={488} y={244} text="3 classes" />
-      <Tag x={40} y={288} text="Sentinel-2" tone="accent" />
-      <Tag x={120} y={288} text="Temporal attention" />
+      <Tag x={40} y={288} text="Multispectral" tone="accent" />
+      <Tag x={120} y={288} text="Per-parcel features" />
     </CoverFrame>
   );
 };
@@ -187,7 +187,7 @@ const NdviMonitoring: CoverComponent = ({ uid, title, className }) => {
       <text {...caption} x={600} y={44} textAnchor="end">Fields by index</text>
 
       <Panel x={40} y={64} w={352} h={176} />
-      <Tag x={56} y={84} text="Sentinel-2" tone="accent" />
+      <Tag x={56} y={84} text="Multispectral" tone="accent" />
       <Tag x={128} y={84} text="Baseline band" tone="green" />
       <path d="M64 216H368" stroke={LINE} strokeWidth={1.25} />
       {Array.from({ length: 10 }, (_, i) => <path key={i} d={`M${64 + i * 32} 216v4`} stroke={LINE} strokeWidth={1.25} />)}
@@ -216,7 +216,7 @@ const NdviMonitoring: CoverComponent = ({ uid, title, className }) => {
   );
 };
 
-/* Scene with clouds and offset shadows -> U-Net hourglass with skips -> binary mask tile. */
+/* Scene with clouds and offset shadows -> segmentation hourglass with skips -> binary mask tile. */
 const CloudShadowMask: CoverComponent = ({ uid, title, className }) => {
   const rows = [88, 120, 152, 184];
   const widths = [48, 40, 32, 24];
@@ -233,17 +233,17 @@ const CloudShadowMask: CoverComponent = ({ uid, title, className }) => {
         <clipPath id={`${uid}-scene`}><rect x={40} y={72} width={160} height={160} rx={8} /></clipPath>
         <clipPath id={`${uid}-mask`}><rect x={440} y={72} width={160} height={160} rx={8} /></clipPath>
       </defs>
-      <text {...caption} x={40} y={44}>Sentinel-2 scene</text>
+      <text {...caption} x={40} y={44}>Satellite scene</text>
       <text {...caption} x={600} y={44} textAnchor="end">Predicted mask</text>
 
       <Panel x={40} y={72} w={160} h={160} />
       <g clipPath={`url(#${uid}-scene)`}>
         <Parcels x={48} y={72} s={0.9} fill={FIELD_FILLS} fillOpacity={FIELD_ALPHA} />
-        {blobs(0, '#e6ebf3')}
+        {blobs(0, '#5B6678')}
       </g>
       <Tag x={40} y={256} text="13 bands" tone="accent" />
 
-      <Tag x={300} y={60} text="U-Net" tone="accent" />
+      <Tag x={300} y={60} text="Cloud model" tone="accent" />
       {rows.map((y, i) => (
         <g key={y}>
           <rect x={296 - widths[i]} y={y} width={widths[i]} height={20} rx={4} fill={ACCENT} fillOpacity={0.55 - i * 0.1} />
@@ -265,8 +265,8 @@ const CloudShadowMask: CoverComponent = ({ uid, title, className }) => {
       <text {...caption} x={320} y={260} textAnchor="middle">Skip connections</text>
 
       <Panel x={440} y={72} w={160} h={160} fill={NODE_FILL_2} />
-      <g clipPath={`url(#${uid}-mask)`}>{blobs(400, '#f2f4f8')}</g>
-      <rect x={440} y={252} width={12} height={8} rx={2} fill="#f2f4f8" fillOpacity={0.9} />
+      <g clipPath={`url(#${uid}-mask)`}>{blobs(400, '#0B1426')}</g>
+      <rect x={440} y={252} width={12} height={8} rx={2} fill="#0B1426" fillOpacity={0.9} />
       <text {...caption} x={458} y={260}>cloud</text>
       <rect x={504} y={252} width={12} height={8} rx={2} fill={INK} stroke={LINE} strokeWidth={1.25} />
       <text {...caption} x={522} y={260}>shadow</text>
@@ -275,8 +275,7 @@ const CloudShadowMask: CoverComponent = ({ uid, title, className }) => {
 };
 
 export const AGRI_COVERS: Record<string, CoverComponent> = {
-  'hrnet-w48-kishtwar': HrnetKishtwar,
-  'crop-type-timeseries': CropTypeTimeseries,
+  'crop-classification': CropClassification,
   'farm-digitization': FarmDigitization,
   'ndvi-monitoring': NdviMonitoring,
   'cloud-shadow-mask': CloudShadowMask,

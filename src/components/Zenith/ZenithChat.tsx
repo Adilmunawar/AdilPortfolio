@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send, User, Volume2, VolumeX, Mail, MessageCircle, RotateCcw } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { cn } from '@/lib/utils';
-import Image from 'next/image';
+import { ZENITH_SUGGESTIONS } from './suggestions';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -14,18 +14,15 @@ interface Message {
 interface ZenithChatProps {
   isOpen: boolean;
   onClose: () => void;
+  /** A question asked from the #zenith console; a new id sends it, even when the same text is asked twice. */
+  initialQuestion?: { text: string; id: number } | null;
 }
 
 const SPEECH_KEY = 'zenith-speech';
 const WHATSAPP_URL = 'https://wa.me/923244965220';
 const EMAIL_URL = 'mailto:adilmunawarx@gmail.com';
 
-const SUGGESTIONS = [
-  'What does Adil specialise in?',
-  'Tell me about the HRNet field boundary work',
-  'How can I hire Adil?',
-  'Show me his AI products',
-];
+const SUGGESTIONS = ZENITH_SUGGESTIONS;
 
 const ERROR_COPY: Record<string, string> = {
   rate_limited: 'You have sent a lot of messages in a short time. Please wait a few minutes, or reach Adil directly.',
@@ -48,7 +45,7 @@ const stopSpeech = () => {
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
 };
 
-export const ZenithChat = ({ isOpen, onClose }: ZenithChatProps) => {
+export const ZenithChat = ({ isOpen, onClose, initialQuestion }: ZenithChatProps) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -166,10 +163,17 @@ export const ZenithChat = ({ isOpen, onClose }: ZenithChatProps) => {
     streamResponse(lastHistoryRef.current);
   };
 
+  // A console question goes straight in; otherwise an empty chat opens with the streamed greeting.
+  const askedRef = useRef<number | null>(null);
   useEffect(() => {
-    if (isOpen && messages.length === 0 && !busy && !error) streamResponse([]);
+    if (!isOpen) return;
+    if (initialQuestion && askedRef.current !== initialQuestion.id) {
+      askedRef.current = initialQuestion.id;
+      if (!busy) { sendMessage(initialQuestion.text); return; }
+    }
+    if (messages.length === 0 && !busy && !error) streamResponse([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen]);
+  }, [isOpen, initialQuestion?.id]);
 
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
@@ -200,7 +204,7 @@ export const ZenithChat = ({ isOpen, onClose }: ZenithChatProps) => {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 sm:p-4"
+          className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-[rgba(8,14,28,.72)] sm:p-4"
           onClick={onClose}
         >
           <motion.div
@@ -211,17 +215,15 @@ export const ZenithChat = ({ isOpen, onClose }: ZenithChatProps) => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 40, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-            className="relative flex flex-col w-full h-[100dvh] sm:h-[640px] sm:max-h-[85vh] sm:max-w-2xl rounded-none sm:rounded-2xl border-0 sm:border border-white/10 bg-[#0b0d14] shadow-[0_0_40px_rgba(0,102,255,0.25)] overflow-hidden"
+            className="relative flex flex-col w-full h-[100dvh] sm:h-[640px] sm:max-h-[85vh] sm:max-w-2xl rounded-none sm:rounded-[20px] border-0 bg-white text-[#0B1426] shadow-[0_60px_120px_-60px_rgba(0,0,0,.6)] overflow-hidden"
             onClick={e => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="flex items-center gap-3 px-4 sm:px-5 py-3 border-b border-white/10 bg-black/40 pt-[max(0.75rem,env(safe-area-inset-top))]">
-              <div className="w-9 h-9 rounded-full overflow-hidden bg-cyber-gray/80 flex-shrink-0">
-                <Image src="/zenith-avatar.webp" alt="" width={36} height={36} className="object-cover" />
-              </div>
+            <div className="flex items-center gap-3 px-4 sm:px-5 py-3 border-b border-[rgba(11,20,38,.08)] bg-white pt-[max(0.75rem,env(safe-area-inset-top))]">
+              <span aria-hidden="true" className="w-[34px] h-[34px] rounded-full flex-shrink-0 bg-[radial-gradient(circle_at_35%_30%,#9DBBFF_0%,#1F5EFF_45%,#0B2A7A_100%)] shadow-[0_0_0_4px_#E8F0FF]" />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-frost-white leading-tight">Zenith</p>
-                <p className="text-xs text-blue-300/70 leading-tight truncate">Adil Munawar&apos;s assistant</p>
+                <p className="text-[15px] font-semibold text-[#0B1426] leading-tight">Zenith</p>
+                <p className="text-xs text-[#5B6678] leading-tight truncate">Answers from this portfolio, with sources</p>
               </div>
               <button
                 type="button"
@@ -231,7 +233,7 @@ export const ZenithChat = ({ isOpen, onClose }: ZenithChatProps) => {
                 title={speechOn ? 'Voice on' : 'Voice off'}
                 className={cn(
                   'w-11 h-11 flex items-center justify-center rounded-full transition-colors',
-                  speechOn ? 'text-blue-300 bg-blue-500/15 hover:bg-blue-500/25' : 'text-white/50 hover:text-white hover:bg-white/10'
+                  speechOn ? 'text-[#1F5EFF] bg-[#E8F0FF] hover:bg-[#DCE7FF]' : 'text-[#8A93A3] hover:text-[#0B1426] hover:bg-[#F3F6FB]'
                 )}
               >
                 {speechOn ? <Volume2 size={18} /> : <VolumeX size={18} />}
@@ -240,14 +242,14 @@ export const ZenithChat = ({ isOpen, onClose }: ZenithChatProps) => {
                 type="button"
                 onClick={onClose}
                 aria-label="Close chat"
-                className="w-11 h-11 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 rounded-full transition-colors"
+                className="w-11 h-11 flex items-center justify-center text-[#5B6678] hover:text-[#0B1426] hover:bg-[#F3F6FB] rounded-full transition-colors"
               >
                 <X size={22} />
               </button>
             </div>
 
             {/* Messages */}
-            <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4 custom-scrollbar">
+            <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4 custom-scrollbar bg-white">
               <AnimatePresence initial={false}>
                 {messages.map((msg, idx) => (
                   <motion.div
@@ -260,24 +262,20 @@ export const ZenithChat = ({ isOpen, onClose }: ZenithChatProps) => {
                     <div
                       className={cn(
                         'w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center overflow-hidden',
-                        msg.role === 'user' ? 'bg-blue-700 text-white' : 'bg-cyber-gray/80'
+                        msg.role === 'user' ? 'bg-[#0B1426] text-white' : 'bg-[radial-gradient(circle_at_35%_30%,#9DBBFF_0%,#1F5EFF_45%,#0B2A7A_100%)]'
                       )}
                     >
-                      {msg.role === 'user' ? (
-                        <User size={16} />
-                      ) : (
-                        <Image src="/zenith-avatar.webp" alt="" width={32} height={32} className="object-cover" />
-                      )}
+                      {msg.role === 'user' ? <User size={16} /> : null}
                     </div>
                     <div
                       className={cn(
-                        'max-w-[85%] rounded-2xl px-4 py-2.5 text-sm shadow-md break-words',
+                        'max-w-[85%] rounded-2xl px-4 py-2.5 text-[14.5px] leading-relaxed break-words',
                         msg.role === 'user'
-                          ? 'bg-blue-600 text-white rounded-br-sm'
-                          : 'bg-cyber-gray/50 border border-white/10 text-frost-white rounded-bl-sm'
+                          ? 'bg-[#1F5EFF] text-white rounded-br-[4px]'
+                          : 'bg-[#F3F6FB] text-[#0B1426] rounded-bl-[4px]'
                       )}
                     >
-                      <ReactMarkdown className="prose prose-sm prose-invert max-w-none prose-p:my-1 prose-ul:my-1 prose-li:my-0 prose-a:text-blue-300 [overflow-wrap:anywhere]">
+                      <ReactMarkdown className={cn('prose prose-sm max-w-none prose-p:my-1 prose-ul:my-1 prose-li:my-0 [overflow-wrap:anywhere]', msg.role === 'user' ? 'prose-invert prose-a:text-white' : 'prose-a:text-[#1F5EFF] prose-a:font-medium')}>
                         {msg.content || ' '}
                       </ReactMarkdown>
                     </div>
@@ -286,7 +284,7 @@ export const ZenithChat = ({ isOpen, onClose }: ZenithChatProps) => {
               </AnimatePresence>
 
               {isLoading && (
-                <div className="flex items-center gap-1 text-blue-300/70 text-xs ml-11 font-medium tracking-wide">
+                <div className="flex items-center gap-1 text-[#5B6678] text-xs ml-11 font-medium tracking-wide">
                   <span>Zenith is thinking</span>
                   {[0, 0.2, 0.4].map(delay => (
                     <motion.span
@@ -307,7 +305,7 @@ export const ZenithChat = ({ isOpen, onClose }: ZenithChatProps) => {
                       key={s}
                       type="button"
                       onClick={() => sendMessage(s)}
-                      className="min-h-[44px] px-4 py-2 rounded-full border border-blue-400/30 bg-blue-500/10 text-blue-100 text-sm text-left hover:bg-blue-500/20 hover:border-blue-400/60 active:scale-[0.98] transition-colors"
+                      className="min-h-[44px] px-4 py-2 rounded-xl border border-[rgba(11,20,38,.14)] bg-white text-[#0B1426] text-sm font-medium text-left hover:border-[#1F5EFF] hover:bg-[#F5F8FF] transition-colors"
                     >
                       {s}
                     </button>
@@ -319,22 +317,22 @@ export const ZenithChat = ({ isOpen, onClose }: ZenithChatProps) => {
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm text-frost-white"
+                  className="rounded-2xl border border-[#F5D48A] bg-[#FFF8E6] p-4 text-sm text-[#0B1426]"
                 >
-                  <p className="font-semibold mb-1">Zenith is offline right now &mdash; reach Adil directly</p>
-                  <p className="text-white/70 mb-3">{ERROR_COPY[error]}</p>
+                  <p className="font-semibold mb-1">Zenith could not answer. Reach Adil directly.</p>
+                  <p className="text-[#5B6678] mb-3">{ERROR_COPY[error]}</p>
                   <div className="flex flex-wrap gap-2">
                     <a
                       href={WHATSAPP_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-green-600 hover:bg-green-500 text-white font-medium transition-colors"
+                      className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-[#128C4A] hover:bg-[#0F7A40] text-white font-medium transition-colors"
                     >
                       <MessageCircle size={16} /> WhatsApp
                     </a>
                     <a
                       href={EMAIL_URL}
-                      className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-blue-600 hover:bg-blue-500 text-white font-medium transition-colors"
+                      className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-[#1F5EFF] hover:bg-[#1A50DB] text-white font-medium transition-colors"
                     >
                       <Mail size={16} /> Email
                     </a>
@@ -342,7 +340,7 @@ export const ZenithChat = ({ isOpen, onClose }: ZenithChatProps) => {
                       type="button"
                       onClick={retry}
                       disabled={busy}
-                      className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full border border-white/20 text-white/80 hover:bg-white/10 disabled:opacity-50 transition-colors"
+                      className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full border border-[rgba(11,20,38,.16)] text-[#0B1426] hover:border-[#0B1426] disabled:opacity-50 transition-colors"
                     >
                       <RotateCcw size={16} /> Retry
                     </button>
@@ -352,37 +350,37 @@ export const ZenithChat = ({ isOpen, onClose }: ZenithChatProps) => {
             </div>
 
             {/* Input bar */}
-            <div className="sticky bottom-0 border-t border-white/10 bg-black/40 px-3 sm:px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <div className="sticky bottom-0 border-t border-[rgba(11,20,38,.08)] bg-white px-3 sm:px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
               <form
                 onSubmit={e => {
                   e.preventDefault();
                   sendMessage(input);
                 }}
-                className="flex items-center gap-2 bg-black/50 border border-white/10 rounded-full p-1.5 pl-3 focus-within:border-blue-400/50 transition-colors"
+                className="flex items-center gap-2 bg-[#F6F8FB] border border-[rgba(11,20,38,.14)] rounded-xl p-1.5 pl-3 focus-within:border-[#1F5EFF] focus-within:bg-white transition-colors"
               >
                 <input
                   ref={inputRef}
                   type="text"
                   value={input}
                   onChange={e => setInput(e.target.value)}
-                  placeholder="Ask about Adil's work, skills or availability..."
+                  placeholder="Ask about NovaScope, LAMIS, QGIS MCP..."
                   aria-label="Message Zenith"
                   autoComplete="off"
                   enterKeyHint="send"
                   maxLength={2000}
-                  className="flex-1 min-w-0 bg-transparent border-none outline-none text-white text-[16px] placeholder:text-[#6f7888] py-2"
+                  className="flex-1 min-w-0 bg-transparent border-none outline-none text-[#0B1426] text-[16px] placeholder:text-[#8A93A3] py-2"
                 />
                 <motion.button
                   type="submit"
                   disabled={!input.trim() || busy}
                   aria-label="Send"
                   whileTap={{ scale: 0.92 }}
-                  className="w-11 h-11 flex-shrink-0 flex items-center justify-center bg-blue-600 hover:bg-blue-500 text-white rounded-full transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="w-11 h-11 flex-shrink-0 flex items-center justify-center bg-[#1F5EFF] hover:bg-[#1A50DB] text-white rounded-[10px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <Send size={18} />
                 </motion.button>
               </form>
-              <p className="text-[11px] text-center text-[#6f7888] mt-2">Zenith - developed by Adil Munawar</p>
+              <p className="text-[11px] text-center text-[#8A93A3] mt-2">Zenith answers from this portfolio. For hiring, email or WhatsApp Adil.</p>
             </div>
           </motion.div>
         </motion.div>

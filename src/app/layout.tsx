@@ -1,285 +1,105 @@
-import type { Metadata } from "next";
-import Script from "next/script";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import type { Metadata } from 'next';
+import Script from 'next/script';
+import { Inter, IBM_Plex_Mono, Jost } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
-import ZenithAssistant from "@/components/Zenith/ZenithAssistant";
-import ChunkReload from "@/components/ChunkReload";
-import "@/app/globals.css";
+import ZenithAssistant from '@/components/Zenith/ZenithAssistant';
+import ChunkReload from '@/components/ChunkReload';
+import { SITE_URL, profile, roles, sameAs, services, knowsAbout } from '@/content/profile';
+import '@/app/globals.css';
+import '@/app/site.css';
+import '@/app/css/work.css';
+import '@/app/css/capabilities.css';
+import '@/app/css/articles.css';
+import '@/app/css/proof.css';
 
-const sans = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--font-sans", display: "swap" });
-const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono", display: "swap" });
+const sans = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono', display: 'swap' });
+const display = Jost({ subsets: ['latin'], weight: ['800'], variable: '--font-display', display: 'swap' });
 
-//  Metadata Base (Critical for Social Sharing)
+const TITLE = `${profile.name}, ${profile.headline}`;
+
 export const metadata: Metadata = {
-  metadataBase: new URL('https://adilmunawar.vercel.app'),
-  alternates: {
-    canonical: '/', // Fixes duplicate content warning
-  },
-  title: {
-    default: "Adil Munawar — ML engineer, agricultural remote sensing",
-    template: "%s | Adil Munawar"
-  },
-  description: "Machine-learning engineer building crop and field-mapping models from satellite imagery, and full-stack developer. Lahore, remote worldwide.",
-  keywords: ["Adil Munawar", "AdilMunawarX", "machine learning engineer", "agricultural remote sensing", "Sentinel-2", "field boundary segmentation", "full-stack developer Lahore", "Next.js"],
-  authors: [{ name: "Adil Munawar", url: "https://adilmunawar.vercel.app" }],
-  creator: "Adil Munawar",
-  publisher: "Adil Munawar",
-  category: "technology", // Fixes "missing category" warning
+  metadataBase: new URL(SITE_URL),
+  alternates: { canonical: '/' },
+  title: { default: TITLE, template: `%s | ${profile.name}` },
+  description: profile.description,
+  keywords: [profile.name, 'Head of AI', 'AOS Group', 'NovaScope', 'Zaraat Dost', 'Nexus Orbits', 'Earth observation', 'satellite imagery', 'crop classification', 'production machine learning', 'agentic AI', 'MCP', 'Lahore'],
+  authors: [{ name: profile.name, url: SITE_URL }],
+  creator: profile.name,
+  publisher: profile.name,
+  category: 'technology',
   openGraph: {
-    type: "profile",
-    locale: "en_US",
-    url: "https://adilmunawar.vercel.app",
-    title: "Adil Munawar — ML engineer, agricultural remote sensing",
-    description: "Machine-learning engineer building crop and field-mapping models from satellite imagery, and full-stack developer. Lahore, remote worldwide.",
-    siteName: "Adil Munawar Portfolio",
-    images: [{ url: "/zenith.png", width: 1200, height: 630, alt: "Adil Munawar" }],
+    type: 'profile',
+    locale: 'en_US',
+    url: SITE_URL,
+    title: TITLE,
+    description: profile.description,
+    siteName: `${profile.name} Portfolio`,
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: profile.name }],
   },
   robots: {
     index: true,
     follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
+    googleBot: { index: true, follow: true, 'max-video-preview': -1, 'max-image-preview': 'large', 'max-snippet': -1 },
   },
-  icons: {
-    icon: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Adil Munawar — ML engineer, agricultural remote sensing",
-    description: "Machine-learning engineer building crop and field-mapping models from satellite imagery, and full-stack developer.",
-    images: ["https://adilmunawar.vercel.app/og-image.png"],
-  },
-  other: {
-    "ai-content": "https://adilmunawar.vercel.app/llms.txt",
-  },
+  icons: { icon: '/favicon.ico', apple: '/apple-touch-icon.png' },
+  twitter: { card: 'summary_large_image', title: TITLE, description: profile.tagline, images: [`${SITE_URL}/og-image.png`] },
+  other: { 'ai-content': `${SITE_URL}/llms.txt` },
 };
 
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-
-  //  The "Master Entity" Graph
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "@id": "https://adilmunawar.vercel.app/#website",
-        "url": "https://adilmunawar.vercel.app",
-        "name": "Adil Munawar Portfolio",
-        "inLanguage": "en",
-        "about": { "@id": "https://adilmunawar.vercel.app/#person" },
-        "publisher": { "@id": "https://adilmunawar.vercel.app/#person" }
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: `${profile.name} Portfolio`,
+      inLanguage: 'en',
+      about: { '@id': `${SITE_URL}/#person` },
+      publisher: { '@id': `${SITE_URL}/#person` },
+    },
+    {
+      '@type': 'Person',
+      '@id': `${SITE_URL}/#person`,
+      name: profile.name,
+      alternateName: profile.alternateName,
+      url: SITE_URL,
+      image: `${SITE_URL}${profile.image}`,
+      email: `mailto:${profile.email}`,
+      jobTitle: roles.map((r) => `${r.title}, ${r.org}`),
+      worksFor: roles.map((r) => ({ '@type': 'Organization', name: r.org })),
+      address: { '@type': 'PostalAddress', addressLocality: profile.location.city, addressRegion: profile.location.region, addressCountry: profile.location.country },
+      sameAs,
+      knowsAbout,
+      description: profile.description,
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'AI, geospatial and full-scale software services',
+        itemListElement: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title, description: s.text } })),
       },
-      {
-        "@type": "Person",
-        "@id": "https://adilmunawar.vercel.app/#person",
-        "name": "Adil Munawar",
-        "alternateName": ["AdilMunawarX", "Adil Khokhar"],
-        "familyName": "Khokhar",
-        "gender": "Male",
-        "url": "https://adilmunawar.vercel.app",
-        "mainEntityOfPage": { "@id": "https://adilmunawar.vercel.app/#website" },
-        "image": {
-          "@type": "ImageObject",
-          "url": "https://adilmunawar.vercel.app/adil-munawar-uploads/eaf50e40-682a-4730-ac3c-407cf3e4896e.png",
-          "width": 800,
-          "height": 800
-        },
-        "email": "mailto:adilmunawarx@gmail.com",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Lahore",
-          "addressRegion": "Punjab",
-          "addressCountry": "PK"
-        },
-        "homeLocation": {
-          "@type": "Place",
-          "name": "Walled City, Lahore"
-        },
-        "alumniOf": {
-          "@type": "CollegeOrUniversity",
-          "name": "Govt. Islamia Graduate College Civil Lines",
-          "address": {
-            "@type": "PostalAddress",
-            "addressLocality": "Lahore"
-          }
-        },
-        "jobTitle": [
-          "Machine Learning Engineer — agricultural remote sensing",
-          "Project Lead & Web Developer at Nexsus Orbits",
-          "Database Administrator at AOS"
-        ],
-        "worksFor": [
-          {
-            "@type": "Organization",
-            "name": "Nexsus Orbits",
-            "url": "https://nexsusorbits.com"
-          },
-          {
-            "@type": "Organization",
-            "name": "AOS"
-          }
-        ],
-        "award": [
-          "LeetCode Top 5% Global Solver",
-          "GitHub Achievement: Pull Shark (Gold)",
-          "GitHub Achievement: Pair Extraordinaire (Gold)",
-          "GitHub Achievement: Galaxy Brain (Silver)",
-          "Google Ads Apps Certification (2025)",
-          "AWS Building Language Models (2025)",
-          "Microsoft Azure Cloud Computing (2025)"
-        ],
-        "sameAs": [
-          "https://github.com/AdilMunawar",
-          "https://www.linkedin.com/in/adilmunawar/",
-          "https://x.com/adilmunawarx",
-          "https://dev.to/adilmunawar",
-          "https://leetcode.com/u/AdilMunawar/",
-          "https://www.instagram.com/adilmunawarx/",
-          "https://www.facebook.com/adil.adilmunewer",
-          "https://steamcommunity.com/id/AdilMunawar",
-          "https://discordapp.com/users/adilmunawar"
-        ],
-        "knowsAbout": [
-          {
-            "@type": "DefinedTerm",
-            "name": "Machine learning",
-            "sameAs": "https://www.wikidata.org/wiki/Q2539"
-          },
-          {
-            "@type": "DefinedTerm",
-            "name": "Remote sensing"
-          },
-          {
-            "@type": "DefinedTerm",
-            "name": "Sentinel-2",
-            "url": "https://sentinel.esa.int/web/sentinel/missions/sentinel-2"
-          },
-          {
-            "@type": "DefinedTerm",
-            "name": "PyTorch",
-            "url": "https://pytorch.org",
-            "sameAs": "https://www.wikidata.org/wiki/Q47509047"
-          },
-          {
-            "@type": "DefinedTerm",
-            "name": "XGBoost",
-            "url": "https://xgboost.ai"
-          },
-          {
-            "@type": "DefinedTerm",
-            "name": "Next.js",
-            "url": "https://nextjs.org",
-            "sameAs": "https://www.wikidata.org/wiki/Q110465063"
-          },
-          {
-            "@type": "DefinedTerm",
-            "name": "PostgreSQL",
-            "url": "https://www.postgresql.org",
-            "sameAs": "https://www.wikidata.org/wiki/Q192490"
-          },
-          {
-            "@type": "DefinedTerm",
-            "name": "Model Context Protocol",
-            "url": "https://modelcontextprotocol.io"
-          },
-          "Agricultural remote sensing",
-          "Crop-type classification from satellite time series",
-          "Field boundary delineation (HRNet-W48 semantic segmentation)",
-          "Cloud and shadow masking for Sentinel-2",
-          "NDVI / EVI phenology and change detection",
-          "Crop yield prediction with XGBoost and SHAP",
-          "Temporal CNN and LSTM sequence models",
-          "U-Net and ResNet for multispectral imagery",
-          "RAG (Retrieval-Augmented Generation) with pgvector and hybrid retrieval",
-          "MCP tool servers and agentic workflows",
-          "Google Earth Engine, GDAL, Rasterio, GeoPandas, PostGIS",
-          "TypeScript, React, Next.js, Tailwind CSS",
-          "Supabase, PostgreSQL, Transact-SQL, database administration",
-          "Python, FastAPI, Docker, MLOps, Azure, Vercel, GitHub Actions"
-        ],
-        "hasOfferCatalog": {
-          "@type": "OfferCatalog",
-          "name": "Machine learning, geospatial and full-stack services",
-          "itemListElement": [
-            {
-              "@type": "Offer",
-              "itemOffered": {
-                "@type": "Service",
-                "name": "Machine learning & remote sensing",
-                "description": "Segmentation and time-series models on Sentinel-2 and high-resolution imagery for field boundaries, crop type and phenology, with training, evaluation and MLOps included. You get a trained model, an evaluation report and a deployable inference endpoint.",
-                "areaServed": [{ "@type": "City", "name": "Lahore" }, { "@type": "Place", "name": "Worldwide (Remote)" }]
-              }
-            },
-            {
-              "@type": "Offer",
-              "itemOffered": {
-                "@type": "Service",
-                "name": "RAG & agentic systems",
-                "description": "Retrieval pipelines, MCP servers and multi-step agents that connect language models to your own documents and internal APIs. You get a working system with grounded answers, an evaluation set and cost controls.",
-                "areaServed": [{ "@type": "City", "name": "Lahore" }, { "@type": "Place", "name": "Worldwide (Remote)" }]
-              }
-            },
-            {
-              "@type": "Offer",
-              "itemOffered": {
-                "@type": "Service",
-                "name": "Full-stack products",
-                "description": "Web products in Next.js, TypeScript and PostgreSQL that put models and maps in front of people, from prototype to production. You get a deployed product with source, tests and hand-over notes.",
-                "areaServed": [{ "@type": "City", "name": "Lahore" }, { "@type": "Place", "name": "Worldwide (Remote)" }]
-              }
-            },
-            {
-              "@type": "Offer",
-              "itemOffered": {
-                "@type": "Service",
-                "name": "Data & cloud engineering",
-                "description": "Geospatial and tabular pipelines built with GDAL, PostGIS and Python, deployed on Azure or Vercel with Docker and CI. You get reproducible pipelines, infrastructure as code and monitoring.",
-                "areaServed": [{ "@type": "City", "name": "Lahore" }, { "@type": "Place", "name": "Worldwide (Remote)" }]
-              }
-            }
-          ]
-        },
-        "subjectOf": [
-          { "@type": "CreativeWork", "name": "llms.txt", "url": "https://adilmunawar.vercel.app/llms.txt", "encodingFormat": "text/markdown" },
-          { "@type": "CreativeWork", "name": "llms-full.txt", "url": "https://adilmunawar.vercel.app/llms-full.txt", "encodingFormat": "text/markdown" },
-          { "@type": "Dataset", "name": "ai-profile.json", "url": "https://adilmunawar.vercel.app/ai-profile.json", "encodingFormat": "application/json" }
-        ],
-        "description": "Adil Munawar is a machine-learning engineer for agricultural remote sensing and a full-stack developer in Lahore, Pakistan, working remotely worldwide. He trains segmentation and time-series models on Sentinel-2 and high-resolution satellite imagery for field boundary delineation, crop-type classification and phenology, builds RAG pipelines and MCP-based agentic systems, and ships Next.js, TypeScript and PostgreSQL products. He is Project Lead & Web Developer at Nexsus Orbits and Database Administrator at AOS."
-      }
-    ]
-  };
+      subjectOf: [
+        { '@type': 'CreativeWork', name: 'llms.txt', url: `${SITE_URL}/llms.txt`, encodingFormat: 'text/markdown' },
+        { '@type': 'CreativeWork', name: 'llms-full.txt', url: `${SITE_URL}/llms-full.txt`, encodingFormat: 'text/markdown' },
+        { '@type': 'Dataset', name: 'ai-profile.json', url: `${SITE_URL}/ai-profile.json`, encodingFormat: 'application/json' },
+      ],
+    },
+  ],
+};
 
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable} dark scroll-smooth`}>
-       <head>
-        {/* Marks JS-enabled documents so scroll-reveal styles never hide
-            content from crawlers or users whose scripts fail to load. */}
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable} ${display.variable}`}>
+      <head>
+        {/* Marks JS-enabled documents so scroll-reveal styles never hide content from crawlers or failed scripts. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
-      <body className="antialiased bg-bg-0 text-foreground font-sans">
+      <body>
         {children}
         <ZenithAssistant />
         <ChunkReload />
-
-        <Script
-          strategy="lazyOnload"
-          src="https://www.googletagmanager.com/gtag/js?id=G-8L6JGGFF0R"
-        />
+        <Script strategy="lazyOnload" src="https://www.googletagmanager.com/gtag/js?id=G-8L6JGGFF0R" />
         <Script id="google-analytics" strategy="lazyOnload">
           {`
             window.dataLayer = window.dataLayer || [];

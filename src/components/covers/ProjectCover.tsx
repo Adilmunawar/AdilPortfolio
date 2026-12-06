@@ -5,14 +5,12 @@ import { AGRI_COVERS } from './projects/agri';
 import { ML_COVERS } from './projects/ml';
 import { LLM_COVERS } from './projects/llm';
 import { PRODUCT_COVERS } from './projects/products';
-import { HRNET_COVER } from './projects/hrnet';
 
 const REGISTRY: Record<string, CoverComponent> = {
   ...AGRI_COVERS,
   ...ML_COVERS,
   ...LLM_COVERS,
   ...PRODUCT_COVERS,
-  ...HRNET_COVER,
 };
 
 const Fallback: CoverComponent = ({ uid, title, className }) => (

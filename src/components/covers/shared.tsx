@@ -1,17 +1,17 @@
 'use client';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type SVGProps } from 'react';
 
-export const ACCENT = '#5c9dff';
-export const ACCENT_DEEP = '#0066ff';
-export const NODE_FILL = '#171d2b';
-export const NODE_FILL_2 = '#1e2536';
-export const LINE = 'rgba(255,255,255,0.18)';
-export const LINE_SOFT = 'rgba(255,255,255,0.08)';
-export const TEXT = '#a4adbe';
-export const TEXT_MUTED = '#6f7888';
-export const GREEN = '#34d399';
-export const AMBER = '#f5b544';
-export const ROSE = '#f4627a';
+export const ACCENT = '#1F5EFF';
+export const ACCENT_DEEP = '#1F5EFF';
+export const NODE_FILL = '#FFFFFF';
+export const NODE_FILL_2 = '#EEF2F8';
+export const LINE = 'rgba(11,20,38,0.16)';
+export const LINE_SOFT = 'rgba(11,20,38,0.07)';
+export const TEXT = '#5B6678';
+export const TEXT_MUTED = '#8A93A3';
+export const GREEN = '#0E9F6E';
+export const AMBER = '#D4860B';
+export const ROSE = '#E0445E';
 
 export const label: SVGProps<SVGTextElement> = {
   fontFamily: 'inherit',
@@ -24,8 +24,8 @@ export const label: SVGProps<SVGTextElement> = {
 export const caption: SVGProps<SVGTextElement> = { ...label, fontSize: 9, fill: TEXT_MUTED, fillOpacity: 1 };
 export const mono: SVGProps<SVGTextElement> = { ...label, fontFamily: 'var(--font-mono), ui-monospace, monospace', fontSize: 9 };
 
-/* Animation classes. They only run while the frame is on screen on a pointer
-   device at md+ (see .cover-live rules in globals.css); static otherwise. */
+/* Animation classes. They only run while the frame is on screen on any
+   device (see .cover-live rules in src/app/css/articles.css); static otherwise. */
 export const ANIM = {
   flow: 'ca-flow',      // stroke-dashoffset drift; set strokeDasharray on the element
   pulse: 'ca-pulse',    // opacity pulse
@@ -79,15 +79,15 @@ export function CoverFrame({ uid, title, className, glow = [320, 180, 220], chil
     >
       <defs>
         <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#0b0f17" />
-          <stop offset="1" stopColor="#111a2b" />
+          <stop offset="0" stopColor="#FFFFFF" />
+          <stop offset="1" stopColor="#F2F5FA" />
         </linearGradient>
         <radialGradient id={`${uid}-glow`}>
           <stop offset="0" stopColor={ACCENT_DEEP} stopOpacity="0.14" />
           <stop offset="1" stopColor={ACCENT_DEEP} stopOpacity="0" />
         </radialGradient>
         <pattern id={`${uid}-grid`} width="32" height="32" patternUnits="userSpaceOnUse">
-          <path d="M32 0H0v32" fill="none" stroke="#fff" strokeOpacity="0.035" />
+          <path d="M32 0H0v32" fill="none" stroke="#0B1426" strokeOpacity="0.05" />
         </pattern>
         <marker id={`${uid}-arrow`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto">
           <path d="M0 0l8 4-8 4z" fill={LINE} />

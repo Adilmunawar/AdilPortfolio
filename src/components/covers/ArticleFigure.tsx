@@ -13,10 +13,10 @@ export function ArticleFigure({ source }: { source: string }) {
   const uid = `fig-${id.trim().replace(/[^a-z0-9]+/gi, '-')}`;
   return (
     <figure className="my-6">
-      <div className="aspect-video w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-[#0b0f17]">
+      <div className="aspect-video w-full overflow-hidden rounded-[12px] border border-[#E2E7EF] bg-white">
         <Comp uid={uid} title={caption || id} className="block h-full w-full" />
       </div>
-      {caption && <figcaption className="mt-2 text-[13px] leading-snug text-[#6f7888]">{caption}</figcaption>}
+      {caption && <figcaption className="mt-2 text-[13px] leading-snug text-[#8A93A3]">{caption}</figcaption>}
     </figure>
   );
 }

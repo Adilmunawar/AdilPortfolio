@@ -2,7 +2,7 @@
 import type { CSSProperties } from 'react';
 import { ACCENT, AMBER, ANIM, caption, CoverFrame, Edge, GREEN, label, LINE_SOFT, mono, NODE_FILL_2, Panel, ROSE, Tag, TEXT_MUTED, type CoverComponent } from '../shared';
 
-const INK = '#0b0f17';
+const INK = '#FFFFFF';
 
 const travel = (path: string, delayMs: number): CSSProperties => ({
   offsetPath: `path("${path}")`,

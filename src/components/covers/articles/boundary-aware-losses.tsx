@@ -2,7 +2,7 @@
 import type { CSSProperties } from 'react';
 import { ACCENT, AMBER, ANIM, caption, CoverFrame, GREEN, label, LINE, LINE_SOFT, mono, NODE_FILL_2, Panel, ROSE, Tag, TEXT_MUTED, type CoverComponent } from '../shared';
 
-const PAPER = '#f2f4f8';
+const PAPER = '#0B1426';
 
 const SHOW = 'bal-show';
 const DRAW = 'bal-draw';
@@ -11,7 +11,7 @@ const TRAVEL = 'bal-travel';
 
 const CSS = `
 .bal-travel{opacity:0}
-@media (hover:hover) and (min-width:768px){
+@media all{
 .cover-live .bal-show{animation:bal-show 10s linear infinite both}
 .cover-live .bal-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:bal-draw 10s linear infinite both}
 .cover-live .bal-trace{stroke-dasharray:1;stroke-dashoffset:1;animation:bal-trace 10s linear infinite both}

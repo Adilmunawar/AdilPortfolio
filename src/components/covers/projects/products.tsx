@@ -4,13 +4,13 @@ import {
   caption, delay, label, mono, type CoverComponent,
 } from '../shared';
 
-const WHITE = '#f2f4f8';
-const INK = '#0b0f17';
+const WHITE = '#0B1426';
+const INK = '#FFFFFF';
 
 /* Placeholder text lines (4px bars). */
 function Lines({ x, y, widths, step = 12 }: { x: number; y: number; widths: number[]; step?: number }) {
   return (
-    <g fill="#fff" fillOpacity={0.12}>
+    <g fill="#0B1426" fillOpacity={0.12}>
       {widths.map((w, i) => <rect key={i} x={x} y={y + i * step} width={w} height={4} rx={2} />)}
     </g>
   );
@@ -59,7 +59,7 @@ const AdiFlux: CoverComponent = ({ uid, title, className }) => {
       {tiles.map(([x, y], i) => (
         <g key={i}>
           <rect x={x} y={y} width="120" height="96" rx="8" fill={`url(#${uid}-tile)`} stroke={LINE} strokeWidth="1.25" />
-          <g className={ANIM.pulse} style={delay(i * 300)} fill="#fff">
+          <g className={ANIM.pulse} style={delay(i * 300)} fill="#0B1426">
             <circle cx={x + 88} cy={y + 28} r="8" fillOpacity="0.4" />
             <path d={`M${x + 8} ${y + 84}l28-32 20 20 16-16 40 28z`} fillOpacity="0.2" />
           </g>
@@ -107,7 +107,7 @@ const AdiMage: CoverComponent = ({ uid, title, className }) => {
 
       <Panel x={40} y={64} w={352} h={232} />
       <rect x="48" y="72" width="336" height="216" rx="4" fill={`url(#${uid}-sky)`} />
-      <circle cx="320" cy="112" r="14" fill="#fff" fillOpacity="0.12" />
+      <circle cx="320" cy="112" r="14" fill="#0B1426" fillOpacity="0.12" />
       <path d="M48 224Q120 168 192 216T336 200L384 224V288H48z" fill="#182238" />
       <g stroke={TEXT} strokeWidth="1.25" fill={NODE_FILL_2} opacity="0.55">
         <rect x="216" y="128" width="36" height="20" rx="2" />
@@ -353,7 +353,7 @@ const Nureh: CoverComponent = ({ uid, title, className }) => {
         </linearGradient>
       </defs>
       <Panel x={40} y={40} w={416} h={280} />
-      <path d="M40 48q0-8 8-8h400q8 0 8 8v16H40z" fill="#fff" fillOpacity="0.04" />
+      <path d="M40 48q0-8 8-8h400q8 0 8 8v16H40z" fill="#0B1426" fillOpacity="0.04" />
       {[52, 62, 72].map((cx) => <circle key={cx} cx={cx} cy="52" r="2.5" fill={LINE} />)}
       <rect x="88" y="45" width="96" height="14" rx="7" fill={INK} stroke={LINE_SOFT} strokeWidth="1.25" />
       <text {...mono} x="136" y="55" fontSize="8" textAnchor="middle">nureh.pk</text>
@@ -362,7 +362,7 @@ const Nureh: CoverComponent = ({ uid, title, className }) => {
       <text {...label} x="56" y="84" letterSpacing={2} fill={WHITE}>NUREH</text>
       {['Shop', 'Reels', 'About'].map((t, i) => <text key={t} {...caption} x={136 + i * 40} y="84">{t}</text>)}
       <rect x="56" y="96" width="256" height="88" rx="6" fill={`url(#${uid}-hero)`} stroke={LINE_SOFT} strokeWidth="1.25" />
-      <circle cx="184" cy="140" r="16" fill={INK} fillOpacity="0.6" stroke="#fff" strokeOpacity="0.6" strokeWidth="1.25" />
+      <circle cx="184" cy="140" r="16" fill={INK} fillOpacity="0.6" stroke="#0B1426" strokeOpacity="0.6" strokeWidth="1.25" />
       <path d="M180 133l12 7-12 7z" fill={WHITE} />
       <Tag x={64} y={112} text="reel" tone="accent" />
       <text {...label} x="64" y="172" fill={WHITE}>New drop</text>
@@ -373,7 +373,7 @@ const Nureh: CoverComponent = ({ uid, title, className }) => {
           <g key={name}>
             <Panel x={x} y={200} w={80} h={104} />
             <rect x={x + 8} y="208" width="64" height="48" rx="4" fill={NODE_FILL_2} />
-            <path d={shirt} transform={`translate(${x + 40} 232)`} fill="#fff" fillOpacity="0.12" stroke={LINE} strokeWidth="1.25" />
+            <path d={shirt} transform={`translate(${x + 40} 232)`} fill="#0B1426" fillOpacity="0.12" stroke={LINE} strokeWidth="1.25" />
             <text {...caption} x={x + 8} y="272" fill={WHITE}>{name}</text>
             <text {...mono} x={x + 8} y="288" fontSize="8">{price}</text>
           </g>
@@ -440,7 +440,7 @@ const Federals: CoverComponent = ({ uid, title, className }) => {
     <CoverFrame uid={uid} title={title} className={className} glow={[320, 200, 200]}>
       <rect x="40" y="40" width="560" height="24" rx="4" fill={ROSE} fillOpacity="0.08" stroke={ROSE} strokeOpacity="0.35" strokeWidth="1.25" />
       <Tag x={48} y={52} text="Breaking" tone="rose" />
-      <g className={ANIM.drift} fill="#fff" fillOpacity="0.16">
+      <g className={ANIM.drift} fill="#0B1426" fillOpacity="0.16">
         {strip.map(([x, w]) => <rect key={x} x={x} y="48" width={w} height="8" rx="4" />)}
       </g>
       <circle cx="584" cy="52" r="3" fill={ROSE} className={ANIM.blink} />
@@ -475,8 +475,8 @@ const Federals: CoverComponent = ({ uid, title, className }) => {
       <text {...label} x="340" y="132" fontSize="12" fill={WHITE}>Budget passes</text>
       <text {...caption} x="340" y="148" fontSize="8">Politics · 2 min</text>
       <rect x="340" y="160" width="248" height="64" rx="4" fill={NODE_FILL_2} />
-      <circle cx="556" cy="176" r="6" fill="#fff" fillOpacity="0.2" />
-      <path d="M348 216l40-32 24 20 20-16 56 28z" fill="#fff" fillOpacity="0.1" />
+      <circle cx="556" cy="176" r="6" fill="#0B1426" fillOpacity="0.2" />
+      <path d="M348 216l40-32 24 20 20-16 56 28z" fill="#0B1426" fillOpacity="0.1" />
       <Lines x={340} y={236} widths={[248, 216, 232, 160]} />
       <Tag x={340} y={304} text="Politics" tone="accent" />
       <Tag x={408} y={304} text="Economy" />
@@ -486,11 +486,6 @@ const Federals: CoverComponent = ({ uid, title, className }) => {
 };
 
 export const PRODUCT_COVERS: Record<string, CoverComponent> = {
-  adiflux: AdiFlux,
-  adimage: AdiMage,
   adicorp: AdiCorp,
   adinox: AdiNox,
-  aditron: Aditron,
-  nureh: Nureh,
-  federals: Federals,
 };

@@ -2,7 +2,7 @@
 import type { CSSProperties } from 'react';
 import { ACCENT, AMBER, ANIM, caption, CoverFrame, Edge, GREEN, label, LINE_SOFT, mono, NODE_FILL_2, Panel, ROSE, Tag, TEXT_MUTED, type CoverComponent } from '../shared';
 
-const INK = '#0b0f17';
+const INK = '#FFFFFF';
 
 const travel = (path: string, delayMs: number): CSSProperties => ({
   offsetPath: `path("${path}")`,
@@ -53,7 +53,7 @@ const TotpCover: CoverComponent = ({ uid, title, className }) => {
       <text {...caption} x={600} y={52} textAnchor="end">Verifier</text>
 
       <Panel x={40} y={64} w={152} h={232} r={16} />
-      <text {...label} x={56} y={92}>AdiNox</text>
+      <text {...label} x={56} y={92}>Authenticator</text>
       <text {...caption} x={56} y={118} fill={TEXT_MUTED}>Example</text>
       <Digits x={56} y={126} code="872921" />
       <StepBar x={56} y={158} w={120} elapsed={72} />

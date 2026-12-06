@@ -17,13 +17,17 @@ jobs:
 
       - name: Update copyright year
         run: |
-          # This command finds and replaces "© 20xx" with the current year
-          sed -i "s/© [0-9]\{4\}/© $(date +'%Y')/g" src/components/ContactSection.tsx
+          # Finds and replaces "© 20xx" with the current year in every file that carries the footer line.
+          for f in src/components/site/Contact.tsx 'src/app/projects/[slug]/page.tsx'; do
+            if [ -f "$f" ]; then
+              sed -i "s/© [0-9]\{4\}/© $(date +'%Y')/g" "$f"
+              git add -- ":(literal)$f"
+            fi
+          done
 
       - name: Commit and push changes
         run: |
           git config --global user.name 'github-actions[bot]'
           git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add src/components/ContactSection.tsx
           # Commit and push only if there are changes
           git diff --staged --quiet || (git commit -m "docs: update copyright year to $(date +'%Y')" && git push)

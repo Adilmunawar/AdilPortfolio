@@ -1,0 +1,3 @@
+/* work: additions on top of src/app/site.css (global so deferred sections keep their CSS in the server HTML). */
+/* "Case study soon" is a label, not a link: muted, no arrow motion. */
+#work span.sw-go{color:var(--faint);font-weight:500;cursor:default}

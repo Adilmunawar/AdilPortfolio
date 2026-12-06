@@ -5,7 +5,7 @@ import { ACCENT, AMBER, ANIM, caption, CoverFrame, Edge, GREEN, label, LINE, LIN
 const SPEED = 60;
 const LOOP_PX = SPEED * 9; // every erb-* animation below runs a 9 s loop
 const CSS = `
-@media (hover: hover) and (min-width: 768px) {
+@media all{
   .cover-live .erb-travel { animation: erb-travel 9s linear infinite both; }
   .cover-live .erb-work { animation: erb-work 9s ease-in-out infinite; }
   .cover-live .erb-hold { animation: erb-hold 9s ease-in-out infinite; }
@@ -234,7 +234,7 @@ const RecallCurve: CoverComponent = ({ uid, title, className }) => {
           <path d="M0 0V152" stroke={ACCENT} strokeOpacity={0.8} strokeWidth={1.25} />
         </g>
       </svg>
-      <path d={`M${kx(5)} 112H${kx(10)}V264H${kx(5)}Z`} fill="#fff" fillOpacity={0.03} />
+      <path d={`M${kx(5)} 112H${kx(10)}V264H${kx(5)}Z`} fill="#0B1426" fillOpacity={0.03} />
       <path d="M88 112H388M88 188H388" stroke={LINE_SOFT} strokeWidth={1.25} />
       <path d="M88 112V264H388" fill="none" stroke={LINE} strokeWidth={1.25} />
       <text {...mono} x={80} y={116} textAnchor="end">1.0</text>

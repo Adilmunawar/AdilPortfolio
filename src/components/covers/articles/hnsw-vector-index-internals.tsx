@@ -2,7 +2,7 @@
 import type { CSSProperties } from 'react';
 import { ACCENT, AMBER, ANIM, caption, CoverFrame, delay, Edge, GREEN, label, LINE, LINE_SOFT, mono, NODE_FILL_2, Panel, ROSE, Tag, TEXT, TEXT_MUTED, type CoverComponent } from '../shared';
 
-const PAPER = '#f2f4f8';
+const PAPER = '#0B1426';
 
 type Pt = [number, number];
 
@@ -16,7 +16,7 @@ const STYLE = `
 @keyframes hvi-grow { 0% { transform: scaleX(0); } 6%, 60% { transform: scaleX(1); } 62%, 100% { transform: scaleX(0); } }
 .hvi-run { opacity: 0; }
 .hvi-grow { transform-box: fill-box; transform-origin: left center; }
-@media (hover: hover) and (min-width: 768px) {
+@media all{
   .cover-live .hvi-on { animation: hvi-on var(--hvi-t, 10s) linear infinite both; }
   .cover-live .hvi-run { animation: hvi-run var(--hvi-t, 10s) linear infinite both; }
   .cover-live .hvi-trace { animation: hvi-trace var(--hvi-t, 10s) linear infinite both; }

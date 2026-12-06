@@ -6,12 +6,12 @@ import * as m3 from './evaluating-rag-before-tuning';
 import * as m4 from './farm-digitisation-pipeline';
 import * as m5 from './gpu-memory-training-budget';
 import * as m6 from './hnsw-vector-index-internals';
-import * as m7 from './hrnet-kishtwar-boundaries';
+import * as m7 from './field-boundary-model';
 import * as m8 from './llm-inference-internals';
 import * as m9 from './mcp-tool-server-design';
 import * as m10 from './model-serving-scheduled-inference';
 import * as m11 from './postgres-rls-multi-tenant';
-import * as m12 from './sentinel2-crop-timeseries';
+import * as m12 from './crop-type-classification';
 import * as m13 from './streaming-llm-responses';
 import * as m14 from './tiled-inference-large-rasters';
 import * as m15 from './totp-internals-authenticator';
@@ -24,12 +24,12 @@ export const ARTICLE_COVERS: Record<string, CoverComponent> = {
   'farm-digitisation-pipeline': m4.COVER,
   'gpu-memory-training-budget': m5.COVER,
   'hnsw-vector-index-internals': m6.COVER,
-  'hrnet-kishtwar-boundaries': m7.COVER,
+  'field-boundary-model': m7.COVER,
   'llm-inference-internals': m8.COVER,
   'mcp-tool-server-design': m9.COVER,
   'model-serving-scheduled-inference': m10.COVER,
   'postgres-rls-multi-tenant': m11.COVER,
-  'sentinel2-crop-timeseries': m12.COVER,
+  'crop-type-classification': m12.COVER,
   'streaming-llm-responses': m13.COVER,
   'tiled-inference-large-rasters': m14.COVER,
   'totp-internals-authenticator': m15.COVER,

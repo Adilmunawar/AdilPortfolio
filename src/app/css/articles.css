@@ -1,0 +1,111 @@
+/* articles: additions on top of src/app/site.css (global so deferred sections keep their CSS in the server HTML). */
+
+/* ---------- cover motion: on every device while the cover is on screen (CoverFrame adds .cover-live) ----------
+   globals.css still holds the old rules behind (hover:hover) and (min-width:768px); these ungated rules win on
+   phones too. Transform, opacity and stroke-dashoffset only. */
+.cover-live .ca-flow{animation:ca-flow 1.6s linear infinite}
+.cover-live .ca-pulse{animation:ca-pulse 2.4s ease-in-out infinite}
+.cover-live .ca-drift{animation:ca-drift 4s ease-in-out infinite}
+.cover-live .ca-rise{animation:ca-rise 3.6s ease-in-out infinite}
+.cover-live .ca-spin{animation:ca-spin 14s linear infinite}
+.cover-live .ca-scan{animation:ca-scan 3.2s ease-in-out infinite}
+.cover-live .ca-blink{animation:ca-blink 1.4s steps(1,end) infinite}
+.cover-live .ca-grow{animation:ca-grow-loop 6s cubic-bezier(.16,1,.3,1) infinite}
+.cover-live .ca-travel{animation:ca-travel 2s linear infinite}
+.ca-draw{stroke-dasharray:1;stroke-dashoffset:1}
+.cover-live .ca-draw{animation:ca-draw-loop 7s cubic-bezier(.16,1,.3,1) infinite}
+.cover-live .cs-hop{animation:cs-hop 10s linear infinite both}
+.cover-live .cs-hop-s{animation:cs-hop-s 10s linear infinite both}
+.cover-live .cs-window{animation:cs-window 10s linear infinite both}
+.cover-live .cs-hold{animation:cs-hold 10s linear infinite both}
+@media (prefers-reduced-motion:reduce){.cover-live *{animation:none!important}.ca-draw{stroke-dashoffset:0}}
+
+/* ---------- home cards: LazyCover slot inside the server-rendered .cv box ---------- */
+.cv .cvslot{position:absolute;inset:0;display:block}
+.cv .cvslot>svg{position:absolute;inset:0;display:block;width:100%;height:100%;transition:transform .6s var(--ease)}
+.case:hover .cv .cvslot>svg{transform:scale(1.035)}
+.case,.ncard{min-width:0}
+.case h3,.ncard b{overflow-wrap:anywhere}
+
+/* ---------- article reader (/case-studies/<slug>, /notes/<slug>) ---------- */
+.rd{min-height:100svh;background:var(--bg)}
+.rd-progress{position:fixed;top:0;left:0;right:0;height:3px;background:var(--blue);transform:scaleX(0);transform-origin:0 50%;z-index:60;pointer-events:none}
+.rd-wrap{width:100%;max-width:760px;margin:0 auto;padding:0 20px}
+.rd-wide{max-width:1040px}
+.rd-top{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+.rd-topin{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;max-width:1040px}
+.rd-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;font-size:14px;color:var(--ink)}
+.rd-back svg{transition:transform .25s var(--ease)}
+.rd-back:hover svg{transform:translateX(-4px)}
+.rd-home{color:var(--faint);white-space:nowrap}
+.rd-home:hover{color:var(--blue)}
+
+.rd-article{padding:36px 0 72px}
+.rd-kicker{display:flex;flex-wrap:wrap;gap:8px;color:var(--blue);margin-bottom:14px}
+.rd-title{font:800 clamp(30px,6.4vw,54px)/1.04 var(--display);letter-spacing:-.03em;color:var(--ink);overflow-wrap:anywhere}
+.rd-dek{margin-top:16px;color:var(--muted);font-size:clamp(16px,2.2vw,18px);line-height:1.6}
+.rd-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.rd-cover{position:relative;margin:28px 0 8px;aspect-ratio:16/9;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#fff,#F2F5FA)}
+.rd-cover>svg,.rd-cover .rd-cover-svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+
+.rd-brief{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:28px 0 8px}
+.rd-brief>div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.rd-brief .mono{color:var(--blue);margin-bottom:8px}
+.rd-brief p:not(.mono){color:var(--muted);font-size:15px;line-height:1.6}
+
+/* body typography: the global reset zeroes margins and list styles, so the reader sets its own rhythm */
+.rd-body{margin-top:28px;color:#28344A;font-size:17px;line-height:1.72;overflow-wrap:break-word}
+.rd-body>*+*{margin-top:1.1em}
+.rd-body h2{margin-top:2.1em;font:700 clamp(22px,3.6vw,28px)/1.2 var(--sans);letter-spacing:-.015em;color:var(--ink)}
+.rd-body h3{margin-top:2em;font-weight:650;font-size:clamp(19px,2.8vw,22px);line-height:1.3;letter-spacing:-.01em;color:var(--ink)}
+.rd-body h4{margin-top:1.6em;font-weight:600;font-size:17px;color:var(--ink)}
+.rd-body h2+*,.rd-body h3+*,.rd-body h4+*{margin-top:.6em}
+.rd-body strong{font-weight:600;color:var(--ink)}
+.rd-body a{color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.rd-body ul,.rd-body ol{padding-left:1.35em}
+.rd-body ul{list-style:disc}
+.rd-body ol{list-style:decimal}
+.rd-body li+li{margin-top:.4em}
+.rd-body li::marker{color:var(--faint)}
+.rd-body blockquote{border-left:3px solid var(--blue);padding:4px 0 4px 16px;color:var(--muted)}
+.rd-body hr{border:0;border-top:1px solid var(--line);margin:2.2em 0}
+.rd-body img{border-radius:12px;border:1px solid var(--line)}
+.rd-body .ic{font-family:var(--mono);font-size:.84em;background:#EEF2F8;color:var(--ink);padding:.12em .4em;border-radius:5px;overflow-wrap:anywhere}
+.rd-table{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.rd-table table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.5}
+.rd-table th,.rd-table td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.rd-table th{font-weight:600;color:var(--ink);background:#F6F8FB;white-space:nowrap}
+.rd-table tr:last-child td{border-bottom:0}
+
+.rd-code{background:#FAFBFD;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rd-code-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:0 6px 0 14px;border-bottom:1px solid var(--line);background:#fff}
+.rd-code-bar .mono{color:var(--faint)}
+.rd-code-bar button{min-height:36px;padding:0 10px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.rd-code-bar button:hover{color:var(--blue);background:var(--tint)}
+.rd-code pre,.rd-code>div:last-child{max-width:100%;overflow-x:auto}
+
+.rd-mermaid{display:flex;justify-content:center;overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.rd-mermaid svg{height:auto;max-width:100%}
+.rd-mermaid-src{margin:0;width:100%;font:12px/1.6 var(--mono);color:var(--faint);white-space:pre-wrap}
+
+.rd-body figure{margin-top:1.6em;margin-bottom:1.6em}
+
+.rd-end{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:56px;padding-top:24px;border-top:1px solid var(--line)}
+.rd-endback{color:var(--ink)}
+.rd-endback svg{transition:transform .25s var(--ease)}
+.rd-endback:hover svg{transform:translateX(-4px)}
+.rd-next{display:flex;flex-direction:column;gap:6px;padding:18px 20px;background:#fff;border:1px solid var(--line);border-radius:14px;transition:border-color .3s,transform .45s var(--ease)}
+.rd-next:hover{border-color:#BFD0FF;transform:translateY(-3px)}
+.rd-next .mono{color:var(--blue)}
+.rd-next b{font-weight:600;font-size:17px;line-height:1.35;color:var(--ink)}
+.rd-next .arrow-link{color:var(--blue);min-height:32px}
+
+@media (min-width:768px){
+  .rd-wrap{padding:0 32px}
+  .rd-article{padding:56px 0 96px}
+  .rd-cover{margin:36px 0 12px;border-radius:20px}
+  .rd-brief{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .rd-end{grid-template-columns:auto minmax(0,1fr);align-items:center}
+  .rd-next{justify-self:end;max-width:420px}
+}
+@media (prefers-reduced-motion:reduce){.rd-next,.rd-back svg,.rd-endback svg{transition:none}}

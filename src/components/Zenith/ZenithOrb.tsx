@@ -1,28 +1,55 @@
 'use client';
-import Image from 'next/image';
+import { useEffect, useState } from 'react';
 
 interface ZenithOrbProps {
   onClick: () => void;
+  onIntent?: () => void;
   isOpen: boolean;
 }
 
-export const ZenithOrb = ({ onClick, isOpen }: ZenithOrbProps) => {
+/**
+ * The floating "Ask Zenith" pill (.zl in site.css). On the home page it steps aside while the hero or the
+ * #zenith console is on screen, since both already invite a question; elsewhere it is always available.
+ */
+export const ZenithOrb = ({ onClick, onIntent, isOpen }: ZenithOrbProps) => {
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    const zsec = document.getElementById('zenith');
+    const hero = document.getElementById('hero');
+    if (!zsec && !hero) return;
+    let consoleOn = false;
+    let heroOn = false;
+    const sync = () => setHidden(consoleOn || heroOn);
+    const io = 'IntersectionObserver' in window
+      ? new IntersectionObserver((es) => {
+          for (const e of es) {
+            if (e.target === zsec) consoleOn = e.isIntersecting;
+            if (e.target === hero) heroOn = e.isIntersecting && e.intersectionRatio > 0.5;
+          }
+          sync();
+        }, { threshold: [0, 0.5, 1], rootMargin: '0px 0px -20% 0px' })
+      : null;
+    if (zsec) io?.observe(zsec);
+    if (hero) io?.observe(hero);
+    return () => io?.disconnect();
+  }, []);
+
   if (isOpen) return null;
 
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label="Open Zenith AI assistant"
-      className="zenith-orb-enter fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full border border-default bg-bg-1 shadow-float transition-[border-color,transform] duration-150 ease-standard hover:border-strong active:scale-[0.98] sm:w-auto sm:justify-start sm:pl-1.5 sm:pr-4"
+      onPointerEnter={onIntent}
+      onTouchStart={onIntent}
+      onFocus={onIntent}
+      aria-label="Ask Zenith, the site assistant"
+      className={hidden ? 'zl hidden' : 'zl'}
+      tabIndex={hidden ? -1 : 0}
     >
-      <span className="relative h-7 w-7 shrink-0">
-        <span className="block h-7 w-7 overflow-hidden rounded-full bg-bg-2">
-          <Image src="/zenith-avatar.webp" alt="" width={28} height={28} className="h-full w-full object-cover" />
-        </span>
-        <span aria-hidden="true" className="absolute -bottom-px -right-px h-2 w-2 rounded-full bg-success ring-2 ring-bg-1" />
-      </span>
-      <span className="hidden text-small font-medium text-primary sm:inline">Ask Zenith</span>
+      <i aria-hidden="true" />
+      <span>Ask Zenith</span>
     </button>
   );
 };

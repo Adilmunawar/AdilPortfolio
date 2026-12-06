@@ -1,14 +1,22 @@
 import type { MetadataRoute } from 'next';
-
-const SITE = 'https://adilmunawar.vercel.app';
+import { SITE_URL } from '@/content/profile';
+import { linkedEntries } from '@/content/llms-entries';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
+  const { cases, notes, projects } = linkedEntries();
+  const page = (path: string, priority: number, changeFrequency: 'weekly' | 'monthly' = 'monthly') =>
+    ({ url: `${SITE_URL}${path}`, lastModified: now, changeFrequency, priority });
   return [
-    { url: SITE, lastModified: now, changeFrequency: 'weekly', priority: 1 },
-    // Machine-readable profiles regenerated on every build by scripts/build-llms.mjs.
-    { url: `${SITE}/llms.txt`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${SITE}/llms-full.txt`, lastModified: now, changeFrequency: 'weekly', priority: 0.7 },
-    { url: `${SITE}/ai-profile.json`, lastModified: now, changeFrequency: 'weekly', priority: 0.6 },
+    page('', 1, 'weekly'),
+    page('/software', 0.9),
+    page('/work/novascope', 0.9),
+    ...cases.map((e) => page(e.href, 0.8)),
+    ...projects.map((e) => page(e.href, 0.7)),
+    ...notes.map((e) => page(e.href, 0.7)),
+    // Machine-readable profiles, rendered at build time from src/content (see src/content/llms.ts).
+    page('/llms.txt', 0.6, 'weekly'),
+    page('/llms-full.txt', 0.5, 'weekly'),
+    page('/ai-profile.json', 0.5, 'weekly'),
   ];
 }

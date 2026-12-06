@@ -1,15 +1,15 @@
 import type { Config } from "tailwindcss";
 
 const text = {
-  primary: "#f2f4f8",
-  secondary: "#a4adbe",
-  tertiary: "#6f7888",
+  primary: "#0B1426",
+  secondary: "#5B6678",
+  tertiary: "#8A93A3",
 };
 
 const line = {
-  subtle: "rgba(255,255,255,0.06)",
-  default: "rgba(255,255,255,0.10)",
-  strong: "rgba(255,255,255,0.16)",
+  subtle: "rgba(11,20,38,0.06)",
+  default: "rgba(11,20,38,0.10)",
+  strong: "rgba(11,20,38,0.16)",
 };
 
 const config = {
@@ -30,21 +30,21 @@ const config = {
     extend: {
       colors: {
         // Surface ladder: bg-bg-0 (page) → bg-bg-3 (pressed). Lighter = higher.
-        "bg-0": "#0b0f17",
-        "bg-1": "#111622",
-        "bg-2": "#171d2b",
-        "bg-3": "#1e2536",
+        "bg-0": "#F6F8FB",
+        "bg-1": "#FFFFFF",
+        "bg-2": "#F2F5FA",
+        "bg-3": "#E8EDF5",
         // Hairlines (also exposed as border-subtle / border-default / border-strong).
         line,
         // Single accent. `accent-text` is the only tint that passes AA on bg-0.
         accent: {
-          DEFAULT: "#0066ff",
+          DEFAULT: "#1F5EFF",
           foreground: "#ffffff",
-          hover: "#1a75ff",
-          active: "#0052cc",
-          text: "#5c9dff",
-          soft: "rgba(0,102,255,0.12)",
-          ring: "rgba(0,102,255,0.45)",
+          hover: "#164DE0",
+          active: "#0B2A7A",
+          text: "#1F5EFF",
+          soft: "rgba(31,94,255,0.10)",
+          ring: "rgba(31,94,255,0.45)",
         },
         success: "#3ddc84",
         // shadcn semantic hooks, remapped onto the ladder in globals.css.
@@ -80,9 +80,9 @@ const config = {
         // Legacy names kept for sections not yet migrated; re-pointed at the ladder.
         "frost-white": text.primary,
         "frost-blue": text.secondary,
-        "vivid-blue": "#0066ff",
-        "cyber-dark": "#111622",
-        "cyber-gray": "#171d2b",
+        "vivid-blue": "#1F5EFF",
+        "cyber-dark": "#FFFFFF",
+        "cyber-gray": "#F2F5FA",
       },
       // Text levels: text-primary / text-secondary / text-tertiary.
       // Scoped to textColor so bg-primary / bg-secondary keep their shadcn meaning.

@@ -6,7 +6,7 @@ import { ACCENT, AMBER, caption, CoverFrame, delay, Edge, GREEN, label, LINE, LI
 const SPEED = 0.1;
 const STYLE = `
 .rls-hl,.rls-cur{opacity:0}
-@media (hover: hover) and (min-width: 768px){
+@media all{
 .cover-live .rls-stop{animation:rls-stop 8s linear infinite}
 .cover-live .rls-run{animation:rls-run 8s linear infinite}
 .cover-live .rls-cur{animation:rls-scan 8s linear infinite}
@@ -230,7 +230,7 @@ const InitPlanVsPerRow: CoverComponent = ({ uid, title, className }) => {
         <g key={cx}>
           <rect x={cx} y={92} width={20} height={14} rx={2} fill={isMatch.has(i) ? GREEN : ROSE} fillOpacity={isMatch.has(i) ? 0.55 : 0.35} stroke={LINE_SOFT} strokeWidth={1} />
           <path d={probe(cx)} fill="none" stroke={LINE} strokeWidth={1} opacity={0.6} />
-          <rect x={cx} y={92} width={20} height={14} rx={2} fill="#fff" fillOpacity={0.22} className="rls-hl rls-show" style={light(visit(i))} />
+          <rect x={cx} y={92} width={20} height={14} rx={2} fill="#0B1426" fillOpacity={0.22} className="rls-hl rls-show" style={light(visit(i))} />
           <Pulse d={probe(cx)} tone={ROSE} ms={visit(i)} />
         </g>
       ))}
@@ -252,7 +252,7 @@ const InitPlanVsPerRow: CoverComponent = ({ uid, title, className }) => {
         <rect key={cx} x={cx} y={236} width={20} height={14} rx={2} fill={isMatch.has(i) ? GREEN : 'none'} fillOpacity={0.55} stroke={isMatch.has(i) ? GREEN : LINE_SOFT} strokeOpacity={isMatch.has(i) ? 0.8 : 1} strokeWidth={1} strokeDasharray={isMatch.has(i) ? undefined : '2 2'} />
       ))}
       {matching.map((i, k) => (
-        <rect key={i} x={cells[i]} y={236} width={20} height={14} rx={2} fill="#fff" fillOpacity={0.22} className="rls-hl rls-show" style={light(paramAt + 200 + k * 400)} />
+        <rect key={i} x={cells[i]} y={236} width={20} height={14} rx={2} fill="#0B1426" fillOpacity={0.22} className="rls-hl rls-show" style={light(paramAt + 200 + k * 400)} />
       ))}
       <rect x={420} y={228} width={164} height={30} rx={4} fill={NODE_FILL_2} stroke={GREEN} strokeOpacity={0.7} strokeWidth={1.25} />
       <rect x={420} y={228} width={164} height={30} rx={4} fill="none" stroke={GREEN} strokeWidth={2} className="rls-hl rls-show" style={light(400)} />

@@ -2,8 +2,8 @@
 import type { CSSProperties } from 'react';
 import { ACCENT, AMBER, ANIM, caption, CoverFrame, Edge, GREEN, label, LINE, LINE_SOFT, mono, NODE_FILL, NODE_FILL_2, Panel, ROSE, Tag, TEXT, TEXT_MUTED, type CoverComponent } from '../shared';
 
-const INK = '#0b0f17';
-const WHITE = '#f2f4f8';
+const INK = '#FFFFFF';
+const WHITE = '#0B1426';
 
 /* Seven parcels tiling a 120x100 box, as closed path strings so ca-draw can trace them. */
 const PARCELS = [
@@ -116,7 +116,7 @@ const SOURCES: { kind: 'gps' | 'scan' | 'operator' | 'model'; name: string; note
   { kind: 'gps', name: 'GPS survey tracks', note: 'walked, GNSS' },
   { kind: 'scan', name: 'Cadastral scans', note: 'GCP warped' },
   { kind: 'operator', name: 'Operator polygons', note: 'EPSG:3857' },
-  { kind: 'model', name: 'Model boundaries', note: 'HRNet raster' },
+  { kind: 'model', name: 'Model boundaries', note: 'model raster' },
 ];
 
 /* Cover: four sources -> conflate -> review -> versioned parcel layer, PostGIS and client GIS. */
@@ -132,7 +132,7 @@ const Cover: CoverComponent = ({ uid, title, className }) => {
         <g key={s.kind}>
           <Panel x={40} y={rows[i]} w={96} h={40} />
           <SourceGlyph kind={s.kind} x={47} y={rows[i] + 4} s={0.3} />
-          <text {...mono} x={90} y={rows[i] + 24} fill={TEXT_MUTED}>{['GPS', 'Scan', 'Drawn', 'HRNet'][i]}</text>
+          <text {...mono} x={90} y={rows[i] + 24} fill={TEXT_MUTED}>{['GPS', 'Scan', 'Drawn', 'Model'][i]}</text>
           <Edge d={`M136 ${rows[i] + 20}L176 ${targets[i]}`} />
           <Pulse x={136} y={rows[i] + 20} path={`M0 0 L40 ${targets[i] - rows[i] - 20}`} ms={i * 350} />
         </g>

@@ -14,22 +14,24 @@ There is no working lint setup. `tsconfig.tsbuildinfo` is tracked by mistake; ig
 
 ## Architecture rules (do not undo)
 
-1. **Only the hero ships JavaScript up front.** Every section below the hero is registered in `src/components/DeferredSections.tsx`, which keeps the server-rendered HTML and imports the section's chunk only within ~600px of the viewport. New sections go there, never as a direct import in `src/app/page.tsx`.
-2. **Component CSS for deferred sections must live in `src/app/globals.css`.** CSS imported by a lazily loaded component is not in the server HTML and causes a large layout shift (this happened with `LogoLoop.css`).
-3. **No `framer-motion` outside `src/components/Zenith/ZenithChat.tsx`.** Use `Reveal` (`src/components/Reveal.tsx`, IntersectionObserver + `.reveal/.is-visible`) or CSS keyframes in `globals.css`. Animate `transform`/`opacity` only.
-4. **No `backdrop-filter` / `backdrop-blur-*` on cards, nav, chips or overlays.** Blurred elements re-blur whenever anything behind them moves. Use opaque tints (`bg-black/70`, `bg-cyber-dark/85`). The profile card has no blurs either.
-5. **Touch devices get fewer ambient effects.** `@media (hover: none), (max-width: 767px)` in `globals.css` disables badge float, text shimmer, extra beams and card blend layers. Keep layout identical between breakpoints; only remove effects.
-6. **Heavy readers are split out.** Markdown/syntax-highlighting/dialog code lives in `BlogPostDialog.tsx`, `CaseStudyDialog.tsx` and `Zenith/ZenithChat.tsx`, loaded with `dynamic(..., { ssr: false })` on demand and preloaded on hover/touch. Do not import `react-markdown`, `react-syntax-highlighter` or `mermaid` from a section component.
-7. **Images**: always `next/image`; `fill` images need a `sizes` attribute; source files in `public/` are pre-resized (badges ≤ 360px, avatars ≤ 256px, certificates ≤ 1000px). `sharp` is installed so local optimisation is fast. Do not add multi-megabyte sources.
-8. **Mobile first.** Every component must look deliberate at 375px: paddings `p-5 sm:p-6 lg:p-8`, headings `text-3xl sm:text-4xl md:text-6xl`, tap targets ≥ 44px, no horizontal overflow, nothing hidden under the fixed Zenith launcher (bottom-right).
+1. **The home page ships almost no JavaScript up front.** Every section in `src/app/page.tsx` is a server component under `src/components/site/` (static HTML). Behaviour lives in small modules under `src/components/site/fx/` (default export `init(root)` returning an optional cleanup) that `SiteFX.tsx` imports only when the section comes within ~600px of the viewport; only `fx/core.ts` and `fx/hero.ts` run at once. React-heavy pieces (diagram covers, certificate documents, the Zenith chat) mount through lazy client wrappers inside their section.
+2. **Section CSS is global.** The design system is `src/app/site.css` (ported from the approved prototype) plus per-area files in `src/app/css/*.css`, all imported in `layout.tsx`, so deferred content is styled in the server HTML. Route-only pages (`/software`, `/work/novascope`) import their own scoped CSS.
+3. **No `framer-motion` outside `src/components/Zenith/ZenithChat.tsx`.** Animate `transform`/`opacity` only; reveals use `[data-reveal]` + `.in` (fx/core.ts).
+4. **No `backdrop-filter` / `backdrop-blur-*`.** Use opaque tints.
+5. **Loops only while visible.** Ambient motion (covers, packets, galleries, stacks) runs only while its section is on screen and honours `prefers-reduced-motion`.
+6. **Heavy readers are split out.** Markdown, syntax highlighting and mermaid live in the case-study and note readers, never in a home section.
+7. **Images**: `next/image` with `sizes` for content images. Plain `<img>` is allowed only where CSS geometry needs it (hero slices, stacked/layered panels) and must carry width and height. Pre-resize sources; no multi-megabyte files. Prototype assets live in `public/p/`.
+8. **Mobile first.** Deliberate at 375px, tap targets ≥ 44px, no horizontal overflow, nothing under the Zenith launcher.
 
 ## Design system
 
-`docs/design-brief.md` is the design source of truth (tokens, type scale, palette, glow budget, section specs, copy rules). Read it before changing any visual. Key rules: one accent, one static glow behind the hero, no uppercase micro-labels, no hype copy, Inter + JetBrains Mono via `next/font/google`.
+`docs/design-brief.md` is the design source of truth (tokens, type, motion, copy and public wording rules). Fonts: Jost 800 (display), Inter (text), IBM Plex Mono (labels), via `next/font/google`. The approved visual reference is `design/hero-concepts/home-v4.html`.
 
 ## Content data files
 
-- `src/lib/projects.json` — drives `ProjectsSection.tsx`. `kind: "model"` and client/agentic entries have **no GitHub link** (`github: null`); only existing public web projects link to GitHub. Never invent metrics, dates or client names.
+- `src/content/profile.ts` — single source for name, roles, channels, services and `sameAs`; read by the layout (metadata, JSON-LD), the home page and the machine-readable routes. Other `src/content/*.ts` modules hold each section's data; items carry a `published` flag where an owner decision is pending.
+
+- `src/lib/projects.json` holds published projects only (read through `src/content/projects.ts` by `#projects`, `/projects/[slug]`, Zenith and the llms routes); unpublished entries live in `src/lib/projects-archive.json`, which nothing imports, so they never reach a bundle. `kind: "model"` and client/agentic entries have **no GitHub link** (`github: null`); only existing public web projects link to GitHub. Never invent metrics, dates or client names.
 - `src/lib/case-studies.json`, `src/lib/blog-data.json` — markdown content rendered in the dialogs (tables via `remark-gfm`, `mermaid` fences, and `figure` fences). No em or en dashes in any prose; rewrite with commas, colons or full stops.
 - Article covers and inline figures live in `src/components/covers/articles/<slug>.tsx`, one module per article exporting `COVER` and `FIGURES` (keys `<slug>/<figure>`), built on `covers/shared.tsx` (`CoverFrame`, `ANIM`). `covers/articles/index.ts` registers them; `CaseStudyCover`/`NoteCover` fall back to it by the `cover` field. A figure fence is ```` ```figure ```` with the figure id on the first line and a caption on the next; `ArticleFigure.tsx` renders it in a 16:9 box. Motion must depict the real process, never decoration.
 - Certificates: `src/components/Achievements.tsx` masonry. Entries without an image render `CertificateDocument.tsx` (issuer themed: MIT red, EUSPA navy, Google) with the real credential ID.

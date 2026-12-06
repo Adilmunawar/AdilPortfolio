@@ -4,7 +4,6 @@
   "version": "0.0.0",
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/build-llms.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"

@@ -2,7 +2,7 @@
 import type { CSSProperties } from 'react';
 import { ACCENT, AMBER, ANIM, caption, CoverFrame, Edge, GREEN, label, LINE, LINE_SOFT, mono, NODE_FILL, Panel, ROSE, Tag, TEXT, TEXT_MUTED, type CoverComponent } from '../shared';
 
-const WHITE = '#f2f4f8';
+const WHITE = '#0B1426';
 
 const travel = (path: string, ms: number): CSSProperties => ({ offsetPath: `path("${path}")`, offsetRotate: '0deg', animationDelay: `${ms}ms` });
 
@@ -17,7 +17,7 @@ function Pulse({ x, y, path, ms, tone = ACCENT }: { x: number; y: number; path: 
   );
 }
 
-function Bar({ x, y, w, h = 4, fill = '#fff', o = 0.18, grow, ms = 0 }: { x: number; y: number; w: number; h?: number; fill?: string; o?: number; grow?: boolean; ms?: number }) {
+function Bar({ x, y, w, h = 4, fill = '#0B1426', o = 0.18, grow, ms = 0 }: { x: number; y: number; w: number; h?: number; fill?: string; o?: number; grow?: boolean; ms?: number }) {
   return <rect x={x} y={y} width={w} height={h} rx={h / 2} fill={fill} fillOpacity={o} className={grow ? ANIM.grow : undefined} style={grow ? { transformOrigin: '0 50%', animationDelay: `${ms}ms` } : undefined} />;
 }
 
