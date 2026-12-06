@@ -28,7 +28,7 @@
 .case h3,.ncard b{overflow-wrap:anywhere}
 
 /* ---------- article reader (/case-studies/<slug>, /notes/<slug>) ---------- */
-.rd{min-height:100svh;background:var(--bg)}
+.rd-page{min-height:100svh;background:var(--bg)}
 .rd-progress{position:fixed;top:0;left:0;right:0;height:3px;background:var(--blue);transform:scaleX(0);transform-origin:0 50%;z-index:60;pointer-events:none}
 .rd-wrap{width:100%;max-width:760px;margin:0 auto;padding:0 20px}
 .rd-wide{max-width:1040px}

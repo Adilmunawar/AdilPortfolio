@@ -4,7 +4,8 @@ import { bands } from '@/content/capabilities';
 
 /**
  * NovaScope ten-band stack: one 1 m scene as true colour, the visible bands, the red-edge, near- and
- * shortwave-infrared composites and four indices. fx/bands.ts fans the layers out with scroll and lifts one at a time.
+ * shortwave-infrared composites and four indices. fx/bands.ts fans the deck with scroll and pulls one layer out
+ * at a time, in front of the deck, with a readout of what that band shows.
  */
 export default function Bands() {
   const bottomUp = [...bands.layers].reverse();
@@ -28,12 +29,18 @@ export default function Bands() {
         <div className="bands-stage" id="bands-stage" aria-hidden="true">
           <div className="bands-stack" id="bands-stack">
             {bottomUp.map((l, i) => (
-              <div className="bl" data-k={l.k} data-lb={l.name} key={l.k} style={{ '--z': (i * 4).toFixed(1) } as CSSProperties}>
+              <div className="bl" data-k={l.k} data-lb={l.name} key={l.k} style={{ '--z': (i * 4).toFixed(1), '--top': ((bottomUp.length - 1) * 4).toFixed(1) } as CSSProperties}>
                 <Image src={`/p/home/stack/${l.k}.webp`} alt="" width={520} height={520} sizes="(max-width: 900px) 64vw, 380px" />
               </div>
             ))}
           </div>
-          <div className="bands-tag mono" id="bands-tag">{bands.defaultTag}</div>
+          <div className="bands-read" id="bands-read">
+            <span className="br-i mono"><b id="br-i">01</b> / {String(bands.layers.length).padStart(2, '0')}</span>
+            <span className="br-k mono" id="br-k">{bands.layers[0].kind}</span>
+            <b className="br-n" id="br-n"><i id="br-sw" style={{ background: bands.layers[0].swatch }} />{bands.layers[0].name}</b>
+            <p className="br-d" id="br-d">{bands.layers[0].desc}</p>
+            <span className="br-prog" id="br-prog"><i /></span>
+          </div>
         </div>
       </div>
       <div className="wrap bands-cap mono"><span>{bands.caption}</span><span>NovaScope</span></div>

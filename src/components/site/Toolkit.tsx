@@ -1,28 +1,8 @@
 /* eslint-disable @next/next/no-img-element -- small third-party SVG logos, as on the original site */
-import type { CSSProperties } from 'react';
-import { toolkit, type ToolRow } from '@/content/capabilities';
+import { toolkit } from '@/content/capabilities';
+import Marquee from './Marquee';
 
-/**
- * Toolkit: rows that drift left and right in turn, like the original LogoLoop, but in pure CSS.
- * Each row renders its sequence twice and the track slides by exactly one copy, so the loop is seamless.
- * The second copy is aria-hidden; the loop pauses on hover, off screen (core.ts `paused`) and for reduced motion.
- */
-function Seq({ row, hidden }: { row: ToolRow; hidden?: boolean }) {
-  return (
-    <ul className="tk-seq" aria-hidden={hidden || undefined}>
-      {row.logos?.map((l) => (
-        <li className="tk-chip" key={l.alt}>
-          <img src={l.src} alt={hidden ? '' : l.alt} width={30} height={30} decoding="async" className={l.inv ? 'inv' : undefined} />
-          <span>{l.alt}</span>
-        </li>
-      ))}
-      {row.names?.map((n) => (
-        <li className="tk-name" key={n}><i aria-hidden="true" />{n}</li>
-      ))}
-    </ul>
-  );
-}
-
+/** Toolkit: full-width rows drifting left and right in turn, on the page itself (no cards). See Marquee. */
 export default function Toolkit() {
   return (
     <section className="sec" id="toolkit" style={{ paddingTop: 0 }}>
@@ -32,22 +12,22 @@ export default function Toolkit() {
           <p>{toolkit.lede}</p>
         </div>
       </div>
-      <div className="tk-rows" data-reveal>
-        {toolkit.rows.map((row, i) => {
-          const count = (row.logos?.length ?? 0) + (row.names?.length ?? 0);
-          const style = { '--tk-dur': `${Math.round(count * (row.names ? 3.2 : 4.4))}s` } as CSSProperties;
-          return (
-            <div className={`tk-row rise d${Math.min(i + 1, 4)}`} key={row.title} aria-label={`${row.title} tools`} role="group">
-              <h3 className="tk-title mono">{row.title}</h3>
-              <div className="tk-view">
-                <div className={row.dir === 'right' ? 'tk-track rev' : 'tk-track'} style={style}>
-                  <Seq row={row} />
-                  <Seq row={row} hidden />
-                </div>
-              </div>
-            </div>
-          );
-        })}
+      <div className="mq-rows" data-reveal>
+        {toolkit.rows.map((row, i) => (
+          <div className={`mq-row rise d${Math.min(i + 1, 4)}`} key={row.title} role="group" aria-label={`${row.title} tools`}>
+            <div className="wrap"><h3 className="mq-title mono"><b>{String(i + 1).padStart(2, '0')}</b>{row.title}</h3></div>
+            {row.logos ? (
+              <Marquee dir={row.dir} itemClass="tk-logo" min={12} perItem={4.6} items={row.logos.map((l) => ({
+                key: l.alt,
+                node: <><img src={l.src} alt={l.alt} width={40} height={40} decoding="async" className={l.inv ? 'inv' : undefined} /><span>{l.alt}</span></>,
+              }))} />
+            ) : (
+              <Marquee dir={row.dir} itemClass="tk-word" min={10} perItem={4.2} items={(row.names ?? []).map((n) => ({
+                key: n, node: <>{n}<i aria-hidden="true" /></>,
+              }))} />
+            )}
+          </div>
+        ))}
       </div>
     </section>
   );

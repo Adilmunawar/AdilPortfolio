@@ -2,13 +2,14 @@ import { certificates } from '@/content/certificates';
 import { badgeGroups, badgeCount } from '@/content/badges';
 import BadgeImg from './BadgeImg';
 import CertWall from './proof/CertWall';
+import Marquee from './Marquee';
 
 /**
- * Proof: the certificate masonry (lazy client island, see proof/CertWall.tsx) and the badge wall (static).
+ * Proof: the certificate masonry (lazy client island, see proof/CertWall.tsx) and the badge wall: one full-width
+ * drifting row per issuer, floating on the page (see Marquee).
  * The server fallback lists every certificate so the record is complete before and without JavaScript.
  */
 export default function Proof() {
-  let n = 0;
   return (
     <section className="sec" id="proof">
       <div className="wrap">
@@ -29,23 +30,20 @@ export default function Proof() {
               </ul>
             </CertWall>
           </div>
-          <div className="bwall panel" data-reveal>
-            <h3>Badges <span className="mono">{badgeCount} badges</span></h3>
-            <div className="bgroups">
-              {badgeGroups.map((g) => (
-                <div className="bgrp" key={g.group}>
-                  <h4>{g.group}<span>{g.badges.length}</span></h4>
-                  <div className="btiles">
-                    {g.badges.map((b) => (
-                      <span key={b.file} className="bdg" tabIndex={0} role="img" aria-label={b.title} data-t={b.title} style={{ ['--d' as string]: `${(n++ * 0.03).toFixed(2)}s` }}>
-                        <BadgeImg file={b.file} size={64} />
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
+        </div>
+      </div>
+      <div className="bwall" data-reveal>
+        <div className="wrap"><h3 className="bwall-h">Badges <span className="mono">{badgeCount} badges</span></h3></div>
+        <div className="mq-rows">
+          {badgeGroups.map((g, i) => (
+            <div className={`mq-row bdg-row rise d${Math.min(i + 1, 4)}`} key={g.group} role="group" aria-label={`${g.group} badges`}>
+              <div className="wrap"><h4 className="mq-title mono"><b>{String(i + 1).padStart(2, '0')}</b>{g.group}<span>{g.badges.length}</span></h4></div>
+              <Marquee dir={i % 2 ? 'right' : 'left'} itemClass="bdg-li" min={16} perItem={3.2} viewClass="bdg-view" items={g.badges.map((b) => ({
+                key: b.file,
+                node: <span className="bdg" role="img" aria-label={b.title} data-t={b.title}><BadgeImg file={b.file} size={80} /></span>,
+              }))} />
             </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>

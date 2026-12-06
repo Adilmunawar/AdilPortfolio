@@ -8,7 +8,7 @@ html:not(.js) .heat i{opacity:1;transform:none}
 .lc-seg{stroke-dasharray:var(--dl) 400;transition-delay:calc(var(--i,0) * .26s)}
 .js .panel:not(.in) .lc-seg{stroke-dasharray:0 400}
 .lc-b img{width:30px;height:30px;object-fit:contain}
-@media (prefers-reduced-motion:reduce){.lc-seg,.heat i,.lc-bar b,.bdg{transition:none}}
+@media (prefers-reduced-motion:reduce){.lc-seg,.heat i,.lc-bar b{transition:none}}
 
 /* ---------- projects index ---------- */
 .filter{display:inline-flex;align-items:center;gap:8px}
@@ -41,10 +41,6 @@ html:not(.js) .heat i{opacity:1;transform:none}
 .lbx-vis .fr{position:relative}
 .lbx-vis .fr>svg{position:absolute;inset:0;width:100%;height:100%}
 .lbx-vis .fr img{object-fit:contain;background:#fff}
-html:not(.js) .bdg{opacity:1;transform:none}
-.bdg img{width:78%;height:78%;object-fit:contain}
-@media (max-width:1100px){.bgroups{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.bgroups{grid-template-columns:minmax(0,1fr)}.btiles{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px}}
 
 /* ---------- recommendations ---------- */
 #quotes{touch-action:pan-y}

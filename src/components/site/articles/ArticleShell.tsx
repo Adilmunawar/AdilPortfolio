@@ -62,7 +62,7 @@ export default function ArticleShell(p: ShellProps) {
   const ld = JSON.stringify(articleJsonLd(p)).replace(/</g, '\\u003c');
 
   return (
-    <div className="rd">
+    <div className="rd-page">
       <ReadProgress />
       <header className="rd-top">
         <div className="rd-wrap rd-topin">

@@ -12,6 +12,7 @@ const SECTIONS: { id: string; load: () => Promise<FxModule>; eager?: boolean }[]
   { id: 'hero', load: () => import('./fx/hero'), eager: true },
   { id: 'stats', load: () => import('./fx/stats') },
   { id: 'activity', load: () => import('./fx/activity') },
+  { id: 'roles', load: () => import('./fx/roles') },
   { id: 'work', load: () => import('./fx/work') },
   { id: 'capabilities', load: () => import('./fx/capabilities') },
   { id: 'bands', load: () => import('./fx/bands') },
