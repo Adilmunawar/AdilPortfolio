@@ -1,3 +1,4 @@
+import { asset } from '@/lib/asset';
 /**
  * Single source of truth for who Adil is and how to reach him.
  * Read by the layout (metadata + JSON-LD), the home page, the llms and ai-profile routes (src/content/llms.ts)
@@ -16,7 +17,7 @@ export const profile = {
   location: { city: 'Lahore', region: 'Punjab', country: 'PK', label: 'Lahore, Pakistan' },
   email: 'adilmunawarx@gmail.com',
   whatsapp: { label: '+92 324 4965220', href: 'https://wa.me/923244965220' },
-  image: '/p/portrait-color.webp',
+  image: asset('/p/portrait-color.webp'),
 } as const;
 
 export type Role = { title: string; org: string; since?: string; scope: string; tags: string[]; primary?: boolean };

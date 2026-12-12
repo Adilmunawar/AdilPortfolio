@@ -1,3 +1,4 @@
+import { ASSET_BASE } from '@/lib/asset';
 import Image from 'next/image';
 import type { CSSProperties } from 'react';
 import { bands } from '@/content/capabilities';
@@ -6,6 +7,8 @@ import { bands } from '@/content/capabilities';
  * NovaScope ten-band stack: one 1 m scene as true colour, the visible bands, the red-edge, near- and
  * shortwave-infrared composites and four indices. fx/bands.ts fans the deck with scroll and pulls one layer out
  * at a time, in front of the deck, with a readout of what that band shows.
+ * Each layer is two boxes: .bl sits at its depth in the deck (spread, driven every frame) and .bl-c is the visible
+ * card that slides out when picked (a CSS transition), so the scroll spread never fights the pick animation.
  */
 export default function Bands() {
   const bottomUp = [...bands.layers].reverse();
@@ -13,12 +16,11 @@ export default function Bands() {
     <section className="bands" id="bands" aria-labelledby="bands-h">
       <div className="wrap bands-in">
         <div className="bands-copy" data-reveal>
-          <div className="sec-label mono"><span className="n">NS</span><span>{bands.label}</span></div>
           <h2 className="h2" id="bands-h">One scene,<br /><em>every layer.</em></h2>
           <p className="bands-lede">{bands.lede}</p>
           <ol className="bands-list" id="bands-list">
-            {bands.layers.map((l) => (
-              <li key={l.k}>
+            {bands.layers.map((l, j) => (
+              <li key={l.k} style={{ '--n': j } as CSSProperties}>
                 <button type="button" data-k={l.k} aria-pressed="false" style={{ '--sw': l.swatch } as CSSProperties}>
                   <i />{l.name}<small>{l.kind}</small>
                 </button>
@@ -26,11 +28,13 @@ export default function Bands() {
             ))}
           </ol>
         </div>
-        <div className="bands-stage" id="bands-stage" aria-hidden="true">
+        <div className="bands-stage" id="bands-stage" aria-hidden="true" data-reveal>
           <div className="bands-stack" id="bands-stack">
             {bottomUp.map((l, i) => (
-              <div className="bl" data-k={l.k} data-lb={l.name} key={l.k} style={{ '--z': (i * 4).toFixed(1), '--top': ((bottomUp.length - 1) * 4).toFixed(1) } as CSSProperties}>
-                <Image src={`/p/home/stack/${l.k}.webp`} alt="" width={520} height={520} sizes="(max-width: 900px) 64vw, 380px" />
+              <div className="bl" data-k={l.k} data-lb={l.name} key={l.k} style={{ '--i': i, '--rest': bottomUp.length - 1 - i } as CSSProperties}>
+                <div className="bl-c">
+                  <Image src={`${ASSET_BASE}/p/home/stack/${l.k}.webp`} alt="" width={520} height={520} sizes="(max-width: 900px) 64vw, 380px" />
+                </div>
               </div>
             ))}
           </div>

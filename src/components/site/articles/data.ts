@@ -21,6 +21,46 @@ export function readingMinutes(markdown: string): number {
   return Math.max(1, Math.round(words / 200));
 }
 
+/** URL fragment for a heading: lower case, letters and digits joined by single hyphens. */
+export function slugify(text: string): string {
+  return text.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'section';
+}
+
+/** Hands out unique ids in document order ("lessons", "lessons-2"); one per render so ids match the TOC. */
+export function slugger() {
+  const seen = new Map<string, number>();
+  return (text: string) => {
+    const base = slugify(text);
+    const n = (seen.get(base) ?? 0) + 1;
+    seen.set(base, n);
+    return n === 1 ? base : `${base}-${n}`;
+  };
+}
+
+export interface Heading { depth: number; text: string; id: string }
+
+/** ATX headings (## to ####, the levels Markdown.tsx gives ids) outside fenced code, inline marks stripped, ids from the same slugger the body uses. */
+export function headingsOf(markdown: string): Heading[] {
+  const slug = slugger();
+  const out: Heading[] = [];
+  let fence: string | null = null;
+  for (const line of markdown.split('\n')) {
+    const f = /^\s*(`{3,}|~{3,})/.exec(line);
+    if (f) {
+      if (!fence) fence = f[1][0];
+      else if (f[1][0] === fence) fence = null;
+      continue;
+    }
+    if (fence) continue;
+    const m = /^(#{2,4})\s+(.+?)\s*#*\s*$/.exec(line);
+    if (!m) continue;
+    const plain = m[2].replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1');
+    // Marks become spaces for the id (the slug collapses them, as the rendered text does), and vanish for display.
+    out.push({ depth: m[1].length, text: plain.replace(/\*\*|__|`|~~/g, '').trim(), id: slug(plain.replace(/[`*~]/g, ' ')) });
+  }
+  return out;
+}
+
 /** Plain text for meta descriptions: markdown marks stripped, at most ~158 characters, cut at a word. */
 export function metaDescription(text: string): string {
   const clean = text.replace(/[`*_#>\[\]]/g, '').replace(/\s+/g, ' ').trim();

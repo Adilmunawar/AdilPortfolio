@@ -1,0 +1,394 @@
+/* Services: the eight service lines (Services.tsx + ServiceSpots.tsx). Moved here from site.css.
+   Layout: four staggered columns, intro in the empty top-left. The stagger is margin-top on the columns (the cards' .rise
+   owns their transform); the hover lift is on .sv-in. Motion: each spot illustration plays one sequenced story per loop
+   (transform and opacity only, plus a few short stroke draws), pauses with the section (.paused) and starts on reveal. */
+.sv{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;align-items:start;margin-bottom:clamp(72px,8vw,120px)}
+.sv-intro{position:absolute;left:0;top:0;width:calc(50% - 11px);max-width:560px}
+.sv-intro .sec-label{font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.sv-lede{margin-top:16px;font:600 clamp(20px,1.75vw,25px)/1.3 var(--display);letter-spacing:-.01em;color:var(--ink);max-width:29ch}
+.sv-lede em{font-style:normal;color:var(--blue);white-space:nowrap}
+.sv-col{display:grid;gap:22px;list-style:none;margin:0;padding:0}
+.sv-col:nth-child(2){margin-top:290px}.sv-col:nth-child(3){margin-top:175px}.sv-col:nth-child(5){margin-top:100px}
+.sv-in{position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:20px;transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .4s}
+.sv-in::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--blue);transform:scaleX(0);transform-origin:0 50%;transition:transform .6s var(--ease)}
+.sv-in:hover{transform:translate3d(0,-6px,0);border-color:#C9D7FF;box-shadow:0 28px 48px -30px rgba(11,42,122,.42)}
+.sv-in:hover::after{transform:none}
+/* the art sits on a small blueprint stage, the same grid and glow as the Capabilities canvas */
+.sv-stage{position:relative;display:grid;place-items:center;height:142px;border-bottom:1px solid var(--line);background:radial-gradient(85% 90% at 50% 0%,#EEF3FF 0%,#fff 70%);overflow:hidden}
+.sv-stage::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:18px 18px;background-position:center;opacity:.55;-webkit-mask-image:radial-gradient(65% 75% at 50% 50%,#000 25%,transparent 100%);mask-image:radial-gradient(65% 75% at 50% 50%,#000 25%,transparent 100%);transition:opacity .5s}
+.sv-in:hover .sv-stage::before{opacity:1}
+.sv-art{position:relative;display:block;width:112px;height:98px;overflow:visible;transition:transform .6s var(--ease)}
+.sv-in:hover .sv-art{transform:translate3d(0,-3px,0) scale(1.04)}
+.sv-body{position:relative;padding:20px 22px 26px}
+.sv-n{position:absolute;top:22px;right:22px;font-size:11px;color:var(--faint);transition:color .4s}
+.sv-in:hover .sv-n{color:var(--blue)}
+.sv-in h3{font:700 19px/1.25 var(--display);letter-spacing:-.01em;text-transform:none;color:var(--ink);margin:0 34px 10px 0}
+.sv-in p{font-size:14.5px;line-height:1.6;color:var(--muted)}
+.sv-sub{font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:18px}.sv-sub.in::after{transform:none}
+
+/* ---------- stage depth: glow plane, light sheen, layered art, pointer strips ----------
+   --k (0..3) is the card's reveal step, --n (0..7) its order: they set when its layers assemble and when its story starts. */
+.sv-card{--sd:calc(1.2s + var(--n,0) * .18s);--ed:calc(var(--k,0) * .08s + .2s)}
+.sv-glow{position:absolute;left:50%;top:50%;width:176px;height:150px;margin:-75px 0 0 -88px;border-radius:50%;background:radial-gradient(closest-side,rgba(31,94,255,.14),rgba(31,94,255,0));opacity:.4;pointer-events:none;translate:calc(var(--px,0) * -1.6px) 0;transition:opacity .6s var(--ease),transform .8s var(--ease),translate .7s cubic-bezier(.22,1,.36,1)}
+.sv-in:hover .sv-glow{opacity:1;transform:scale(1.1)}
+/* a soft band of light crosses the art once per hover; it snaps back unseen on leave */
+.sv-stage::after{content:"";position:absolute;inset:-20% -40%;z-index:1;background:linear-gradient(100deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.6) 50%,rgba(255,255,255,0) 58%);transform:translate3d(-70%,0,0);pointer-events:none}
+.sv-z{display:none}
+
+/* Layers: assemble on reveal (opacity + transform, staggered after the card's rise), part on hover (translate, scaled per
+   depth by --d). view-box origin at the ground line, because a group's fill-box drifts while its children animate. */
+.sv-art [class]{transform-box:fill-box;animation-delay:calc(var(--sd,0s) + var(--o,0s))}
+.sv-art .sv-l{transform-box:view-box;transform-origin:48px 80px;translate:calc(var(--px,0) * var(--d) * 1px) calc(var(--py,0) * var(--d) * -1px);transition:opacity .7s var(--ease) var(--ld),transform 1.05s cubic-bezier(.34,1.45,.64,1) var(--ld),translate .7s cubic-bezier(.22,1,.36,1),scale .7s cubic-bezier(.22,1,.36,1)}
+.sv-l0{--d:-.5;--ld:var(--ed)}
+.sv-l1{--d:.6;--ld:calc(var(--ed) + .1s)}
+.sv-l2{--d:1.3;--ld:calc(var(--ed) + .22s)}
+.sv-l3{--d:2;--ld:calc(var(--ed) + .34s)}
+.js .sv:not(.in) .sv-l{opacity:0;transform:translate3d(0,10px,0) scale(.9)}
+.js .sv:not(.in) .sv-l0{transform:scale(.3,.6)}
+/* the story waits at beat 0 until the cards reveal, then starts after the layers land */
+.js .sv:not(.in) .sv-art *{animation-play-state:paused}
+
+/* hover "activation": strokes that draw and marks that pop, separate from the looping parts so nothing jumps */
+.sv-hd{fill:none;opacity:0;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .35s cubic-bezier(.4,0,.2,1),opacity .2s linear .2s}
+.sv-hp{opacity:0;transform-origin:center;transform:scale(var(--hs,.5));transition:opacity .25s var(--ease),transform .35s var(--ease)}
+
+@media (hover:hover) and (pointer:fine){
+  .sv-z{display:block;position:absolute;top:0;bottom:0;z-index:2;width:20%}
+  .sv-z:nth-child(1){left:0}.sv-z:nth-child(2){left:20%}.sv-z:nth-child(3){left:40%}.sv-z:nth-child(4){left:60%}.sv-z:nth-child(5){left:80%}
+  .sv-z:nth-child(1):hover~.sv-glow,.sv-z:nth-child(1):hover~.sv-art{--px:-2}
+  .sv-z:nth-child(2):hover~.sv-glow,.sv-z:nth-child(2):hover~.sv-art{--px:-1}
+  .sv-z:nth-child(4):hover~.sv-glow,.sv-z:nth-child(4):hover~.sv-art{--px:1}
+  .sv-z:nth-child(5):hover~.sv-glow,.sv-z:nth-child(5):hover~.sv-art{--px:2}
+  .sv-in:hover .sv-art{--py:1;transform:perspective(560px) rotateY(calc(var(--px,0) * 4deg)) rotateX(4deg) translate3d(0,-3px,0) scale(1.05)}
+  .sv-in:hover .sv-l0{scale:.84 .78}
+  .sv-in:hover .sv-stage::after{transform:translate3d(70%,0,0);transition:transform 1.15s cubic-bezier(.22,1,.36,1) .05s}
+  .sv-in:hover .sv-hd{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .85s cubic-bezier(.22,1,.36,1) .12s,opacity .1s linear .12s}
+  .sv-in:hover .sv-hp{opacity:1;transform:none;transition:opacity .3s var(--ease) .06s,transform .55s cubic-bezier(.34,1.56,.64,1) .06s}
+}
+
+@media (max-width:1100px){
+  .sv{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sv-intro{position:static;grid-column:1/-1;width:auto;margin-bottom:8px}
+  .sv-col:nth-child(n){margin-top:0}.sv-col:nth-child(3),.sv-col:nth-child(5){margin-top:56px}
+}
+@media (max-width:600px){
+  .sv{grid-template-columns:1fr;gap:14px}.sv-col{gap:14px}
+  .sv-col:nth-child(n){margin-top:0}
+  .sv-in{display:grid;grid-template-columns:96px minmax(0,1fr);border-radius:16px}
+  .sv-stage{height:auto;min-height:100%;border-bottom:0;border-right:1px solid var(--line)}
+  .sv-art{width:76px;height:66px}
+  .sv-glow{width:110px;height:100px;margin:-50px 0 0 -55px}
+  .sv-body{padding:16px 16px 18px}.sv-n{top:17px;right:16px}
+  .sv-in h3{font-size:17px;margin-bottom:6px}.sv-in p{font-size:14px;line-height:1.55}
+}
+
+/* ---------- the stories ----------
+   One clock per illustration (--T); every part keys its beats as percentages of it. Easing is set per keyframe segment:
+   strong ease-out to arrive, a short counter-move for anticipation, explicit overshoot stops for follow-through.
+   Element defaults: linear for parts that follow a route, a gentle in-out otherwise. */
+.sv-ml{--T:6.4s}.sv-rag{--T:6s}.sv-prod{--T:5.6s}.sv-data{--T:6s}.sv-mob{--T:6.4s}.sv-ops{--T:5.6s}.sv-sec{--T:5.2s}.sv-perf{--T:5.6s}
+
+/* Machine learning: the satellite backs up, drifts across while its footprint sweeps the field and each column fills with
+   its class (pop and settle), holds the finished map, then the map clears and the satellite returns for the next pass. */
+.sv-ml-sat{animation:sv-ml-sat var(--T) cubic-bezier(.45,0,.55,1) infinite both}
+@keyframes sv-ml-sat{
+  0%{transform:translate3d(-8px,0,0);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  10%{transform:translate3d(-10.5px,1px,0);animation-timing-function:cubic-bezier(.3,0,.25,1)}
+  52%{transform:translate3d(7.6px,-1px,0);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  60%{transform:translate3d(7px,0,0)}
+  70%{transform:translate3d(7.4px,-.6px,0)}
+  82%{transform:translate3d(7px,0,0);animation-timing-function:cubic-bezier(.65,0,.35,1)}
+  100%{transform:translate3d(-8px,0,0)}}
+.sv-ml-beam{opacity:0;transform-origin:50% 0;animation:sv-ml-beam var(--T) infinite both}
+@keyframes sv-ml-beam{
+  0%,20%{opacity:0;transform:scaleY(.15);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  27%{opacity:.24;transform:scaleY(1.05);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  31%{transform:none}
+  50%{opacity:.24;transform:none;animation-timing-function:cubic-bezier(.4,0,1,1)}
+  56%,100%{opacity:0;transform:scaleY(.3)}}
+.sv-ml-eye{transform-origin:center;animation:sv-ml-eye var(--T) cubic-bezier(.45,0,.55,1) infinite both}
+@keyframes sv-ml-eye{0%,22%{transform:none;animation-timing-function:cubic-bezier(.22,1,.36,1)}26%{transform:scale(1.55)}32%,100%{transform:none}}
+.sv-ml-sweep{opacity:0;animation:sv-ml-sweep var(--T) infinite both}
+@keyframes sv-ml-sweep{
+  0%,25%{opacity:0;transform:none;animation-timing-function:cubic-bezier(.3,0,.25,1)}
+  28%{opacity:.8;transform:translate3d(2px,0,0);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  50%{opacity:.8;transform:translate3d(67px,0,0)}
+  54%,100%{opacity:0;transform:translate3d(68px,0,0)}}
+.sv-ml-cell{opacity:0;transform-origin:center;animation:sv-ml-cell var(--T) infinite both}
+@keyframes sv-ml-cell{
+  0%,29%{opacity:0;transform:scale(.6);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  35%{opacity:1;transform:scale(1.08);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  40%,78%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.4,0,1,1)}
+  86%,100%{opacity:0;transform:scale(.94)}}
+
+/* RAG: the lens drops in, reads line by line (each stop overshoots and settles), zooms on the matching passage which locks
+   in blue, then the answer bubble springs from its tail, types two lines and the citation pops. */
+.sv-rag-lens{opacity:0;transform-origin:center;animation:sv-rag-lens var(--T) cubic-bezier(.45,0,.55,1) infinite both}
+@keyframes sv-rag-lens{
+  0%{opacity:0;transform:translate3d(6px,-18px,0);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  8%,16%{opacity:1;transform:translate3d(-2px,-12px,0);animation-timing-function:cubic-bezier(.3,0,.2,1)}
+  22%{transform:translate3d(-6px,-3.3px,0);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  25%,31%{transform:translate3d(-6px,-4px,0);animation-timing-function:cubic-bezier(.3,0,.2,1)}
+  37%{transform:translate3d(-1px,4.7px,0);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  40%{transform:translate3d(-1px,4px,0);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  44%{transform:translate3d(-1px,4px,0) scale(1.12);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  49%,58%{transform:translate3d(-1px,4px,0)}
+  72%,88%{opacity:1;transform:translate3d(-4px,9px,0);animation-timing-function:cubic-bezier(.4,0,1,1)}
+  96%,100%{opacity:0;transform:translate3d(-4px,12px,0)}}
+.sv-rag-hl{opacity:0;animation:sv-rag-hl var(--T) cubic-bezier(.45,0,.55,1) infinite both}
+@keyframes sv-rag-hl{
+  0%,9%{opacity:0;transform:none}
+  14%,16%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.3,0,.2,1)}
+  22%{transform:translate3d(0,8.7px,0);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  25%,31%{transform:translate3d(0,8px,0);animation-timing-function:cubic-bezier(.3,0,.2,1)}
+  37%{transform:translate3d(0,16.7px,0);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  40%,44%{opacity:1;transform:translate3d(0,16px,0)}
+  52%,100%{opacity:0;transform:translate3d(0,16px,0)}}
+.sv-rag-hit{transform-origin:0 50%;animation:sv-rag-hit var(--T) infinite both}
+@keyframes sv-rag-hit{
+  0%,42%{opacity:1;transform:scaleX(0);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  52%,88%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.4,0,1,1)}
+  96%,100%{opacity:0;transform:none}}
+.sv-art .sv-rag-bub{transform-box:view-box;transform-origin:62px 77px}
+.sv-rag-bub{opacity:0;animation:sv-rag-bub var(--T) infinite both}
+@keyframes sv-rag-bub{
+  0%,47%{opacity:0;transform:translate3d(-2px,4px,0) scale(.82);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  54%{opacity:1;transform:scale(1.04);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  59%,88%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.4,0,1,1)}
+  96%,100%{opacity:0;transform:translate3d(0,2px,0) scale(.97)}}
+.sv-rag-ty{transform-origin:0 50%;animation:sv-rag-ty var(--T) infinite both}
+@keyframes sv-rag-ty{0%,55%{transform:scaleX(0);animation-timing-function:cubic-bezier(.22,1,.36,1)}66%,100%{transform:none}}
+.sv-rag-cite{transform-origin:center;animation:sv-rag-cite var(--T) infinite both}
+@keyframes sv-rag-cite{
+  0%,63%{opacity:0;transform:scale(.4);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  69%{opacity:1;transform:scale(1.18);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  74%,100%{opacity:1;transform:none}}
+
+/* Products: the two figures type in, the bars rise one after another (overshoot, dip, settle), the pointer glides in,
+   clicks the peak (press and ripple) and its tooltip springs open; then everything drains for the next run. */
+.sv-prod-kpi{transform-origin:0 50%;animation:sv-prod-kpi var(--T) infinite both}
+@keyframes sv-prod-kpi{
+  0%,4%{transform:scaleX(0);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  16%,90%{transform:none;animation-timing-function:cubic-bezier(.4,0,1,1)}
+  97%,100%{transform:scaleX(0)}}
+.sv-prod-bar{transform-origin:50% 100%;animation:sv-prod-bar var(--T) infinite both}
+@keyframes sv-prod-bar{
+  0%,12%{transform:scaleY(.08);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  22%{transform:scaleY(1.08);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  27%{transform:scaleY(.97)}
+  31%,82%{transform:none;animation-timing-function:cubic-bezier(.55,0,.75,.3)}
+  92%,100%{transform:scaleY(.08)}}
+.sv-prod-cur{opacity:0;transform-origin:0 0;animation:sv-prod-cur var(--T) infinite both}
+@keyframes sv-prod-cur{
+  0%,30%{opacity:0;transform:translate3d(16px,22px,0);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  36%{opacity:1}
+  46%{transform:translate3d(-.8px,-.8px,0);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  49%{transform:none;animation-timing-function:cubic-bezier(.4,0,1,1)}
+  52%{transform:scale(.8);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  56%,76%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  88%,100%{opacity:0;transform:translate3d(12px,16px,0)}}
+.sv-prod-rip{opacity:0;transform-origin:center;animation:sv-prod-rip var(--T) infinite both}
+@keyframes sv-prod-rip{
+  0%,51%{opacity:0;transform:scale(.3)}
+  53%{opacity:.9;transform:scale(.5);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  66%,100%{opacity:0;transform:scale(1.9)}}
+.sv-prod-tip{opacity:0;transform-origin:50% 100%;animation:sv-prod-tip var(--T) infinite both}
+@keyframes sv-prod-tip{
+  0%,53%{opacity:0;transform:translate3d(0,3px,0) scale(.7);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  59%{opacity:1;transform:scale(1.07);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  63%,84%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.4,0,1,1)}
+  92%,100%{opacity:0;transform:translate3d(0,-2px,0)}}
+
+/* Data: the database squashes and releases two records along the curve into the cloud, the cloud swells with them,
+   drops one batch into the table and the rows fill in one by one. */
+.sv-data-db{transform-origin:50% 100%;animation:sv-data-db var(--T) infinite both}
+@keyframes sv-data-db{
+  0%{transform:none;animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  6%{transform:scale(1.03,.95);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  10%{transform:scale(.99,1.025);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  14%,100%{transform:none}}
+.sv-data-pkt{opacity:0;transform-origin:center;animation:sv-data-pkt var(--T) linear infinite both}
+@keyframes sv-data-pkt{
+  0%,7%{opacity:0;transform:scale(.5);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  11%{opacity:1;transform:translate3d(2px,0,0)}
+  17%{transform:translate3d(8px,-.5px,0)}
+  24%{transform:translate3d(14px,-4px,0)}
+  30%{opacity:1;transform:translate3d(20px,-7.6px,0);animation-timing-function:cubic-bezier(.4,0,1,1)}
+  35%,100%{opacity:0;transform:translate3d(24px,-9px,0) scale(.4)}}
+.sv-data-cloud{transform-origin:center;animation:sv-data-cloud var(--T) cubic-bezier(.45,0,.55,1) infinite both}
+@keyframes sv-data-cloud{
+  0%,36%{transform:none;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  41%{transform:scale(1.07)}45%{transform:scale(.98)}49%{transform:scale(1.025)}
+  53%,100%{transform:none}}
+.sv-data-drop{opacity:0;transform-origin:center;animation:sv-data-drop var(--T) infinite both}
+@keyframes sv-data-drop{
+  0%,47%{opacity:0;transform:none;animation-timing-function:cubic-bezier(.55,0,1,.45)}
+  50%{opacity:1}
+  56%{opacity:1;transform:translate3d(0,7px,0)}
+  59%,100%{opacity:0;transform:translate3d(0,8px,0) scale(.4)}}
+.sv-data-row{transform-origin:0 50%;animation:sv-data-row var(--T) infinite both}
+@keyframes sv-data-row{
+  0%,57%{transform:scaleX(0);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  67%,88%{transform:none;animation-timing-function:cubic-bezier(.4,0,1,1)}
+  95%,100%{transform:scaleX(0)}}
+
+/* Mobile: offline (bars dim, a cross), the form still fills (each tick drops and settles) and the pin falls with a
+   squash and a bounce; then the bars climb back one by one, the cross goes, the sync arrows wind up, turn once and settle. */
+.sv-mob-sig{transform-origin:50% 100%;animation:sv-mob-sig var(--T) infinite both}
+@keyframes sv-mob-sig{
+  0%,44%{opacity:.28;transform:scaleY(.55);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  49%{opacity:1;transform:scaleY(1.14);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  53%,86%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.4,0,1,1)}
+  94%,100%{opacity:.28;transform:scaleY(.55)}}
+.sv-mob-off{transform-origin:center;animation:sv-mob-off var(--T) infinite both}
+@keyframes sv-mob-off{
+  0%,42%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.4,0,1,1)}
+  47%,90%{opacity:0;transform:scale(.4) rotate(45deg);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  97%,100%{opacity:1;transform:none}}
+.sv-mob-chk{opacity:0;transform-origin:center;animation:sv-mob-chk var(--T) infinite both}
+@keyframes sv-mob-chk{
+  0%,9%{opacity:0;transform:translate3d(0,-5px,0) scale(.6);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  14%{opacity:1;transform:translate3d(0,.6px,0) scale(1.06);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  18%,82%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.4,0,1,1)}
+  89%,100%{opacity:0;transform:scale(.85)}}
+.sv-mob-pin{opacity:0;transform-origin:50% 100%;animation:sv-mob-pin var(--T) infinite both}
+@keyframes sv-mob-pin{
+  0%,28%{opacity:0;transform:translate3d(0,-9px,0);animation-timing-function:cubic-bezier(.55,0,1,.45)}
+  33%{opacity:1;transform:scale(1.12,.84);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  37%{transform:translate3d(0,-2.4px,0) scale(.95,1.06);animation-timing-function:cubic-bezier(.55,0,1,.45)}
+  40%{transform:scale(1.04,.96);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  43%,82%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.4,0,1,1)}
+  89%,100%{opacity:0;transform:none}}
+.sv-mob-spin{transform-origin:center;animation:sv-mob-spin var(--T) infinite both}
+@keyframes sv-mob-spin{
+  0%,50%{transform:none;animation-timing-function:cubic-bezier(.3,0,.5,1)}
+  54%{transform:rotate(-24deg);animation-timing-function:cubic-bezier(.65,0,.35,1)}
+  70%{transform:rotate(374deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  74%,100%{transform:rotate(360deg)}}
+.sv-mob-bdg{transform-origin:center;animation:sv-mob-bdg var(--T) infinite both}
+@keyframes sv-mob-bdg{
+  0%,70%{transform:none;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  74%{transform:scale(1.12);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  79%,100%{transform:none}}
+
+/* DevOps: three containers fall and land in turn (squash, rebound, and the one below gives a little under each landing),
+   a record runs out, the gear winds back and turns half a revolution, a second record drops, the deploy badge swells
+   and its check draws; the stack lifts off top first. Eight teeth repeat every 45deg, so 180deg loops seamlessly. */
+.sv-ops-c{opacity:0;transform-origin:50% 100%;animation-duration:var(--T);animation-iteration-count:infinite;animation-fill-mode:both}
+.sv-ops-c1{animation-name:sv-ops-c1}.sv-ops-c2{animation-name:sv-ops-c2}.sv-ops-c3{animation-name:sv-ops-c3}
+@keyframes sv-ops-c1{
+  0%{opacity:0;transform:translate3d(0,-16px,0);animation-timing-function:cubic-bezier(.55,0,1,.45)}
+  8%{opacity:1;transform:scale(1.05,.86);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  12%{transform:translate3d(0,-1.6px,0) scale(.98,1.03);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  15%,17%{transform:none;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  19%{transform:scale(1.01,.96);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  22%,86%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.4,0,1,1)}
+  93%,100%{opacity:0;transform:translate3d(0,-8px,0)}}
+@keyframes sv-ops-c2{
+  0%,10%{opacity:0;transform:translate3d(0,-16px,0);animation-timing-function:cubic-bezier(.55,0,1,.45)}
+  18%{opacity:1;transform:scale(1.05,.86);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  22%{transform:translate3d(0,-1.6px,0) scale(.98,1.03);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  25%,27%{transform:none;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  29%{transform:scale(1.01,.96);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  32%,83%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.4,0,1,1)}
+  90%,100%{opacity:0;transform:translate3d(0,-8px,0)}}
+@keyframes sv-ops-c3{
+  0%,20%{opacity:0;transform:translate3d(0,-16px,0);animation-timing-function:cubic-bezier(.55,0,1,.45)}
+  28%{opacity:1;transform:scale(1.05,.86);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  32%{transform:translate3d(0,-1.6px,0) scale(.98,1.03);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  35%,80%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.4,0,1,1)}
+  87%,100%{opacity:0;transform:translate3d(0,-8px,0)}}
+.sv-ops-gear{transform-origin:center;animation:sv-ops-gear var(--T) infinite both}
+@keyframes sv-ops-gear{
+  0%,33%{transform:none;animation-timing-function:cubic-bezier(.3,0,.5,1)}
+  37%{transform:rotate(-14deg);animation-timing-function:cubic-bezier(.65,0,.35,1)}
+  58%{transform:rotate(192deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  63%,100%{transform:rotate(180deg)}}
+.sv-ops-f1{opacity:0;animation:sv-ops-f1 var(--T) cubic-bezier(.45,0,.55,1) infinite both}
+.sv-ops-f2{opacity:0;animation:sv-ops-f2 var(--T) cubic-bezier(.45,0,.55,1) infinite both}
+@keyframes sv-ops-f1{0%,30%{opacity:0;transform:none}32%{opacity:1}38%{opacity:1;transform:translate3d(8px,0,0)}40%,100%{opacity:0;transform:translate3d(9px,0,0)}}
+@keyframes sv-ops-f2{0%,57%{opacity:0;transform:none}59%{opacity:1}64%{opacity:1;transform:translate3d(0,8px,0)}66%,100%{opacity:0;transform:translate3d(0,9px,0)}}
+.sv-ops-wait{animation:sv-ops-wait var(--T) infinite both}
+@keyframes sv-ops-wait{
+  0%,63%{opacity:1;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  68%,88%{opacity:0;animation-timing-function:cubic-bezier(.4,0,1,1)}
+  95%,100%{opacity:1}}
+.sv-ops-ok{transform-origin:center;animation:sv-ops-ok var(--T) infinite both}
+@keyframes sv-ops-ok{
+  0%,64%{transform:none;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  68%{transform:scale(1.14);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  72%{transform:scale(.97)}
+  75%,100%{transform:none}}
+.sv-ops-tick{opacity:0;stroke-dasharray:1;stroke-dashoffset:1;animation:sv-ops-tick var(--T) infinite both}
+@keyframes sv-ops-tick{
+  0%,65%{stroke-dashoffset:1;opacity:0}
+  66%{stroke-dashoffset:1;opacity:1;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  76%,88%{stroke-dashoffset:0;opacity:1;animation-timing-function:cubic-bezier(.4,0,1,1)}
+  95%,100%{stroke-dashoffset:0;opacity:0}}
+
+/* Security: a scan with a soft trail sweeps the shield, the keyhole glows as it passes, the shackle dips then springs
+   open (access granted), a ring pulses off the shield and the badge pops with a small twist; the shackle closes again. */
+.sv-sec-scan{opacity:0;animation:sv-sec-scan var(--T) cubic-bezier(.45,0,.55,1) infinite both}
+@keyframes sv-sec-scan{
+  0%,5%{opacity:0;transform:none}
+  10%{opacity:1}
+  38%{opacity:1;transform:translate3d(0,58px,0)}
+  42%,100%{opacity:0;transform:translate3d(0,62px,0)}}
+.sv-sec-key{opacity:0;transform-origin:center;animation:sv-sec-key var(--T) infinite both}
+@keyframes sv-sec-key{
+  0%,22%{opacity:0;transform:scale(.4);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  27%{opacity:.95;transform:scale(1.1);animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  36%,100%{opacity:0;transform:scale(1.5)}}
+.sv-sec-shk{animation:sv-sec-shk var(--T) infinite both}
+@keyframes sv-sec-shk{
+  0%,40%{transform:none;animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  43%{transform:translate3d(0,.8px,0);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  49%{transform:translate3d(0,-4.3px,0);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  53%,88%{transform:translate3d(0,-3.6px,0);animation-timing-function:cubic-bezier(.55,0,1,.45)}
+  94%{transform:translate3d(0,.6px,0);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  97%,100%{transform:none}}
+.sv-sec-ring{opacity:0;transform-origin:center;animation:sv-sec-ring var(--T) infinite both}
+@keyframes sv-sec-ring{
+  0%,46%{opacity:0;transform:none}
+  48%{opacity:.7;transform:none;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  66%,100%{opacity:0;transform:scale(1.18)}}
+.sv-sec-ok{opacity:0;transform-origin:center;animation:sv-sec-ok var(--T) infinite both}
+@keyframes sv-sec-ok{
+  0%,50%{opacity:0;transform:scale(.4) rotate(-20deg);animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  57%{opacity:1;transform:scale(1.12) rotate(4deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  62%,88%{opacity:1;transform:none;animation-timing-function:cubic-bezier(.4,0,1,1)}
+  96%,100%{opacity:0;transform:scale(.9)}}
+.sv-sec-tick{opacity:0;stroke-dasharray:1;stroke-dashoffset:1;animation:sv-sec-tick var(--T) infinite both}
+@keyframes sv-sec-tick{0%,54%{stroke-dashoffset:1;opacity:0}55%{stroke-dashoffset:1;opacity:1;animation-timing-function:cubic-bezier(.22,1,.36,1)}64%,100%{stroke-dashoffset:0;opacity:1}}
+
+/* Performance: the needle dips (anticipation), sweeps up with the arc, overshoots and wobbles to rest, idles with a faint
+   tremor, then falls back; query time shrinks in step and the hub pulses at the peak. The arc fills to the needle's angle
+   (dash offset = 1 - (angle + 90) / 180). */
+.sv-perf-needle{transform-origin:50% 100%;animation:sv-perf-needle var(--T) cubic-bezier(.45,0,.55,1) infinite both}
+@keyframes sv-perf-needle{
+  0%{transform:rotate(-70deg)}
+  8%{transform:rotate(-76deg);animation-timing-function:cubic-bezier(.3,.1,.2,1)}
+  34%{transform:rotate(60deg)}
+  40%{transform:rotate(51deg)}45%{transform:rotate(56.5deg)}49%{transform:rotate(54deg)}53%{transform:rotate(55deg)}
+  64%{transform:rotate(53.5deg)}74%{transform:rotate(55.5deg)}
+  84%{transform:rotate(55deg);animation-timing-function:cubic-bezier(.65,0,.35,1)}
+  100%{transform:rotate(-70deg)}}
+.sv-perf-arc{stroke-dasharray:1;stroke-dashoffset:.889;animation:sv-perf-arc var(--T) cubic-bezier(.45,0,.55,1) infinite both}
+@keyframes sv-perf-arc{
+  0%{stroke-dashoffset:.889}
+  8%{stroke-dashoffset:.922;animation-timing-function:cubic-bezier(.3,.1,.2,1)}
+  34%{stroke-dashoffset:.167}
+  40%{stroke-dashoffset:.217}45%{stroke-dashoffset:.186}49%{stroke-dashoffset:.2}
+  53%,84%{stroke-dashoffset:.194;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+  100%{stroke-dashoffset:.889}}
+.sv-perf-bar{transform-origin:0 50%;animation:sv-perf-bar var(--T) cubic-bezier(.45,0,.55,1) infinite both}
+@keyframes sv-perf-bar{
+  0%,8%{transform:none;animation-timing-function:cubic-bezier(.3,.1,.2,1)}
+  34%{transform:scaleX(.21)}40%{transform:scaleX(.28)}45%{transform:scaleX(.25)}
+  53%,84%{transform:scaleX(.26);animation-timing-function:cubic-bezier(.65,0,.35,1)}
+  100%{transform:none}}
+.sv-perf-hub{transform-origin:center;animation:sv-perf-hub var(--T) infinite both}
+@keyframes sv-perf-hub{
+  0%,31%{transform:none;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  35%{transform:scale(1.25);animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  41%,100%{transform:none}}

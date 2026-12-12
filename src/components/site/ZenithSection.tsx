@@ -15,7 +15,6 @@ export default function ZenithSection() {
       <div className="wrap">
         <div className="sec-head" data-reveal>
           <span className="secnum" aria-hidden="true">09</span>
-          <div className="sec-label mono"><span className="n">09</span><span>Ask my AI</span></div>
           <h2 className="h2 lines"><span className="ln"><span>Ask Zenith</span></span><span className="ln"><span><em>about the work.</em></span></span></h2>
           <p className="sec-lede rise d2">Zenith is the assistant that lives on this site. It knows the work, the case studies and the notes, and it answers with links you can open.</p>
         </div>

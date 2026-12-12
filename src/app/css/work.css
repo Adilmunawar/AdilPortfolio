@@ -1,3 +1,85 @@
 /* work: additions on top of src/app/site.css (global so deferred sections keep their CSS in the server HTML). */
 /* "Case study soon" is a label, not a link: muted, no arrow motion. */
 #work span.sw-go{color:var(--faint);font-weight:500;cursor:default}
+
+/* ===== Crop pipeline sequence (components/site/work/Pipeline.tsx) =====
+   fx/work.ts sets data-st (1..5) and s2..s5 ("stage reached") on .sw-seq; everything below plays from that.
+   Transform and opacity only, except the one-second stroke draw of the dozen frame paths. Forward moves use the
+   long, choreographed timings on the "reached" rule; going back (scroll up, loop restart) uses the short base ones.
+   Wipes are transform-only clips: the wrapper slides one way, its inner slides back by the same amount. */
+#work .sw-seq{background:#0B1426;cursor:pointer;-webkit-tap-highlight-color:transparent;--sweep:1.8s;--scan-ease:cubic-bezier(.45,.05,.55,.95)}
+#work .sw-seq .sq-world,#work .sw-seq .sq-wipe,#work .sw-seq .sq-in,#work .sw-seq .sq-tint,#work .sw-seq .sq-svg,#work .sw-seq .sq-world img{position:absolute;inset:0;width:100%;height:100%}
+#work .sw-seq .sq-wipe{overflow:hidden}
+#work .sw-seq .sq-svg{display:block;fill:none;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+/* camera: held slightly close on the raw imagery, eases back as the scan starts */
+#work .sq-world{transform:scale(1.045);transition:transform .9s var(--ease)}
+#work .sw-seq.s2 .sq-world{transform:none;transition:transform 2.8s var(--ease)}
+/* 02 scan: the wake (tint, tiles, detected lines) follows the sweep front, which is the wrapper's right edge */
+#work .sq-scan,#work .sq-scan>.sq-in{transition:transform .5s var(--ease2)}
+#work .sq-scan{transform:translate3d(-100%,0,0)}
+#work .sq-scan>.sq-in{transform:translate3d(100%,0,0)}
+#work .sw-seq.s2 .sq-scan,#work .sw-seq.s2 .sq-scan>.sq-in{transform:none;transition:transform var(--sweep) var(--scan-ease)}
+#work .sq-scan::after{content:"";position:absolute;top:0;right:0;bottom:0;width:150px;background:linear-gradient(90deg,rgba(79,130,255,0) 0%,rgba(79,130,255,.2) 80%,rgba(176,203,255,.8) 98.6%,#fff 100%);opacity:0;pointer-events:none}
+#work .sw-seq[data-st="2"] .sq-scan::after{animation:sq-front var(--sweep) var(--scan-ease) both}
+@keyframes sq-front{0%{opacity:0}8%{opacity:1}86%{opacity:1}100%{opacity:0}}
+#work .sq-tint{background:rgba(8,16,34,.42)}
+#work .sq-tiles{stroke:#9DB9FF;stroke-opacity:.3;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linecap:butt;transition:opacity .4s}
+#work .sw-seq.s3 .sq-tiles{opacity:0;transition:opacity .8s var(--ease)}
+#work .sq-det{stroke:#9DB9FF;stroke-width:2.6}
+/* 03 boundaries: detected lines become closed white parcels; roads, canal and settlements close the frame */
+#work .sq-par{stroke:#fff;stroke-width:2.8;opacity:0;transition:opacity .3s}
+#work .sw-seq.s3 .sq-par{opacity:.95;transition:opacity .8s var(--ease) .1s}
+#work .sq-road,#work .sq-blk{stroke-linecap:butt;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset .3s ease-in}
+#work .sq-road{stroke:#E4E8EE;stroke-opacity:.9}
+#work .sq-blk{stroke:#fff;stroke-width:2.8}
+#work .sw-seq.s3 .sq-road,#work .sw-seq.s3 .sq-blk{stroke-dashoffset:0;transition:stroke-dashoffset 1.1s var(--ease2) var(--d)}
+#work .sq-canal{fill:#1F5EFF;opacity:0;transition:opacity .3s}
+#work .sw-seq.s3 .sq-canal{opacity:.72;transition:opacity 1s var(--ease) .25s}
+#work .sw-seq.s4 .sq-canal{opacity:.32}
+#work .sw-seq.s5 .sq-canal{opacity:.16}
+/* 04 crop classes: fills wipe down under the boundaries, a soft front on the leading edge */
+#work .sq-cls,#work .sq-cls>.sq-in{transition:transform .5s var(--ease2)}
+#work .sq-cls{transform:translate3d(0,-100%,0)}
+#work .sq-cls>.sq-in{transform:translate3d(0,100%,0)}
+#work .sw-seq.s4 .sq-cls,#work .sw-seq.s4 .sq-cls>.sq-in{transform:none;transition:transform 1.3s var(--ease2)}
+#work .sq-cls::after{content:"";position:absolute;left:0;right:0;bottom:0;height:110px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.26) 92%,rgba(255,255,255,.85));opacity:0;pointer-events:none}
+#work .sw-seq[data-st="4"] .sq-cls::after{animation:sq-front 1.3s var(--ease2) both}
+/* 05 sugarcane: the cane parcels alone */
+#work .sq-cane{opacity:0;transition:opacity .45s}
+#work .sw-seq.s5 .sq-cane{opacity:1;transition:opacity 1s var(--ease)}
+/* stage readout and controls */
+#work .sq-ctl{position:absolute;left:12px;bottom:12px;z-index:3;display:grid;gap:9px;padding:10px 12px 9px;border-radius:12px;background:rgba(11,20,38,.8);color:#E8F0FF;cursor:default}
+#work .sq-read{display:flex;align-items:center;gap:8px;margin:0;font-size:11.5px;line-height:1}
+#work .sq-dot{flex:none;width:6px;height:6px;border-radius:50%;background:#4F82FF;animation:sq-pulse 1.6s ease-in-out infinite}
+@keyframes sq-pulse{50%{opacity:.3}}
+#work .sq-labs{display:grid;overflow:hidden}
+#work .sq-labs>span{grid-area:1/1;display:flex;gap:7px;line-height:1.35;white-space:nowrap;opacity:0;transform:translate3d(0,110%,0);transition:opacity .2s,transform .45s var(--ease)}
+#work .sq-labs>span.past{transform:translate3d(0,-110%,0)}
+#work .sq-labs>span.on{opacity:1;transform:none;transition:opacity .3s .08s,transform .5s var(--ease) .08s}
+#work .sq-labs b{color:#8FB0FF;font-weight:500}
+#work .sq-segs{display:flex;gap:4px}
+#work .sq-segs button{position:relative;display:flex;align-items:center;width:40px;height:16px;padding:0;cursor:pointer}
+#work .sq-segs button::before{content:"";position:absolute;inset:-14px -2px}
+#work .sq-segs i{position:relative;display:block;width:100%;height:3px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden;transition:background-color .2s}
+#work .sq-segs button:hover i{background:rgba(255,255,255,.4)}
+#work .sq-segs i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:0 50%;transition:transform .3s var(--ease)}
+#work .sq-segs .past i::after{transform:none}
+#work .sq-segs .on i::after{transform:none;transition:transform .7s var(--ease)}
+/* phones: the active segment is the clock; fx/work.ts advances on its animationend, so pausing it pauses the loop */
+#work .sw-seq.sq-auto:not(.sq-user) .sq-segs .on i::after{transition:none;animation:sq-fill var(--dw,2s) linear both}
+@keyframes sq-fill{from{transform:scaleX(0)}to{transform:none}}
+@media (hover:hover){#work .sw-seq.sq-auto:hover .sq-segs .on i::after{animation-play-state:paused}}
+#work .sq-leg{position:absolute;right:12px;bottom:12px;z-index:3;display:grid;gap:5px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.94);font-size:11px;opacity:0;transform:translate3d(0,8px,0);transition:opacity .25s,transform .25s;pointer-events:none}
+#work .sw-seq.s4 .sq-leg{opacity:1;transform:none;transition:opacity .5s var(--ease) .6s,transform .6s var(--ease) .6s}
+#work .sq-leg li{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;transition:opacity .4s}
+#work .sq-leg i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+#work .sq-leg b{font-weight:500;color:var(--muted)}
+#work .sw-seq.s5 .sq-leg li:not(.cane){opacity:.35}
+/* rewinds out of view happen in one frame */
+#work .sw-seq.sq-snap,#work .sw-seq.sq-snap *,#work .sw-seq.sq-snap *::after{transition:none!important;animation:none!important}
+@media (max-width:900px){
+  #work .sq-leg{display:none}
+  #work .sq-ctl{left:10px;bottom:10px}
+  #work .sq-det{stroke-width:3.4}
+  #work .sq-par,#work .sq-blk{stroke-width:3.6}
+}

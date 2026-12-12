@@ -1,13 +1,17 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import { asset } from '@/lib/asset';
 import { notFound } from 'next/navigation';
 import { ProjectCover } from '@/components/covers/ProjectCover';
+import ReaderFX from '@/components/site/articles/ReaderFX';
+import SplitWords from '@/components/site/articles/SplitWords';
 import { SITE_URL, profile } from '@/content/profile';
 import { projects, projectBySlug, KIND_LABEL, firstSentence, type Project } from '@/content/projects';
 
 /**
  * One page per published project in projects.json: what it does, the stack, and where to see it.
  * Static at build time. Product pages show the real screenshot; models and repositories show their SVG cover.
+ * Motion (reader-motion.css): the head and artwork play a CSS entrance; ReaderFX reveals the body blocks on scroll.
  */
 
 export const dynamicParams = false;
@@ -93,7 +97,8 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
   ];
 
   return (
-    <div className="pj">
+    <div className="pj" key={p.slug /* fresh DOM per project, so reveal state never carries over */}>
+      <ReaderFX scope="project" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(p)) }} />
       <header className="top solid">
         <div className="in">
@@ -112,7 +117,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
         <div className="pj-head">
           <div>
             <p className="pj-kind mono"><span>{KIND_LABEL[p.kind]}</span>{p.category}</p>
-            <h1>{p.title}</h1>
+            <h1><SplitWords text={p.title} /></h1>
           </div>
           <div className="pj-act">
             {p.live ? <a className="btn btn-primary" href={p.live} target="_blank" rel="noopener">Open live site {ARROW}</a> : null}
@@ -123,7 +128,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
 
         <figure className={p.image ? 'pj-art shot' : 'pj-art'}>
           {p.image
-            ? <Image src={p.image} alt={`${p.title}, screenshot`} fill sizes="(max-width: 1320px) 100vw, 1208px" priority />
+            ? <Image src={asset(p.image)} alt={`${p.title}, screenshot`} fill sizes="(max-width: 1320px) 100vw, 1208px" priority />
             : <ProjectCover id={p.id} title={p.title} />}
         </figure>
 

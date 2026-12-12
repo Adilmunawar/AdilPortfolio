@@ -1,12 +1,11 @@
 import gh from '@/lib/github-contributions.json';
 import lc from '@/lib/leetcode-stats.json';
-import { leetcodeBadges } from '@/content/badges';
-import BadgeImg from './BadgeImg';
 
 /**
  * Live activity: GitHub and LeetCode panels. Every figure, cell and path is derived here at build time from
  * the JSON files the scheduled GitHub Actions refresh, so the HTML is complete without JavaScript and never
- * drifts from the source. Motion (cells, bars, ring) runs off the .in class core.ts adds on reveal.
+ * drifts from the source. Motion (diagonal cell cascade, sparkline wipe, ring, bars) runs off the .in class core.ts
+ * adds on reveal; the styles live in src/app/css/motion-home-a.css.
  */
 
 const fmt = (n: number) => n.toLocaleString('en-US');
@@ -36,6 +35,12 @@ const weeks = Array.from({ length: cols }, (_, c) => {
 });
 const SW = 530, SH = 64;
 const peak = Math.max(1, ...weeks);
+/** Peak week marker, placed on the real sparkline point (the svg is 64px tall at every width). */
+const peakAt = Math.max(0, weeks.indexOf(peak));
+const peakX = weeks.length > 1 ? (peakAt / (weeks.length - 1)) * 100 : 0;
+const peakY = SH - 4 - (SH - 10);
+/** Heatmap cascade: cells light along the diagonal (week + weekday), the whole wave inside about a second. */
+const STEP = 0.95 / Math.max(1, cols + 5);
 const sparkLine = weeks
   .map((v, i) => `${i ? 'L' : 'M'}${(i * (SW / Math.max(1, weeks.length - 1))).toFixed(1)} ${(SH - 4 - (v / peak) * (SH - 10)).toFixed(1)}`)
   .join(' ');
@@ -62,7 +67,6 @@ export default function Activity() {
       <div className="wrap">
         <div className="sec-head" data-reveal>
           <span className="secnum" aria-hidden="true">01</span>
-          <div className="sec-label mono"><span className="n">01</span><span>Live activity</span></div>
           <h2 className="h2 lines"><span className="ln"><span>Shipping,</span></span><span className="ln"><span><em>every week.</em></span></span></h2>
           <p className="sec-lede rise d2">Public code and daily problem solving, read from live data.</p>
         </div>
@@ -78,7 +82,7 @@ export default function Activity() {
             <div className="heat" id="heat" role="img" aria-label={`Contribution heatmap: ${fmt(sum12)} contributions on ${active} days, ${monthYear(dayOf(0))} to ${monthYear(dayOf(counts.length - 1))}`} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))` }}>
               {Array.from({ length: cols * 7 }, (_, k) => {
                 const i = k - lead, c = counts[i];
-                const d = `${(Math.floor(k / 7) * 0.01).toFixed(2)}s`;
+                const d = `${((Math.floor(k / 7) + (k % 7)) * STEP).toFixed(3)}s`;
                 if (c === undefined) return <i key={k} className="x" />;
                 return <i key={k} className={`l${level(c)}`} title={`${c} on ${shortDay(dayOf(i))}`} style={{ ['--d' as string]: d }} />;
               })}
@@ -88,11 +92,16 @@ export default function Activity() {
               <span id="spark-peak">Peak week {fmt(peak)}</span>
               <span>{monthYear(dayOf(counts.length - 1))}</span>
             </div>
-            <svg className="spark" viewBox={`0 0 ${SW} ${SH}`} preserveAspectRatio="none" aria-hidden="true">
-              <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1F5EFF" stopOpacity=".18" /><stop offset="1" stopColor="#1F5EFF" stopOpacity="0" /></linearGradient></defs>
-              <path d={`${sparkLine} L ${SW} ${SH} L 0 ${SH} Z`} fill="url(#sg)" />
-              <path d={sparkLine} fill="none" stroke="#1F5EFF" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
-            </svg>
+            <div className="act-spark" aria-hidden="true">
+              <div className="act-clip"><div className="act-unclip">
+                <svg className="spark" viewBox={`0 0 ${SW} ${SH}`} preserveAspectRatio="none">
+                  <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1F5EFF" stopOpacity=".18" /><stop offset="1" stopColor="#1F5EFF" stopOpacity="0" /></linearGradient></defs>
+                  <path d={`${sparkLine} L ${SW} ${SH} L 0 ${SH} Z`} fill="url(#sg)" />
+                  <path d={sparkLine} fill="none" stroke="#1F5EFF" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
+                </svg>
+              </div></div>
+              <i className="act-pk" style={{ left: `${peakX.toFixed(2)}%`, top: `${peakY}px` }} />
+            </div>
           </div>
 
           <div className="panel" data-reveal>
@@ -127,10 +136,6 @@ export default function Activity() {
                     <div className="lc-df mono"><span>{pct(d.solved, d.total).toFixed(0)}% of all {d.name.toLowerCase()}</span><span>{pct(d.solved, lc.totalSolved).toFixed(0)}% of my solved</span></div>
                   </div>
                 ))}
-              </div>
-              <div className="lc-badges">
-                <span className="mono">Earned on LeetCode</span>
-                <div>{leetcodeBadges.map((b) => <span className="lc-b" key={b.file} title={b.title} role="img" aria-label={b.title}><BadgeImg file={b.file} size={30} /></span>)}</div>
               </div>
             </div>
           </div>

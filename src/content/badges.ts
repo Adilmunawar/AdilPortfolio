@@ -1,3 +1,4 @@
+import { asset } from '@/lib/asset';
 /**
  * Every badge, grouped by issuer: the #proof badge wall and the LeetCode panel in #activity.
  * Files live in public/p/home/badges/. Raster badges render through next/image, SVG badges as plain <img>.
@@ -5,7 +6,7 @@
 export type Badge = { file: string; title: string };
 export type BadgeGroup = { group: string; badges: Badge[] };
 
-export const BADGE_DIR = '/p/home/badges/';
+export const BADGE_DIR = asset('/p/home/badges/');
 
 const leetcode: Badge[] = [
   { file: 'top-sql-50-leetcode.webp', title: 'Top SQL 50' },
@@ -36,7 +37,7 @@ export const badgeGroups: BadgeGroup[] = [
   { group: 'Microsoft and AWS', badges: [
     { file: 'aws-certified-generative-ai-developer.webp', title: 'AWS Generative AI Developer' },
     { file: 'manage-and-review-models-in-azure-machine-learning.svg', title: 'Azure Machine Learning models' },
-    { file: 'implement-a-lakehouse-with-microsoft-fabric.svg', title: 'Lakehouse with Microsoft Fabric' },
+    { file: 'implement-a-lakehouse-with-microsoft-fabric.webp', title: 'Lakehouse with Microsoft Fabric' },
     { file: 'microsoft-azure-data-core-data-concepts.svg', title: 'Azure core data concepts' },
     { file: 'azure-virtual-machines-badge.svg', title: 'Azure Virtual Machines' },
     { file: 'deploy-and-manage-azure-compute-resources-badge.svg', title: 'Azure compute resources' },
@@ -44,17 +45,17 @@ export const badgeGroups: BadgeGroup[] = [
     { file: 'storage-security-configure-badge.svg', title: 'Azure storage security' },
     { file: 'manage-microsoft-entra-identity-protection.svg', title: 'Entra Identity Protection' },
     { file: 'mitigate-threats-using-microsoft-365-defender.svg', title: 'Microsoft 365 Defender' },
-    { file: 'md-102-explore-endpoint-management.svg', title: 'MD-102 endpoint management' },
+    { file: 'md-102-explore-endpoint-management.webp', title: 'MD-102 endpoint management' },
     { file: 'use-dax-time-intelligence-functions-in-semantic-models.svg', title: 'DAX time intelligence' },
   ] },
   { group: 'Google', badges: [
     { file: 'google-generative-ai-leader.webp', title: 'Google Generative AI Leader' },
     { file: 'google-cloud-innovator.svg', title: 'Google Cloud Innovator' },
-    { file: 'google-developer-program-premium-tier.svg', title: 'Google Developer Program, premium' },
-    { file: 'google-cloud-nvidia-community-member.svg', title: 'Google Cloud and NVIDIA community' },
+    { file: 'google-developer-program-premium-tier.webp', title: 'Google Developer Program, premium' },
+    { file: 'google-cloud-nvidia-community-member.webp', title: 'Google Cloud and NVIDIA community' },
     { file: 'gemini-cli-user-badge.webp', title: 'Gemini CLI user' },
-    { file: 'firebase-studio-developer-community.svg', title: 'Firebase Studio community' },
-    { file: 'android-studio-user.svg', title: 'Android Studio user' },
+    { file: 'firebase-studio-developer-community.webp', title: 'Firebase Studio community' },
+    { file: 'android-studio-user.webp', title: 'Android Studio user' },
     { file: 'dom-detective.svg', title: 'DOM Detective' },
   ] },
 ];

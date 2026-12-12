@@ -1,4 +1,7 @@
-/** Fixed top bar and the mobile sheet. Behaviour (solid on scroll, sheet toggle) lives in fx/core.ts. */
+/**
+ * Fixed top bar and the mobile sheet. Solid-on-scroll and the sheet toggle live in fx/core.ts; fx/nav.ts adds the
+ * active-section indicator (one bar moved by transform) and hides the bar on scroll down, back on scroll up.
+ */
 const LINKS: [string, string][] = [
   ['#work', 'Work'], ['#capabilities', 'Capabilities'], ['#zenith', 'Ask my AI'], ['#services', 'Services'],
   ['#cases', 'Case studies'], ['#proof', 'Proof'], ['#notes', 'Notes'],
@@ -16,6 +19,7 @@ export default function Nav() {
           <a className="brand" href="#hero"><i />Adil Munawar</a>
           <nav aria-label="Primary">
             <ul>{LINKS.map(([href, label]) => <li key={href}><a href={href}>{label}</a></li>)}</ul>
+            <i className="nav-ind" aria-hidden="true" />
           </nav>
           <a className="btn btn-ghost" href="#contact">Start a conversation</a>
           <button className="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sheet">

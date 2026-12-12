@@ -41,8 +41,9 @@ colour tokens (`bg-0` … `bg-3`, `text-primary`, `accent`) are the same light p
 - Reveals: `[data-reveal]` gets `.in` once (fx/core.ts); `.rise`, `.lines`, `.wipe` are the entrance styles.
   Without JavaScript nothing stays hidden (`html:not(.js)` fallback in `site.css`).
 - Ambient loops (cover diagrams, architecture packets, galleries, the ten-band stack, the crop layers) run only
-  while their section is on screen and stop once the visitor takes control. Every loop respects
-  `prefers-reduced-motion`. Diagram motion must depict the real process, never decoration.
+  while their section is on screen and stop once the visitor takes control. Motion stays on for every visitor,
+  including when the OS reports reduced motion (Windows ships with animations off). Diagram motion must depict the
+  real process, never decoration.
 
 ## Signature pieces
 

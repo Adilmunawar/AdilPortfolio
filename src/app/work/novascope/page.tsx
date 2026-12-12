@@ -1,3 +1,4 @@
+import { asset } from '@/lib/asset';
 import type { Metadata } from 'next';
 import NovaScopeMarkup from '@/components/pages/novascope/NovaScopeMarkup';
 import NovaScopeFX from '@/components/pages/novascope/NovaScopeFX';
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
     title: `${TITLE} | ${profile.name}`,
     description: DESCRIPTION,
     siteName: `${profile.name} Portfolio`,
-    images: [{ url: '/p/novascope/mine-kalgoorlie-tci.webp', width: 720, height: 666, alt: 'Super Pit gold mine, Kalgoorlie, Australia, in true colour on the 1 metre grid' }],
+    images: [{ url: asset('/p/novascope/mine-kalgoorlie-tci.webp'), width: 720, height: 666, alt: 'Super Pit gold mine, Kalgoorlie, Australia, in true colour on the 1 metre grid' }],
   },
 };
 

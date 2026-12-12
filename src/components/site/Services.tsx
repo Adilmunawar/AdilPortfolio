@@ -1,31 +1,23 @@
-import { servicesSection as s, type Glyph } from '@/content/capabilities';
-
-/** The little pipeline glyph beside each service: a source, a destination and three packets flowing (CSS keyframes). */
-function ServiceGlyph({ kind }: { kind: Glyph }) {
-  return (
-    <svg className="glyph" viewBox="0 0 160 40" aria-hidden="true">
-      <path d="M6 20H154" stroke="#D3DBE8" />
-      {kind === 'eo' && <><circle cx="6" cy="20" r="4" fill="#0B2A7A" /><circle cx="154" cy="20" r="4" fill="#1F5EFF" /></>}
-      {kind === 'rag' && <><rect x="2" y="14" width="10" height="12" rx="2" fill="#0B2A7A" /><rect x="148" y="14" width="10" height="12" rx="2" fill="#1F5EFF" /></>}
-      {kind === 'prod' && <><circle cx="6" cy="20" r="4" fill="#0B2A7A" /><rect x="146" y="12" width="12" height="16" rx="3" fill="#1F5EFF" /></>}
-      {kind === 'data' && <><ellipse cx="8" cy="20" rx="6" ry="8" fill="#0B2A7A" /><circle cx="154" cy="20" r="4" fill="#1F5EFF" /></>}
-      <circle className="dot" cx="12" cy="20" r="3" fill="#1F5EFF" />
-      <circle className="dot" cx="12" cy="20" r="3" fill="#1F5EFF" />
-      <circle className="dot" cx="12" cy="20" r="3" fill="#1F5EFF" />
-    </svg>
-  );
-}
+import type { CSSProperties } from 'react';
+import { servicesSection as s } from '@/content/capabilities';
+import ServiceArt from './ServiceArt';
+import ServiceSpot from './ServiceSpots';
+import { services } from '@/content/profile';
 
 const delay = (i: number) => (i % 4 ? ` d${i % 4}` : '');
 
-/** How we work together: four services (chips, tool stack, engagement model) and the four-step process. Static. */
+/** The eight service lines in four staggered columns, two cards each (col 3 sits highest, col 1 lowest under the intro). */
+const COLS = [0, 1, 2, 3].map((c) => services.slice(c * 2, c * 2 + 2));
+/** Five invisible strips over each stage: hovering one tilts the art and parts its depth layers toward the pointer (CSS only, fine pointers only). */
+const ZONES = [0, 1, 2, 3, 4];
+
+/** How we work together: the eight service lines as staggered cards with animated spot illustrations, then four services (chips, tool stack, engagement model, an animated illustration) and the four-step process. */
 export default function Services() {
   return (
     <section className="sec" id="services">
       <div className="wrap">
         <div className="sec-head" data-reveal>
           <span className="secnum" aria-hidden="true">{s.num}</span>
-          <div className="sec-label mono"><span className="n">{s.num}</span><span>{s.label}</span></div>
           <h2 className="h2 lines">
             {s.headline.map((l) => (
               <span className="ln" key={l.text}><span>{l.em ? <em>{l.text}</em> : l.text}</span></span>
@@ -33,6 +25,33 @@ export default function Services() {
           </h2>
           <p className="sec-lede rise d2">{s.lede}</p>
         </div>
+        <div className="sv" data-reveal>
+          <div className="sv-intro rise">
+            <p className="sec-label mono"><span className="n">{String(services.length).padStart(2, '0')}</span>Service lines</p>
+            <p className="sv-lede">From imagery and models to the apps, pipelines and infrastructure around them, delivered <em>end to end.</em></p>
+          </div>
+          {COLS.map((col, c) => (
+            <ul className="sv-col" key={c}>
+              {col.map((it, r) => (
+                <li className={`sv-card rise${delay(c + r)}`} key={it.id} style={{ '--k': (c + r) % 4, '--n': c * 2 + r } as CSSProperties}>
+                  <div className="sv-in">
+                    <div className="sv-stage">
+                      {ZONES.map((z) => <i className="sv-z" key={z} aria-hidden="true" />)}
+                      <span className="sv-glow" aria-hidden="true" />
+                      <ServiceSpot id={it.id} />
+                    </div>
+                    <div className="sv-body">
+                      <span className="sv-n mono">{String(c * 2 + r + 1).padStart(2, '0')}</span>
+                      <h3>{it.title}</h3>
+                      <p>{it.text}</p>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+        <p className="sv-sub sec-label mono" data-reveal><span className="n">{String(s.items.length).padStart(2, '0')}</span>Core engagements</p>
         <ul className="svc" data-reveal>
           {s.items.map((it, i) => (
             <li className={`rise${delay(i)}`} key={it.title}>
@@ -44,7 +63,7 @@ export default function Services() {
                 <p className="eng">{it.engagement}</p>
               </div>
               <p>{it.text}</p>
-              <ServiceGlyph kind={it.glyph} />
+              <ServiceArt kind={it.glyph} />
             </li>
           ))}
         </ul>

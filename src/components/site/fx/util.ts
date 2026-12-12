@@ -3,7 +3,12 @@ export const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = do
 export const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => Array.from(r.querySelectorAll(s)) as T[];
 export const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 export const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
-export const reduced = () => typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/**
+ * Ambient motion runs for every visitor (owner decision, Dec 2026): Windows ships with "Animation effects" off,
+ * which browsers report as prefers-reduced-motion and which froze the whole site. Motion stays gentle, runs only
+ * on screen and pauses on hover, so this always returns false. Kept as one switch in case that decision changes.
+ */
+export const reduced = () => false;
 export const fine = () => typeof window !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 /** Calls cb(true/false) as el enters or leaves the viewport. Returns a disposer. */

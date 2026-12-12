@@ -1,3 +1,4 @@
+import { asset } from '@/lib/asset';
 /* eslint-disable @next/next/no-img-element -- images swapped or moved by NovaScopeFX stay plain <img>. */
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
@@ -29,8 +30,9 @@ export default function NovaScopeMarkup() {
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
             <a className="xn-btn xn-btn-ghost" href="#xn-mining">Mining sites</a></div>
         </div>
-        <div className="xn-visual" aria-label="Super Pit, Kalgoorlie, Australia, true colour at 1 metre, 20 November 2026">
-          <Image src="/p/novascope/mine-kalgoorlie-tci.webp" alt="Super Pit gold mine, Kalgoorlie, Australia, in true colour on the 1 metre grid" width={720} height={666} priority sizes="(min-width: 900px) 50vw, 100vw" />
+        <div className="xn-visual" id="xn-hero-v" aria-label="Super Pit, Kalgoorlie, Australia, true colour at 1 metre, 20 November 2026">
+          <Image src={asset('/p/novascope/mine-kalgoorlie-tci.webp')} alt="Super Pit gold mine, Kalgoorlie, Australia, in true colour on the 1 metre grid" width={720} height={666} priority sizes="(min-width: 900px) 50vw, 100vw" />
+          <span className="xn-vcur" aria-hidden="true"></span>
           <span className="xn-corner xn-a"></span><span className="xn-corner xn-b"></span><span className="xn-corner xn-c"></span><span className="xn-corner xn-d"></span>
           <div className="xn-hud xn-tl">Super Pit, Kalgoorlie, Australia<br /><b>Gold · true colour</b></div>
           <div className="xn-hud xn-br">20 Nov 2026 · 4.7 km window<br /><b>1 m grid · 10 bands</b></div>
@@ -52,8 +54,8 @@ export default function NovaScopeMarkup() {
             <p className="xn-cap xn-mono" id="xn-c-cap">One archive date, 15 Mar 2025, one 600 m window over the business district of Egypt's New Administrative Capital. Scroll or drag to reveal the 1 m product.</p>
           </div>
           <div className="xn-cmp" id="xn-cmp" role="slider" tabIndex={0} aria-label="Comparison position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={50}>
-            <img className="xn-base" id="xn-cmp-base" src="/p/novascope/city-10m.webp" alt="Original 10 metre scene" loading="lazy" decoding="async" />
-            <div className="xn-win" id="xn-cmp-win" style={{ transform: 'translate3d(50%,0,0)' }}><img id="xn-cmp-top" style={{ transform: 'translate3d(-50%,0,0)' }} src="/p/novascope/city-1m.webp" alt="The same scene at 1 metre" loading="lazy" decoding="async" /></div>
+            <img className="xn-base" id="xn-cmp-base" src={asset('/p/novascope/city-10m.webp')} alt="Original 10 metre scene" loading="lazy" decoding="async" />
+            <div className="xn-win" id="xn-cmp-win" style={{ transform: 'translate3d(50%,0,0)' }}><img id="xn-cmp-top" style={{ transform: 'translate3d(-50%,0,0)' }} src={asset('/p/novascope/city-1m.webp')} alt="The same scene at 1 metre" loading="lazy" decoding="async" /></div>
             <span className="xn-tag xn-l" id="xn-cmp-tl">Original 10 m</span><span className="xn-tag xn-r">NovaScope 1 m</span>
             <div className="xn-handle" id="xn-cmp-h" style={{ transform: 'translate3d(50%,0,0)' }}><span className="xn-knob" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span></div>
           </div>
@@ -78,7 +80,7 @@ export default function NovaScopeMarkup() {
               ))}
             </div></div>
           <p className="xn-cube-cap xn-cap xn-mono">One 1 m ten-band image of fields and a village in Sindh, Pakistan, 5 Feb 2023, read eight ways. Indices are calculated from the delivered bands.</p>
-          <div className="xn-cube-grid" id="xn-cube-grid">
+          <div className="xn-cube-grid xn-stg" id="xn-cube-grid">
             {LAYERS.map(([k, name, sub]) => (
               <figure key={k}><img src={`${A}cube-${k}.webp`} alt={`${name} view of fields and a village in Sindh`} loading="lazy" decoding="async" /><figcaption><b>{name}</b>{sub}</figcaption></figure>
             ))}
@@ -97,12 +99,12 @@ export default function NovaScopeMarkup() {
             <p className="xn-lede xn-rv">Pits, benches, haul roads, waste dumps, leach pads and tailings all have distinct shapes and surface materials. True colour shows the layout. Shortwave infrared is where rock, disturbed soil, oxidised faces and wet ground separate, in ways the eye cannot see.</p>
           </div>
           <div className="xn-mine-ui">
-            <div className="xn-sites" id="xn-sites" role="group" aria-label="Mine site">
+            <div className="xn-sites xn-stg" id="xn-sites" role="group" aria-label="Mine site">
               {MINES.map(([k, name, , commodity], i) => (
                 <button type="button" className="xn-site" key={k} aria-pressed={i === 0}><span className="xn-i">0{i + 1}</span><span className="xn-nm">{name}</span><span className="xn-cm">{commodity}</span></button>
               ))}
             </div>
-            <div>
+            <div className="xn-rv xn-rv-late">
               <div className="xn-viewer" id="xn-viewer"><span className="xn-corner xn-a"></span><span className="xn-corner xn-b"></span><span className="xn-corner xn-c"></span><span className="xn-corner xn-d"></span>
                 {MINES.flatMap(([k], i) => MINE_VIEWS.map((v) => (
                   <img key={k + v} data-mine={i} data-v={v} className={i === 0 && v === 'tci' ? 'xn-on' : undefined} src={`${A}mine-${k}-${v}.webp`} alt={mineAlt(i, v)} loading="lazy" decoding="async" />
@@ -115,7 +117,7 @@ export default function NovaScopeMarkup() {
             </div>
           </div>
 
-          <div className="xn-qa xn-rv" role="table" aria-label="Questions mining teams ask">
+          <div className="xn-qa xn-stg" role="table" aria-label="Questions mining teams ask">
             <div className="xn-qa-head xn-mono" role="row"><span role="columnheader">Question</span><span role="columnheader">Bands or index</span><span role="columnheader">What you see</span></div>
             <div className="xn-qa-row" role="row"><span className="xn-q" role="cell">Has the pit or dump footprint grown?</span><span className="xn-b" role="cell">True colour, SWIR composite</span><span className="xn-s" role="cell">New benches, dumps and pads as fresh, bright disturbed surfaces against older ground.</span></div>
             <div className="xn-qa-row" role="row"><span className="xn-q" role="cell">How large is the water on a tailings facility?</span><span className="xn-b" role="cell">NDWI, MNDWI</span><span className="xn-s" role="cell">Positive values over open water, and changes in ponded extent between dates.</span></div>
@@ -130,11 +132,11 @@ export default function NovaScopeMarkup() {
               <h3 className="xn-h3">Thar coalfield Block II, Sindh, Pakistan.</h3>
               <p className="xn-lede">A box cut in 2017 becomes a benched open pit with the coal floor exposed, ringed by overburden dumps. The disturbed footprint since March 2017 is measured on every date: the figure a rehabilitation bond or an ESG report asks for.</p>
             </div>
-            <div className="xn-thar-strip xn-rv" aria-label="Thar coalfield Block II, true colour, spring dates">
-              <figure><Image src="/p/novascope/thar-2017-tci.webp" alt="Thar coalfield Block II, March 2017" width={720} height={666} sizes={THAR_SIZES} /><figcaption>Mar 2017<br /><b>baseline</b></figcaption></figure>
-              <figure><Image src="/p/novascope/thar-2018-tci.webp" alt="Thar coalfield Block II, March 2018" width={720} height={666} sizes={THAR_SIZES} /><figcaption>Mar 2018<br /><b>81.0 ha changed</b></figcaption></figure>
-              <figure><Image src="/p/novascope/thar-2019-tci.webp" alt="Thar coalfield Block II, March 2019" width={720} height={666} sizes={THAR_SIZES} /><figcaption>Mar 2019<br /><b>95.0 ha changed</b></figcaption></figure>
-              <figure><Image src="/p/novascope/thar-2024-change.webp" alt="Ground changed since March 2017 at Thar coalfield Block II, March 2024" width={720} height={666} sizes={THAR_SIZES} /><figcaption>Mar 2024<br /><b>346.9 ha changed</b></figcaption></figure>
+            <div className="xn-thar-strip xn-tiles" aria-label="Thar coalfield Block II, true colour, spring dates">
+              <figure><Image src={asset('/p/novascope/thar-2017-tci.webp')} alt="Thar coalfield Block II, March 2017" width={720} height={666} sizes={THAR_SIZES} /><figcaption>Mar 2017<br /><b>baseline</b></figcaption></figure>
+              <figure><Image src={asset('/p/novascope/thar-2018-tci.webp')} alt="Thar coalfield Block II, March 2018" width={720} height={666} sizes={THAR_SIZES} /><figcaption>Mar 2018<br /><b>81.0 ha changed</b></figcaption></figure>
+              <figure><Image src={asset('/p/novascope/thar-2019-tci.webp')} alt="Thar coalfield Block II, March 2019" width={720} height={666} sizes={THAR_SIZES} /><figcaption>Mar 2019<br /><b>95.0 ha changed</b></figcaption></figure>
+              <figure><Image src={asset('/p/novascope/thar-2024-change.webp')} alt="Ground changed since March 2017 at Thar coalfield Block II, March 2024" width={720} height={666} sizes={THAR_SIZES} /><figcaption>Mar 2024<br /><b>346.9 ha changed</b></figcaption></figure>
             </div>
           </div>
         </div>
@@ -204,10 +206,10 @@ export default function NovaScopeMarkup() {
           <div className="xn-fid">
             <div className="xn-rv">
               <p className="xn-lede">The test is simple and repeatable: average the 1 m output back to 10 m and compare it with the original scene, band by band, over a 1 km window. If the detail were invented, the averages would drift. They do not.</p>
-              <figure className="xn-trip">
-                <div><Image src="/p/novascope/validate-orig10m.webp" alt="Original 10 metre scene" width={720} height={666} sizes={TRIP_SIZES} /><figcaption>Original 10 m</figcaption></div>
-                <div><Image src="/p/novascope/validate-1m.webp" alt="NovaScope 1 metre product" width={720} height={666} sizes={TRIP_SIZES} /><figcaption>NovaScope 1 m</figcaption></div>
-                <div><Image src="/p/novascope/validate-back10m.webp" alt="1 metre product averaged back to 10 metres" width={720} height={666} sizes={TRIP_SIZES} /><figcaption>1 m averaged to 10 m</figcaption></div>
+              <figure className="xn-trip xn-tiles">
+                <div><Image src={asset('/p/novascope/validate-orig10m.webp')} alt="Original 10 metre scene" width={720} height={666} sizes={TRIP_SIZES} /><figcaption>Original 10 m</figcaption></div>
+                <div><Image src={asset('/p/novascope/validate-1m.webp')} alt="NovaScope 1 metre product" width={720} height={666} sizes={TRIP_SIZES} /><figcaption>NovaScope 1 m</figcaption></div>
+                <div><Image src={asset('/p/novascope/validate-back10m.webp')} alt="1 metre product averaged back to 10 metres" width={720} height={666} sizes={TRIP_SIZES} /><figcaption>1 m averaged to 10 m</figcaption></div>
               </figure>
               <p className="xn-cap xn-mono">New Administrative Capital, Egypt, 15 Mar 2025, 1 km window.</p>
             </div>
@@ -221,13 +223,14 @@ export default function NovaScopeMarkup() {
         <div className="xn-wrap">
           <div className="xn-eyebrow xn-mono"><span>07</span><span className="xn-n">Delivery</span></div>
           <h2 className="xn-h2" id="xn-z-h" style={{ marginTop: '18px' }}><span className="xn-ln"><span>Draw an area.</span></span><span className="xn-ln"><span>Pick a date.</span></span><span className="xn-ln"><span>Read the ground.</span></span></h2>
-          <div className="xn-deliver xn-rv">
+          <div className="xn-deliver xn-stg" id="xn-deliver">
             <div><span className="xn-k xn-mono">01</span><h3>Order from a map</h3><p>Customers draw an area, choose any date since 2017 and order online.</p></div>
             <div><span className="xn-k xn-mono">02</span><h3>Ten bands at 1 m</h3><p>Analysis-ready GeoTIFFs with visible, red edge, near infrared and shortwave infrared bands.</p></div>
             <div><span className="xn-k xn-mono">03</span><h3>ZAR-3 for clear sky</h3><p>The clear-sky model, suited to arid regions where clear scenes are common.</p></div>
             <div><span className="xn-k xn-mono">04</span><h3>HAH-5 for all weather</h3><p>Handles cloud and haze for persistently cloudy sites, for enterprise teams.</p></div>
+            <span className="xn-rail" aria-hidden="true"><i></i></span>
           </div>
-          <div className="xn-cta"><a className="xn-btn xn-btn-primary" href="https://novascope.uk" target="_blank" rel="noopener">Visit novascope.uk
+          <div className="xn-cta xn-rv"><a className="xn-btn xn-btn-primary" href="https://novascope.uk" target="_blank" rel="noopener">Visit novascope.uk
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
             <a className="xn-btn xn-btn-ghost" href="/">Back to the portfolio</a></div>
           <div className="xn-foot xn-mono"><span>NovaScope by AOS Tech · Case study by Adil Munawar</span><span>All imagery shows public places, not client work.</span></div>
@@ -235,8 +238,8 @@ export default function NovaScopeMarkup() {
       </section>
       </main>
       <footer className="xn-sfoot">
-        <p className="xn-fs-big">We create <em>full-scale solutions.</em></p>
-        <p className="xn-fs-sub">NovaScope is one of them. Around the imagery sit the models, pipelines, platforms, dashboards and cloud that put it to work, designed, built and run as one system.</p>
+        <p className="xn-fs-big xn-rv">We create <em>full-scale solutions.</em></p>
+        <p className="xn-fs-sub xn-rv">NovaScope is one of them. Around the imagery sit the models, pipelines, platforms, dashboards and cloud that put it to work, designed, built and run as one system.</p>
         <div className="xn-fs-row xn-mono"><span>© 2026 Adil Munawar · Head of AI, AOS Group · Co-founder, NovaScope</span><span><a href="/">Back to the portfolio</a> · <a href="/software">Software and services</a></span></div>
       </footer>
     </>

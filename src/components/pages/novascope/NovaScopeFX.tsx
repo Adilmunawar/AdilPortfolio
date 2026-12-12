@@ -5,12 +5,16 @@
  * the ten-band cube, the mining viewer, the Reko Diq years timeline, the outcome sliders and the one
  * rAF-throttled scroll engine that drives the three pinned scenes (transform and opacity only).
  * The markup (layers, mine images, chart bars, timeline frames, outcome cards) is server-rendered.
+ * Motion pass: staggered reveals (.xn-stg, .xn-tiles, eyebrows, chart), the delivery rail that runs only while
+ * on screen, and one-shot tweens for small screens, where the scroll engine is off: the hero sweep, a 10 m to
+ * 1 m wipe on the compare tile, a play through the Reko Diq years and a peek on each outcome slider.
  */
 import { useEffect } from 'react';
 import { A, LAYERS, MINES, SCENES, YEARS, mineHud, yearLabel, type MineView, type SceneKey } from './data';
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+const easeIO = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 export default function NovaScopeFX() {
   useEffect(() => {
@@ -27,12 +31,37 @@ export default function NovaScopeFX() {
       addEventListener(type, fn, passive ? { passive: true } : undefined);
       cleanups.push(() => removeEventListener(type, fn));
     };
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = false; // ambient motion for every visitor, see fx/util.ts
     const small = () => innerWidth <= 900;
+    const hasIO = 'IntersectionObserver' in window;
+    /** rAF tween; `step` returns false to stop early (the visitor took over). */
+    const tween = (ms: number, step: (t: number) => boolean | void, done?: () => void) => {
+      let raf = 0;
+      const t0 = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - t0) / ms);
+        if (step(t) === false) return;
+        if (t < 1) raf = requestAnimationFrame(tick); else done?.();
+      };
+      raf = requestAnimationFrame(tick);
+      cleanups.push(() => cancelAnimationFrame(raf));
+    };
+    /** Runs `fn` once when `el` scrolls into view. With `skipIfShown`, an element already on screen at load is left as is. */
+    const whenSeen = (el: Element | null, fn: () => void, opts: IntersectionObserverInit = {}, skipIfShown = false) => {
+      if (!el || !hasIO) return;
+      let first = true;
+      const io = new IntersectionObserver((es) => {
+        const e = es[es.length - 1];
+        if (e.isIntersecting) { io.disconnect(); if (!(first && skipIfShown)) fn(); }
+        first = false;
+      }, opts);
+      io.observe(el);
+      cleanups.push(() => io.disconnect());
+    };
 
     /* ---------------- reveals ---------------- */
-    const revealables = $$('.xn-rv, .xn-h1, .xn-h2');
-    if ('IntersectionObserver' in window) {
+    const revealables = $$('.xn-rv, .xn-h1, .xn-h2, .xn-eyebrow, .xn-stg, .xn-tiles, #xn-chart');
+    if (hasIO) {
       const io = new IntersectionObserver((es) => es.forEach((e) => {
         if (e.isIntersecting) { e.target.classList.add('xn-in'); io.unobserve(e.target); }
       }), { rootMargin: '0px 0px -12% 0px' });
@@ -84,6 +113,29 @@ export default function NovaScopeFX() {
       });
     }
     setCmp(0.5);
+
+    /* ---------------- small screens: hero sweep and a 10 m to 1 m wipe, once each ---------------- */
+    if (small()) {
+      const hv = $('#xn-hero-v');
+      whenSeen(hv, () => hv?.classList.add('xn-go'), {}, true);
+      if (cmp) {
+        const io0: IntersectionObserver | null = hasIO ? new IntersectionObserver((es) => {
+          io0?.disconnect();
+          if (es[es.length - 1].isIntersecting) return; // already on screen: leave it in the middle
+          // Start on the 10 m side, then wipe the 1 m product across and settle in the middle.
+          setCmp(0.96);
+          whenSeen(cmp, () => tween(1500, (t) => {
+            if (manual) return false;
+            setCmp(0.96 - easeIO(t) * 0.92);
+          }, () => tween(800, (t) => {
+            if (manual) return false;
+            setCmp(0.04 + ease(t) * 0.46);
+          })), { threshold: 0.45 });
+        }) : null;
+        io0?.observe(cmp);
+        cleanups.push(() => io0?.disconnect());
+      }
+    }
 
     /* ---------------- 3. cube ---------------- */
     const stack = $('#xn-stack'), layers = $$('#xn-stack .xn-layer');
@@ -160,9 +212,26 @@ export default function NovaScopeFX() {
       bars.forEach((r, j) => r.setAttribute('fill', j === k ? '#1F5EFF' : j < k ? '#0B2A7A' : '#E2E7EF'));
       if (range) range.value = yt.toFixed(2);
     };
-    if (range) on(range, 'input', () => renderYears(+range.value));
+    let yearsTouched = false;
+    if (range) on(range, 'input', () => { yearsTouched = true; renderYears(+range.value); });
     if (mask) on(mask, 'click', () => { maskOn = !maskOn; mask.setAttribute('aria-checked', String(maskOn)); renderYears(yt); });
     renderYears(0);
+    // Small screens: play once through the nine years when the frame comes into view, after the frames decode.
+    if (small()) {
+      whenSeen($('#xn-tl'), () => {
+        const ready = Promise.all(tci.map((im) => (im.decode ? im.decode().catch(() => undefined) : undefined)));
+        const timeout = new Promise((r) => setTimeout(r, 2500));
+        let alive = true;
+        cleanups.push(() => { alive = false; });
+        Promise.race([ready, timeout]).then(() => {
+          if (!alive || yearsTouched) return;
+          tween(5600, (t) => {
+            if (yearsTouched || !small()) return false;
+            renderYears(easeIO(t) * 9);
+          });
+        });
+      }, { threshold: 0.5 });
+    }
 
     /* ---------------- 6. outcomes ---------------- */
     $$('[data-mini]').forEach((m) => {
@@ -173,9 +242,26 @@ export default function NovaScopeFX() {
         im.style.transform = `translate3d(${-f * 100}%,0,0)`;
         ln.style.transform = `translate3d(${f * 100}%,0,0)`;
       };
-      on(inp, 'input', () => set(+inp.value / 100));
+      let touched = false;
+      on(inp, 'input', () => { touched = true; set(+inp.value / 100); });
       set(+inp.value / 100);
+      // A short peek either side the first time the card is seen shows the image is a two-date comparison.
+      whenSeen(m, () => {
+        const t0 = window.setTimeout(() => tween(1700, (t) => {
+          if (touched) return false;
+          set(0.5 - 0.2 * Math.sin(easeIO(t) * Math.PI * 2));
+        }), 350);
+        cleanups.push(() => clearTimeout(t0));
+      }, { threshold: 0.6 });
     });
+
+    /* ---------------- 7. delivery rail: runs only while on screen ---------------- */
+    const deliver = $('#xn-deliver');
+    if (deliver && hasIO) {
+      const dio = new IntersectionObserver((es) => es.forEach((e) => deliver.classList.toggle('xn-run', e.isIntersecting)));
+      dio.observe(deliver);
+      cleanups.push(() => dio.disconnect());
+    }
 
     /* ---------------- scroll engine: one rAF-throttled handler drives every pinned scene ---------------- */
     const bar = $('#xn-bar');

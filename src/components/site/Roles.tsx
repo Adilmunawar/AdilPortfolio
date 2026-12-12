@@ -10,7 +10,8 @@ const Arrow = ({ flip }: { flip?: boolean }) => (
 
 /**
  * Roles: a horizontal scroll-snap carousel, two cards per view on wide screens and one with a peek on phones.
- * Works as a plain scroller without JS; fx/roles.ts wires the pill dots, the counter and the arrows.
+ * Works as a plain scroller without JS; fx/roles.ts wires the pill dots, the counter, the arrows (eased glide) and
+ * the progress rail. Cards gain depth as they scroll in and out (CSS scroll timeline, class fallback in fx/roles.ts).
  */
 export default function Roles() {
   return (
@@ -18,13 +19,12 @@ export default function Roles() {
       <div className="wrap">
         <div className="sec-head roles-head" data-reveal>
           <span className="secnum" aria-hidden="true">03</span>
-          <div className="sec-label mono"><span className="n">03</span><span>Roles</span></div>
           <h2 className="h2 lines"><span className="ln"><span>Where I lead,</span></span><span className="ln"><span><em>and what I own.</em></span></span></h2>
         </div>
         <div className="roles-wrap" data-reveal>
           <div className="roles-track" id="roles-track" tabIndex={0} role="region" aria-roledescription="carousel" aria-label="Roles, scroll sideways for more">
             {roles.map((r, i) => (
-              <article key={r.org} className={r.primary ? 'role r-main' : 'role'} aria-roledescription="slide" aria-label={`${i + 1} of ${roles.length}: ${r.title}, ${r.org}`}>
+              <article key={r.org} className={r.primary ? 'role r-main' : 'role'} style={{ ['--i' as string]: Math.min(i, 3) }} aria-roledescription="slide" aria-label={`${i + 1} of ${roles.length}: ${r.title}, ${r.org}`}>
                 <div className="rk mono"><span>{String(i + 1).padStart(2, '0')}</span><span>{r.since}</span></div>
                 <div className="rmain">
                   <h3>{r.title}</h3>
@@ -35,6 +35,7 @@ export default function Roles() {
               </article>
             ))}
           </div>
+          <div className="rrail" aria-hidden="true"><i id="roles-thumb" /></div>
           <div className="roles-ui">
             <div className="rdots" role="group" aria-label="Choose a role">
               {roles.map((r, i) => (

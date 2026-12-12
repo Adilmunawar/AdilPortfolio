@@ -1,13 +1,14 @@
 /* eslint-disable @next/next/no-img-element -- layered, absolutely positioned panel art; every <img> carries width/height so nothing shifts */
 /**
  * Selected work (#work): stacked case panels, server-rendered from src/content/work.ts.
- * Behaviour (stack depth, crop tabs, gallery rail, drag-to-reveal) lives in ./fx/work.ts, loaded by SiteFX.
+ * Behaviour (stack depth, the crop pipeline stages, gallery rail, drag-to-reveal) lives in ./fx/work.ts, loaded by SiteFX.
  */
 import type { CSSProperties, ReactNode } from 'react';
 import {
-  work, cropLayers, cropDefault, cropLegend, reveal, galleries, records, serviceLines, deliveredFor,
+  work, reveal, galleries, serviceLines, deliveredFor,
   type WorkItem, type ServiceIcon,
 } from '@/content/work';
+import Pipeline from './work/Pipeline';
 
 const Arrow = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" /></svg>
@@ -34,27 +35,6 @@ const ICON: Record<ServiceIcon, ReactNode> = {
 
 const css = (v: Record<string, string | number>) => v as CSSProperties;
 
-function Crops() {
-  return (
-    <div className="sw-media sw-crops" data-l={cropDefault}>
-      {cropLayers.map((l) => (
-        <img key={l.key} className="cl" data-k={l.key} src={l.img.src} width={l.img.w} height={l.img.h} alt={l.img.alt} loading="lazy" decoding="async" />
-      ))}
-      <span className="sw-realcap">Illustrative sample · hand-labelled</span>
-      <div className="cl-tabs" role="group" aria-label="Map layer">
-        {cropLayers.map((l) => (
-          <button key={l.key} type="button" data-k={l.key} aria-pressed={l.key === cropDefault}>{l.tab}</button>
-        ))}
-      </div>
-      <ul className="cl-leg mono">
-        {cropLegend.map((c) => (
-          <li key={c.name} style={css({ '--c': c.color })}><i />{c.name}<b>{c.acres.toFixed(1)} ac</b></li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 function Reveal() {
   return (
     <div className="sw-media sw-reveal" style={css({ '--x': '50%' })}>
@@ -68,65 +48,27 @@ function Reveal() {
   );
 }
 
-function Gallery({ id }: { id: 'qgis' | 'lamis' }) {
+/**
+ * Screen cluster: every screenshot as an app window in one overlapping stack. The front window shows in full and
+ * up to three more peek out behind it; fx/work.ts sets each window's slot (--s), cycles the front one to the back
+ * and brings a clicked window forward.
+ */
+function Gallery({ id }: { id: 'qgis' | 'lamis' | 'adiarc' }) {
   const g = galleries[id];
+  const n = g.shots.length;
   return (
     <div className={`sw-media sw-gal${g.dark ? ' dk' : ''}`} data-g={id}>
       {g.chips.length > 0 && <div className="gl-chips mono">{g.chips.map((c) => <span key={c}>{c}</span>)}</div>}
-      <div className="gl-stage">
+      <div className="gl-stage" role="group" aria-label={`${n} screens`}>
         {g.shots.map((s, i) => (
-          <figure key={s.src} className={`gl-shot${i ? '' : ' on'}`}>
+          <figure key={s.src} className="gl-shot" data-i={i} style={css({ '--s': i })} aria-label={s.label}>
             <div className="gl-bar"><i /><i /><i /><span>{s.label}</span></div>
             <div className="gl-img"><img src={s.src} width={s.w} height={s.h} alt={s.alt} loading="lazy" decoding="async" /></div>
           </figure>
         ))}
       </div>
-      {g.shots.length > 1 && (
-        <div className="gl-rail" role="group" aria-label="Screens">
-          {g.shots.map((s, i) => (
-            <button key={s.src} type="button" className="gl-th" data-i={i} aria-pressed={i === 0} aria-label={s.label}>
-              <img src={s.src} width={s.w} height={s.h} alt="" loading="lazy" decoding="async" />
-            </button>
-          ))}
-        </div>
-      )}
+      {n > 1 && <span className="gl-now mono" aria-hidden="true"><b>01</b> / {String(n).padStart(2, '0')}<em>{g.shots[0].label}</em></span>}
       <span className="sw-realcap">{g.caption}</span>
-    </div>
-  );
-}
-
-function Records() {
-  const bg = records.background;
-  return (
-    <div className="sw-media sw-records">
-      <img className="rc-bg" src={bg.src} width={bg.w} height={bg.h} alt="" loading="lazy" decoding="async" />
-      <div className="rc-card rc-look">
-        <div className="rc-h"><span className="rc-dot" /><b>Land record</b><span className="mono">lookup</span></div>
-        <div className="rc-q mono">
-          {records.lookupPath.map((p, i) => (
-            <span key={p}>{p}{i < records.lookupPath.length - 1 && <> <i>›</i> </>}</span>
-          ))}
-        </div>
-        {records.rows.map((w, i) => (
-          <div key={i} className={`rc-row${i === 1 ? ' on' : ''}`}>
-            <span className="rc-k" /><span className="rc-v" style={css({ '--w': `${w}%` })} /><span className="rc-s mono">{i === 1 ? 'Opened' : 'Indexed'}</span>
-          </div>
-        ))}
-      </div>
-      <div className="rc-card rc-perf">
-        <div className="rc-h"><b>Response time</b><span className="mono">illustrative</span></div>
-        <div className="rc-bar b"><span>Before</span><i /></div>
-        <div className="rc-bar a"><span>After</span><i /></div>
-        <div className="rc-h2 mono">Server load</div>
-        <svg viewBox="0 0 200 46" className="rc-spark" aria-hidden="true"><path d="M0 8 L28 12 L52 6 L78 18 L104 24 L128 30 L156 34 L182 36 L200 37" fill="none" stroke="#7FA4FF" strokeWidth="2" /></svg>
-      </div>
-      <div className="rc-card rc-up">
-        <div className="rc-h"><span className="rc-pulse" /><b>Pulse</b><span className="mono">bulk upload</span></div>
-        {records.files.map((f, i) => (
-          <div key={f} className="rc-file"><span className="mono">{f}</span><span className="rc-prog"><i style={css({ '--d': `${i * 0.9}s` })} /></span></div>
-        ))}
-      </div>
-      <span className="sw-realcap">{records.caption}</span>
     </div>
   );
 }
@@ -151,10 +93,9 @@ function Clients() {
 function Media({ p, live }: { p: WorkItem; live?: string }) {
   const m = p.media;
   switch (m.kind) {
-    case 'crops': return <Crops />;
+    case 'crops': return <Pipeline />;
     case 'reveal': return <Reveal />;
     case 'gallery': return <Gallery id={m.gallery} />;
-    case 'records': return <Records />;
     case 'clients': return <Clients />;
     case 'photo':
       return (
@@ -202,7 +143,6 @@ export default function Work() {
       <div className="wrap">
         <div className="sec-head" data-reveal>
           <span className="secnum" aria-hidden="true">04</span>
-          <div className="sec-label mono"><span className="n">04</span><span>Selected work</span></div>
           <h2 className="h2 lines">
             <span className="ln"><span>Systems in</span></span>
             <span className="ln"><span>production,</span></span>

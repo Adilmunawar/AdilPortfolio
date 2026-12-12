@@ -9,11 +9,12 @@ import remarkGfm from 'remark-gfm';
 import { ArticleFigure } from '@/components/covers/ArticleFigure';
 import CodeBlock from './CodeBlock';
 import Mermaid from './Mermaid';
+import { slugger } from './data';
 
 const textOf = (node: ReactNode): string =>
   Children.toArray(node).map((c) => (typeof c === 'string' || typeof c === 'number' ? String(c) : isValidElement(c) ? textOf((c.props as { children?: ReactNode }).children) : '')).join('');
 
-const components: Components = {
+const base: Components = {
   pre({ children }) {
     const el = Children.toArray(children)[0] as ReactElement<{ className?: string; children?: ReactNode }> | undefined;
     const cls = (isValidElement(el) && el.props.className) || '';
@@ -35,10 +36,24 @@ const components: Components = {
   },
 };
 
+/**
+ * Headings get ids from the same slugger as `headingsOf` (data.ts), in document order, so the "On this page"
+ * links and the reader's active-section tracking line up. A fresh slugger per render keeps ids stable.
+ */
+function withHeadingIds(): Components {
+  const slug = slugger();
+  return {
+    ...base,
+    h2: ({ children }) => <h2 id={slug(textOf(children))}>{children}</h2>,
+    h3: ({ children }) => <h3 id={slug(textOf(children))}>{children}</h3>,
+    h4: ({ children }) => <h4 id={slug(textOf(children))}>{children}</h4>,
+  };
+}
+
 export default function Markdown({ source }: { source: string }) {
   return (
     <div className="rd-body">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>{source}</ReactMarkdown>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={withHeadingIds()}>{source}</ReactMarkdown>
     </div>
   );
 }

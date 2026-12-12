@@ -162,10 +162,10 @@
 .xn-page .xn-switch[aria-checked="true"] { color: var(--ink); }
 .xn-page .xn-outcomes { padding: clamp(96px, 13vh, 160px) 0; }
 .xn-page .xn-ogrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-top: clamp(40px, 6vh, 72px); }
-.xn-page .xn-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+.xn-page .xn-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; display: flex; flex-direction: column; }
 .xn-page .xn-card:nth-child(1), .xn-page .xn-card:nth-child(2) { grid-column: span 3; }
 .xn-page .xn-card:nth-child(n+3) { grid-column: span 2; }
-.xn-page .xn-mini { position: relative; aspect-ratio: 16 / 11; overflow: hidden; background: var(--ink); }
+.xn-page .xn-mini { position: relative; aspect-ratio: 16 / 11; overflow: hidden; background: var(--ink); border-radius: 15px 15px 0 0; }
 .xn-page .xn-mini img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .xn-page .xn-mini .xn-win { position: absolute; inset: 0; overflow: hidden; will-change: transform; }
 .xn-page .xn-mini .xn-win img { will-change: transform; }
@@ -245,13 +245,6 @@
   .xn-page .xn-deliver { grid-template-columns: 1fr; }
   .xn-page .xn-top .xn-r .xn-btn-ghost { display: none; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .xn-page *, .xn-page *::before, .xn-page *::after { animation: none !important; transition: none !important; }
-  .xn-page .xn-rv, .xn-page .xn-ln > span { opacity: 1 !important; transform: none !important; }
-  .xn-page .xn-title .xn-visual img { transform: none; }
-  .xn-page #xn-compare, .xn-page #xn-cube, .xn-page #xn-years { height: auto; }
-  .xn-page .xn-stick { position: relative; top: 0; height: auto; padding: 96px 0; }
-}
 .xn-page .xn-sfoot { padding: clamp(64px, 8vw, 110px) clamp(20px, 4vw, 56px) 28px; background: #0B1426; color: #fff; }
 .xn-page .xn-sfoot .xn-fs-big { font-family: var(--display); font-weight: 800; font-size: clamp(40px, 6vw, 92px); line-height: .95; letter-spacing: -.035em; }
 .xn-page .xn-sfoot .xn-fs-big em { font-style: normal; color: #7FA4FF; }
@@ -262,5 +255,143 @@
   .xn-page .xn-top .xn-hide-s { display: none; }
 }
 
+
+/* =====================================================================================================
+   Motion pass. Compositor-only (transform, opacity, the individual translate/scale/rotate properties),
+   one easing family, staggers by --i. Hidden start states are scoped to html.js, so without JavaScript
+   everything renders in place; the fallback block at the end covers the older .xn-rv states.
+   ===================================================================================================== */
+.xn-page { --ease-out: cubic-bezier(.16, 1, .3, 1); --ease-io: cubic-bezier(.65, 0, .35, 1); }
+
+/* Stagger index for children of every stagger parent. */
+.xn-page :is(.xn-stg, .xn-tiles, #xn-chart) > :first-child { --i: 0; }
+.xn-page :is(.xn-stg, .xn-tiles, #xn-chart) > :nth-child(2) { --i: 1; }
+.xn-page :is(.xn-stg, .xn-tiles, #xn-chart) > :nth-child(3) { --i: 2; }
+.xn-page :is(.xn-stg, .xn-tiles, #xn-chart) > :nth-child(4) { --i: 3; }
+.xn-page :is(.xn-stg, .xn-tiles, #xn-chart) > :nth-child(5) { --i: 4; }
+.xn-page :is(.xn-stg, .xn-tiles, #xn-chart) > :nth-child(6) { --i: 5; }
+.xn-page :is(.xn-stg, .xn-tiles, #xn-chart) > :nth-child(7) { --i: 6; }
+.xn-page :is(.xn-stg, .xn-tiles, #xn-chart) > :nth-child(8) { --i: 7; }
+.xn-page :is(.xn-stg, .xn-tiles, #xn-chart) > :nth-child(9) { --i: 8; }
+.xn-page :is(.xn-stg, .xn-tiles, #xn-chart) > :nth-child(10) { --i: 9; }
+
+/* ---- 1. Page entrance: the header drops in, the copy cascades, the visual is swept in like a sensor pass. ---- */
+.xn-page .xn-top { animation: xn-drop .9s var(--ease-out) backwards; }
+@keyframes xn-drop { from { transform: translate3d(0, -100%, 0); } }
+.xn-page .xn-title .xn-lede.xn-rv { transition-delay: .3s; }
+.xn-page .xn-title .xn-cta.xn-rv { transition-delay: .62s; }
+.xn-page .xn-title .xn-spec.xn-rv { opacity: 1; transform: none; }
+html.js .xn-page .xn-title .xn-spec span { opacity: 0; translate: 0 12px; scale: .94;
+    transition: opacity .7s var(--ease-out), translate .9s var(--ease-out), scale .9s var(--ease-out); }
+html.js .xn-page .xn-title .xn-spec.xn-in span { opacity: 1; translate: 0 0; scale: 1; }
+.xn-page .xn-title .xn-spec span:nth-child(1) { transition-delay: .4s; }
+.xn-page .xn-title .xn-spec span:nth-child(2) { transition-delay: .46s; }
+.xn-page .xn-title .xn-spec span:nth-child(3) { transition-delay: .52s; }
+.xn-page .xn-title .xn-spec span:nth-child(4) { transition-delay: .58s; }
+.xn-page .xn-title .xn-spec span:nth-child(5) { transition-delay: .64s; }
+
+/* The visual: an ink cover slides off left to right; a refined grid trails its leading edge (the image being
+   rebuilt on the finer grid), then the frame corners lock on and the readouts settle. Transform only. */
+.xn-page .xn-vcur { display: none; }
+html.js .xn-page .xn-vcur { display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: var(--ink);
+    transform: translate3d(125%, 0, 0); }
+html.js .xn-page .xn-vcur::before { content: ""; position: absolute; top: 0; bottom: 0; right: 100%; width: 22%;
+    background-image: linear-gradient(rgba(127,164,255,.4) 1px, transparent 1px), linear-gradient(90deg, rgba(127,164,255,.4) 1px, transparent 1px);
+    background-size: 12px 12px; -webkit-mask-image: linear-gradient(90deg, transparent, #000); mask-image: linear-gradient(90deg, transparent, #000); }
+html.js .xn-page .xn-vcur::after { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: #9DBBFF; box-shadow: 0 0 18px 2px rgba(31,94,255,.6); }
+@keyframes xn-sweep { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(125%, 0, 0); } }
+@keyframes xn-corner { from { opacity: 0; translate: var(--cx, 0) var(--cy, 0); } }
+@keyframes xn-hudin { from { opacity: 0; translate: 0 8px; } }
+.xn-page .xn-corner.xn-a { --cx: -10px; --cy: -10px; }
+.xn-page .xn-corner.xn-b { --cx: 10px; --cy: -10px; }
+.xn-page .xn-corner.xn-c { --cx: -10px; --cy: 10px; }
+.xn-page .xn-corner.xn-d { --cx: 10px; --cy: 10px; }
+/* Desktop: the visual is above the fold, so it plays on load from CSS alone. */
+@media (min-width: 901px) {
+  html.js .xn-page .xn-vcur { animation: xn-sweep 1.5s .2s var(--ease-io) both; }
+  html.js .xn-page .xn-title .xn-corner { animation: xn-corner .8s 1.2s var(--ease-out) backwards; }
+  html.js .xn-page .xn-title .xn-hud.xn-tl { animation: xn-hudin .8s 1.32s var(--ease-out) backwards; }
+  html.js .xn-page .xn-title .xn-hud.xn-br { animation: xn-hudin .8s 1.42s var(--ease-out) backwards; }
+  html.js .xn-page .xn-scrollcue { animation: xn-hudin .8s 1.6s var(--ease-out) backwards; }
+}
+/* Mobile: the visual sits below the copy, so NovaScopeFX adds .xn-go when it starts to scroll into view. */
+@media (max-width: 900px) {
+  html.js .xn-page .xn-visual.xn-go .xn-vcur { animation: xn-sweep 1.3s var(--ease-io) both; }
+  html.js .xn-page .xn-visual.xn-go .xn-corner { animation: xn-corner .7s .9s var(--ease-out) backwards; }
+  html.js .xn-page .xn-visual.xn-go .xn-hud.xn-tl { animation: xn-hudin .7s 1s var(--ease-out) backwards; }
+  html.js .xn-page .xn-visual.xn-go .xn-hud.xn-br { animation: xn-hudin .7s 1.1s var(--ease-out) backwards; }
+}
+
+/* ---- 2. Section reveals. ---- */
+html.js .xn-page .xn-eyebrow > span { opacity: 0; translate: -12px 0; transition: opacity .7s var(--ease-out), translate .9s var(--ease-out); }
+html.js .xn-page .xn-eyebrow.xn-in > span { opacity: 1; translate: 0 0; }
+.xn-page .xn-eyebrow > span + span { transition-delay: .1s; }
+.xn-page .xn-rv-late { transition-delay: .12s; }
+.xn-page .xn-sfoot .xn-fs-sub.xn-rv { transition-delay: .12s; }
+
+/* Generic stagger: children rise in order. `translate` keeps `transform` free for hover and JS. */
+html.js .xn-page .xn-stg > :not(.xn-rail) { opacity: 0; }
+.xn-page .xn-stg.xn-in > :not(.xn-rail) { animation: xn-rise .9s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes xn-rise { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+/* Mobile band grid: the eight views are dealt out of one stack, alternating tilt. */
+.xn-page .xn-stg.xn-cube-grid.xn-in > figure { animation-name: xn-deal; animation-duration: 1s; animation-delay: calc(var(--i, 0) * 80ms); }
+.xn-page .xn-cube-grid > figure:nth-child(even) { --rot: 4deg; }
+@keyframes xn-deal { from { opacity: 0; translate: 0 34px; rotate: var(--rot, -4deg); scale: .9; } to { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; } }
+
+/* Image sequences (Thar dates, the validation triptych): each tile is uncovered left to right in order,
+   a scan edge leading the wipe, so the series reads as a process. */
+html.js .xn-page .xn-tiles > * { position: relative; }
+html.js .xn-page .xn-tiles > *::before, html.js .xn-page .xn-tiles > *::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 0; padding-top: 100%; pointer-events: none; z-index: 1; }
+html.js .xn-page .xn-tiles > *::before { background: var(--cur, var(--bg)); transform-origin: 100% 50%; }
+html.js .xn-page .xn-tiles > *::after { border-left: 2px solid #7FA4FF; opacity: 0; }
+html.js .xn-page .xn-tiles.xn-in > *::before { animation: xn-uncover 1.1s var(--ease-io) both; animation-delay: calc(var(--i, 0) * .2s); }
+html.js .xn-page .xn-tiles.xn-in > *::after { animation: xn-edge 1.1s var(--ease-io) both; animation-delay: calc(var(--i, 0) * .2s); }
+@keyframes xn-uncover { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes xn-edge { 0% { opacity: 1; transform: translate3d(0, 0, 0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate3d(100%, 0, 0); } }
+.xn-page .xn-ink .xn-tiles { --cur: var(--ink); }
+
+/* Reko Diq chart: bars grow from the baseline in year order the first time the chart is seen. */
+html.js .xn-page #xn-chart rect { transform: scaleY(0); transform-box: fill-box; transform-origin: 50% 100%;
+    transition: fill .25s, transform 1s var(--ease-out); transition-delay: 0s, calc(var(--i, 0) * 55ms); }
+html.js .xn-page #xn-chart.xn-in rect { transform: none; }
+
+/* Monitoring cards: rise in reading order, lift with a soft shadow on hover (shadow is a pseudo-element fade). */
+.xn-page .xn-card { position: relative; transition: transform .45s var(--ease-out), border-color .3s; }
+.xn-page .xn-card.xn-rv { transform: none; translate: 0 28px;
+    transition: opacity .9s var(--ease), translate 1s var(--ease-out), transform .45s var(--ease-out), border-color .3s;
+    transition-delay: var(--dl, 0s), var(--dl, 0s), 0s, 0s; }
+.xn-page .xn-card.xn-rv.xn-in { translate: 0 0; }
+.xn-page .xn-card:nth-child(2), .xn-page .xn-card:nth-child(4) { --dl: .1s; }
+.xn-page .xn-card:nth-child(5) { --dl: .2s; }
+.xn-page .xn-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+    box-shadow: 0 30px 60px -34px rgba(11,42,122,.5); transition: opacity .45s var(--ease-out); }
+@media (hover: hover) {
+  .xn-page .xn-card:hover { transform: translate3d(0, -6px, 0); border-color: #C9D6EE; }
+  .xn-page .xn-card:hover::after { opacity: 1; }
+}
+
+/* ---- 3. Delivery pipeline: a rail along the four steps, a pulse travelling 01 to 04, each node flaring as it
+   passes. Runs only while the section is on screen (.xn-run from NovaScopeFX) and holds on hover. ---- */
+.xn-page .xn-deliver { position: relative; }
+.xn-page .xn-deliver > div { position: relative; }
+.xn-page .xn-rail { position: absolute; left: 0; right: 0; top: -2px; height: 3px; overflow: hidden; pointer-events: none; }
+.xn-page .xn-rail::before { content: ""; position: absolute; left: 0; right: 0; top: 1px; height: 1px; background: rgba(127,164,255,.55);
+    transform-origin: 0 50%; transform: scaleX(0); transition: transform 1.4s var(--ease-io) .1s; }
+.xn-page .xn-deliver.xn-in .xn-rail::before { transform: scaleX(1); }
+.xn-page .xn-rail i { position: absolute; inset: 0; animation: xn-travel 4.8s linear infinite paused; }
+.xn-page .xn-rail i::before { content: ""; position: absolute; right: 100%; top: 0; width: 140px; height: 3px; border-radius: 3px;
+    background: linear-gradient(90deg, rgba(127,164,255,0), #CFDDFF); }
+@keyframes xn-travel { 0% { transform: translate3d(0, 0, 0); } 75% { transform: translate3d(100%, 0, 0); } 90%, 100% { transform: translate3d(calc(100% + 140px), 0, 0); } }
+.xn-page .xn-deliver > div::before, .xn-page .xn-deliver > div::after { content: ""; box-sizing: border-box; position: absolute; left: -5px; top: -5.5px; width: 10px; height: 10px; border-radius: 50%; }
+.xn-page .xn-deliver > div::before { background: var(--ink); border: 1.5px solid #7FA4FF; }
+.xn-page .xn-deliver > div::after { background: #7FA4FF; opacity: 0; animation: xn-node 4.8s var(--ease-out) infinite paused; animation-delay: calc(var(--i, 0) * .9s); }
+@keyframes xn-node { 0% { opacity: .9; transform: scale(1); } 24%, 100% { opacity: 0; transform: scale(3.4); } }
+.xn-page .xn-deliver.xn-run .xn-rail i, .xn-page .xn-deliver.xn-run > div::after { animation-play-state: running; }
+.xn-page .xn-deliver.xn-run:hover .xn-rail i, .xn-page .xn-deliver.xn-run:hover > div::after { animation-play-state: paused; }
+@media (max-width: 900px) {
+  .xn-page .xn-rail { display: none; }
+  .xn-page .xn-deliver > div::before, .xn-page .xn-deliver > div::after { left: auto; right: 14px; top: 24px; }
+}
+
 /* Without JS (crawlers, failed scripts) nothing stays hidden. */
-html:not(.js) .xn-page .xn-rv, html:not(.js) .xn-page .xn-ln > span { opacity: 1; transform: none; }
+html:not(.js) .xn-page .xn-rv, html:not(.js) .xn-page .xn-ln > span { opacity: 1; transform: none; translate: none; }

@@ -1,37 +1,13 @@
 'use client';
-import type { CSSProperties } from 'react';
-import { ACCENT, AMBER, ANIM, caption, CoverFrame, delay, Edge, GREEN, label, LINE, LINE_SOFT, mono, NODE_FILL_2, Panel, ROSE, Tag, TEXT, TEXT_MUTED, type CoverComponent } from '../shared';
+import { ACCENT, AMBER, caption, CC, CoverFrame, cue, Edge, GREEN, label, LINE, LINE_SOFT, mono, NODE_FILL_2, Panel, Ping, ride, ROSE, Sweep, Tag, TEXT, TEXT_MUTED, Token, type CoverComponent } from '../shared';
 
 const PAPER = '#0B1426';
 
 type Pt = [number, number];
 
-/* Loop keyframes: a pulse and its trace move during the first 34% of the loop, an on layer holds until 46%, a grown layer until 60%. */
-const HVI = { on: 'hvi-on', run: 'hvi-run', trace: 'hvi-trace', grow: 'hvi-grow' } as const;
+/* Timing below is kept in ms and converted with s(): a descent moves over MOVE of its timeline length. */
 const MOVE = 0.34;
-const STYLE = `
-@keyframes hvi-on { 0% { opacity: 0; } 2%, 46% { opacity: 1; } 48%, 100% { opacity: 0; } }
-@keyframes hvi-run { 0% { offset-distance: 0%; opacity: 0; } 2% { opacity: 1; } 32% { opacity: 1; } 34%, 100% { offset-distance: 100%; opacity: 0; } }
-@keyframes hvi-trace { 0% { stroke-dashoffset: 1; } 34%, 46% { stroke-dashoffset: 0; } 80%, 100% { stroke-dashoffset: -1; } }
-@keyframes hvi-grow { 0% { transform: scaleX(0); } 6%, 60% { transform: scaleX(1); } 62%, 100% { transform: scaleX(0); } }
-.hvi-run { opacity: 0; }
-.hvi-grow { transform-box: fill-box; transform-origin: left center; }
-@media all{
-  .cover-live .hvi-on { animation: hvi-on var(--hvi-t, 10s) linear infinite both; }
-  .cover-live .hvi-run { animation: hvi-run var(--hvi-t, 10s) linear infinite both; }
-  .cover-live .hvi-trace { animation: hvi-trace var(--hvi-t, 10s) linear infinite both; }
-  .cover-live .hvi-grow { animation: hvi-grow var(--hvi-t, 10s) cubic-bezier(0.16, 1, 0.3, 1) infinite both; }
-}
-@media (prefers-reduced-motion: reduce) { .hvi-on, .hvi-run, .hvi-trace, .hvi-grow { animation: none !important; } }
-`;
-
-const loop = (ms: number): CSSProperties => ({ '--hvi-t': `${ms}ms` } as CSSProperties);
-const travel = (path: string, ms = 0): CSSProperties => ({
-  offsetPath: `path("${path}")`,
-  offsetRotate: '0deg',
-  animationDelay: `${ms}ms`,
-});
-const grow = (ms: number): CSSProperties => ({ transformOrigin: 'left center', animationDelay: `${ms}ms` });
+const s = (ms: number) => ms / 1000;
 /* Cumulative arc length fraction at each vertex of a polyline. */
 function fracs(pts: Pt[]): number[] {
   const cum = [0];
@@ -41,9 +17,10 @@ function fracs(pts: Pt[]): number[] {
 }
 const polyline = (pts: Pt[], ox = 0, oy = 0) => `M${pts.map(([x, y]) => `${x - ox} ${y - oy}`).join(' L')}`;
 
-function Pulse({ path, ms, r = 3 }: { path: string; ms: number; r?: number }) {
+/* The query riding its route once (path in the parent's coordinates), linear so it keeps pace with the trace. */
+function Pulse({ path, ms, t, r = 3 }: { path: string; ms: number; t: number; r?: number }) {
   return (
-    <g className={HVI.run} style={travel(path, ms)}>
+    <g className={CC.move} style={ride(path, s(ms), s(t), 'linear')}>
       <circle r={r + 5} fill={ACCENT} fillOpacity={0.22} />
       <circle r={r} fill={PAPER} />
     </g>
@@ -83,11 +60,13 @@ function place(li: number, tops: number[], h: number, s: number): Pt[] {
 const routeFor = (pts: Pt[][]) => ROUTE.map(([li, ni]) => pts[li][ni]);
 const hopAt = (route: Pt[], k: number) => LG_START + MOVE * LG_LOOP * fracs(route)[k];
 
-/* The three layers stacked with the descent path; tops are panel y positions per layer index. */
-function LayeredGraph({ tops, h, s = 1, showBeam = true }: { tops: number[]; h: number; s?: number; showBeam?: boolean }) {
-  const pts = LAYERS.map((_, li) => place(li, tops, h, s));
+/* The three layers stacked with the descent path; tops are panel y positions per layer index.
+   On the scene timeline (CoverFrame loop): the entry point pings, the query descends greedily and each visited node
+   lights as it is reached, then the beam opens at layer 0 and the nearest neighbours are ringed one by one. */
+function LayeredGraph({ tops, h, s: sc = 1, showBeam = true }: { tops: number[]; h: number; s?: number; showBeam?: boolean }) {
+  const pts = LAYERS.map((_, li) => place(li, tops, h, sc));
+  const on = (ms: number) => ({ className: CC.pop, style: cue(s(ms)) });
   const route = routeFor(pts);
-  const [ox, oy] = route[0];
   const routeIndex = new Map(ROUTE.map(([li, ni], k) => [`${li}-${ni}`, k]));
   const [bx, by] = pts[0][15];
   return (
@@ -105,78 +84,85 @@ function LayeredGraph({ tops, h, s = 1, showBeam = true }: { tops: number[]; h: 
             const foundAt = li === 0 ? FOUND.indexOf(ni) : -1;
             return (
               <g key={`${x}-${y}`}>
-                {foundAt >= 0 && <circle cx={x} cy={y} r={7} fill="none" stroke={GREEN} strokeWidth={1.25} className={HVI.on} style={delay(LG_DONE + 250 + foundAt * 300)} />}
+                {foundAt >= 0 && <circle cx={x} cy={y} r={7} fill="none" stroke={GREEN} strokeWidth={1.25} {...on(LG_DONE + 250 + foundAt * 300)} />}
                 <circle cx={x} cy={y} r={3.5} fill={NODE_FILL_2} stroke={TEXT_MUTED} strokeWidth={1} />
-                {k !== undefined && <circle cx={x} cy={y} r={4} fill={ACCENT} stroke={ACCENT} strokeWidth={1} className={HVI.on} style={delay(hopAt(route, k))} />}
+                {k !== undefined && <circle cx={x} cy={y} r={4} fill={ACCENT} stroke={ACCENT} strokeWidth={1} {...on(hopAt(route, k))} />}
               </g>
             );
           })}
-          {li === 2 && <circle cx={pts[2][0][0]} cy={pts[2][0][1]} r={8} fill="none" stroke={ACCENT} strokeWidth={1.25} className={ANIM.pulse} />}
+          {li === 2 && (
+            <>
+              <circle cx={pts[2][0][0]} cy={pts[2][0][1]} r={8} fill="none" stroke={ACCENT} strokeWidth={1.25} />
+              <Ping cx={pts[2][0][0]} cy={pts[2][0][1]} r={8} at={s(LG_START) - 0.2} />
+            </>
+          )}
         </g>
       ))}
       {showBeam && (
         <g>
-          <g className={HVI.on} style={delay(LG_DONE + 200)}>
-            <circle cx={bx + 4} cy={by + 2} r={22} fill={ACCENT} fillOpacity={0.06} stroke={ACCENT} strokeOpacity={0.6} strokeWidth={1} strokeDasharray="3 3" className={ANIM.pulse} />
+          <g className={CC.fade} style={cue(s(LG_DONE + 200))}>
+            <circle cx={bx + 4} cy={by + 2} r={22} fill={ACCENT} fillOpacity={0.06} stroke={ACCENT} strokeOpacity={0.6} strokeWidth={1} strokeDasharray="3 3" />
           </g>
           <text {...caption} x={330} y={tops[0] + h - 4} textAnchor="end">beam of efSearch</text>
         </g>
       )}
-      <path d={polyline(route)} fill="none" stroke={ACCENT} strokeWidth={1.5} strokeOpacity={0.85} pathLength={1} strokeDasharray="1" className={HVI.trace} style={delay(LG_START)} />
-      <g transform={`translate(${ox} ${oy})`}>
-        <Pulse path={polyline(route, ox, oy)} ms={LG_START} />
-      </g>
+      <path d={polyline(route)} fill="none" stroke={ACCENT} strokeWidth={1.5} strokeOpacity={0.85} pathLength={1} className={CC.draw} style={cue(s(LG_START), MOVE * s(LG_LOOP), 'linear')} />
+      <Pulse path={polyline(route)} ms={LG_START} t={MOVE * LG_LOOP} />
       <text {...mono} x={QX} y={tops[2] - 6} textAnchor="middle" fill={ROSE}>q</text>
     </g>
   );
 }
 
-/* Cover: the layered graph with the descent, and recall against efSearch on the right. */
-const CHART_AT = LG_DONE + 400;
+/* Cover: the layered graph with the descent, and recall against efSearch on the right.
+   9.6 s timeline: the query enters at the top layer and descends greedily (each visited node lights as the search
+   reaches it), the beam returns its neighbours at layer 0, then recall against efSearch traces out to its knee. */
+const CHART_AT = (LG_DONE + 400) / 1000;
+const CHART_T = 1.8;
 const Cover: CoverComponent = ({ uid, title, className }) => (
-  <CoverFrame uid={uid} title={title} className={className} glow={[220, 160, 220]}>
-    <style>{STYLE}</style>
-    <g style={loop(LG_LOOP)}>
-      <LayeredGraph tops={[192, 124, 56]} h={56} s={0.6} showBeam={false} />
+  <CoverFrame uid={uid} title={title} className={className} glow={[220, 160, 220]} loop={9.6}>
+    <LayeredGraph tops={[192, 124, 56]} h={56} s={0.6} showBeam={false} />
 
-      <Panel x={424} y={56} w={176} h={192} />
-      <path d="M444 216H584M444 216V76" stroke={LINE} strokeWidth={1} />
-      <g className={HVI.on} style={delay(CHART_AT)}>
-        <path d="M444 212L584 96" stroke={AMBER} strokeOpacity={0.8} strokeWidth={1.25} strokeDasharray="4 3" />
-        <path d="M444 208C470 110 500 88 584 82" fill="none" stroke={GREEN} strokeWidth={1.5} pathLength={1} strokeDasharray="1" className={HVI.trace} style={delay(CHART_AT)} />
-        <g transform="translate(444 208)">
-          <Pulse path="M0 0C26 -98 56 -120 140 -126" ms={CHART_AT} r={2.6} />
-        </g>
-        <circle cx={480} cy={123} r={3} fill={PAPER} className={HVI.on} style={delay(CHART_AT + MOVE * LG_LOOP * 0.45)} />
-        <text {...caption} x={584} y={74} textAnchor="end" fill={GREEN}>recall@k</text>
-        <text {...caption} x={508} y={184} fill={AMBER}>latency</text>
-      </g>
-      <text {...caption} x={514} y={234} textAnchor="middle">efSearch</text>
-
-      <Tag x={40} y={280} text="greedy descent" tone="accent" />
-      <Tag x={144} y={280} text="M links per node" />
-      <Tag x={256} y={280} text="efSearch beam" tone="green" />
-      <Tag x={360} y={280} text="tombstones" tone="rose" />
-      <Tag x={444} y={280} text="filtered search" tone="amber" />
-      <text {...mono} x={40} y={316}>recall rises with efSearch and latency rises with it: measure, then pick the knee</text>
+    <Panel x={424} y={56} w={176} h={192} />
+    <path d="M444 216H584M444 216V76" stroke={LINE} strokeWidth={1} />
+    <g className={CC.fade} style={cue(CHART_AT)}>
+      <path d="M444 212L584 96" stroke={AMBER} strokeOpacity={0.8} strokeWidth={1.25} strokeDasharray="4 3" />
+      <text {...caption} x={584} y={74} textAnchor="end" fill={GREEN}>recall@k</text>
+      <text {...caption} x={508} y={184} fill={AMBER}>latency</text>
     </g>
+    <path d="M444 208C470 110 500 88 584 82" fill="none" stroke={GREEN} strokeWidth={1.5} pathLength={1} className={CC.draw} style={cue(CHART_AT, CHART_T, 'linear')} />
+    <g className={CC.move} style={ride('M444 208C470 110 500 88 584 82', CHART_AT, CHART_T, 'linear')}>
+      <circle r={7.6} fill={ACCENT} fillOpacity={0.22} />
+      <circle r={2.6} fill={PAPER} />
+    </g>
+    <g className={CC.pop} style={cue(CHART_AT + CHART_T * 0.45)}>
+      <circle cx={480} cy={123} r={3} fill={PAPER} />
+    </g>
+    <text {...caption} x={514} y={234} textAnchor="middle">efSearch</text>
+
+    <Tag x={40} y={280} text="greedy descent" tone="accent" />
+    <Tag x={144} y={280} text="M links per node" />
+    <Tag x={256} y={280} text="efSearch beam" tone="green" />
+    <Tag x={360} y={280} text="tombstones" tone="rose" />
+    <Tag x={444} y={280} text="filtered search" tone="amber" />
+    <text {...mono} x={40} y={316}>recall rises with efSearch and latency rises with it: measure, then pick the knee</text>
   </CoverFrame>
 );
 
 /* Figure 1: descent through three layers on the left, the procedure written out on the right. */
 const LD_TOPS = [224, 140, 56];
 const LD_ROUTE = routeFor(LAYERS.map((_, li) => place(li, LD_TOPS, 72, 1)));
+/* 9.6 s timeline: the entry point pings, the query descends layer by layer (the procedure's step markers light in
+   step with it), the beam opens at layer 0 and the three nearest neighbours are ringed, then the frame holds. */
 const LD_STEPS: [number, number, number][] = [[92, 26, LG_START], [120, 54, hopAt(LD_ROUTE, 1)], [176, 26, LG_DONE]];
 const LayeredDescent: CoverComponent = ({ uid, title, className }) => (
-  <CoverFrame uid={uid} title={title} className={className} glow={[220, 180, 220]}>
-    <style>{STYLE}</style>
-    <g style={loop(LG_LOOP)}>
+  <CoverFrame uid={uid} title={title} className={className} glow={[220, 180, 220]} loop={9.6}>
+    <g>
       <LayeredGraph tops={LD_TOPS} h={72} />
 
       <Panel x={424} y={56} w={176} h={240} />
       <text {...label} x={440} y={80}>Greedy descent</text>
       {LD_STEPS.map(([y, h, at]) => (
-        <rect key={y} x={431} y={y} width={2} height={h} rx={1} fill={ACCENT} className={HVI.on} style={delay(at)} />
+        <rect key={y} x={431} y={y} width={2} height={h} rx={1} fill={ACCENT} className={CC.growY} style={{ ...cue(s(at), 0.5), transformOrigin: '50% 0%' }} />
       ))}
       {[
         'start at the entry point',
@@ -233,32 +219,36 @@ function litTimes(radius: number): { at: number[]; end: number } {
   return { at, end: EF_ARRIVE + 100 + Math.max(order.length - 1, 0) * EF_STEP };
 }
 
+/* Coordinates are local to the translated panel, so the route path and Ping use them directly. Each visited node lights
+   (one group with its green ring when it is a true top 5 hit); missed top 5 nodes are ringed rose after the beam ends. */
 function Frontier({ x, y, radius }: { x: number; y: number; radius: number }) {
   const { at, end } = litTimes(radius);
-  const [ox, oy] = EF_ROUTE[0];
   return (
     <g transform={`translate(${x} ${y})`}>
       <Panel x={0} y={0} w={272} h={200} />
-      <g className={HVI.on} style={delay(EF_ARRIVE + 100)}>
-        <circle cx={EF_Q[0]} cy={EF_Q[1]} r={radius} fill={ACCENT} fillOpacity={0.05} stroke={ACCENT} strokeOpacity={0.55} strokeWidth={1} strokeDasharray="3 3" className={ANIM.pulse} />
+      <g className={CC.fade} style={cue(s(EF_ARRIVE + 100))}>
+        <circle cx={EF_Q[0]} cy={EF_Q[1]} r={radius} fill={ACCENT} fillOpacity={0.05} stroke={ACCENT} strokeOpacity={0.55} strokeWidth={1} strokeDasharray="3 3" />
       </g>
-      <path d={polyline(EF_ROUTE)} fill="none" stroke={ACCENT} strokeWidth={1.25} pathLength={1} strokeDasharray="1" className={HVI.trace} style={delay(EF_START)} />
-      <g transform={`translate(${ox} ${oy})`}>
-        <Pulse path={polyline(EF_ROUTE, ox, oy)} ms={EF_START} r={2.6} />
-      </g>
+      <path d={polyline(EF_ROUTE)} fill="none" stroke={ACCENT} strokeWidth={1.25} pathLength={1} className={CC.draw} style={cue(s(EF_START), MOVE * s(EF_LOOP), 'linear')} />
+      <Pulse path={polyline(EF_ROUTE)} ms={EF_START} t={MOVE * EF_LOOP} r={2.6} />
       {EF_NODES.map(([px, py], i) => {
         const top = EF_TOP5.includes(i);
         const seen = at[i] >= 0;
         return (
           <g key={`${px}-${py}`}>
-            {top && seen && <circle cx={px} cy={py} r={7} fill="none" stroke={GREEN} strokeWidth={1.25} className={HVI.on} style={delay(at[i])} />}
-            {top && !seen && <circle cx={px} cy={py} r={7} fill="none" stroke={ROSE} strokeWidth={1.25} strokeDasharray="2 2" className={HVI.on} style={delay(end + 300)} />}
+            {top && !seen && <circle cx={px} cy={py} r={7} fill="none" stroke={ROSE} strokeWidth={1.25} strokeDasharray="2 2" className={CC.pop} style={cue(s(end + 300))} />}
             <circle cx={px} cy={py} r={3.5} fill={NODE_FILL_2} stroke={TEXT_MUTED} strokeWidth={1} />
-            {seen && <circle cx={px} cy={py} r={3.5} fill={ACCENT} stroke={ACCENT} strokeWidth={1} className={HVI.on} style={delay(at[i])} />}
+            {seen && (
+              <g className={CC.pop} style={cue(s(at[i]))}>
+                {top && <circle cx={px} cy={py} r={7} fill="none" stroke={GREEN} strokeWidth={1.25} />}
+                <circle cx={px} cy={py} r={3.5} fill={ACCENT} stroke={ACCENT} strokeWidth={1} />
+              </g>
+            )}
           </g>
         );
       })}
-      <circle cx={EF_NODES[0][0]} cy={EF_NODES[0][1]} r={7} fill="none" stroke={ACCENT} strokeWidth={1.25} className={ANIM.pulse} />
+      <circle cx={EF_NODES[0][0]} cy={EF_NODES[0][1]} r={7} fill="none" stroke={ACCENT} strokeWidth={1.25} />
+      <Ping cx={EF_NODES[0][0]} cy={EF_NODES[0][1]} r={7} at={s(EF_START) - 0.2} />
       <path d={`M${EF_Q[0] - 5} ${EF_Q[1]}h10M${EF_Q[0]} ${EF_Q[1] - 5}v10`} stroke={PAPER} strokeWidth={1.5} />
     </g>
   );
@@ -268,27 +258,25 @@ function Bars({ x, recallHits, visitedN, maxVisited, ms }: { x: number; recallHi
   return (
     <g>
       <text {...mono} x={x} y={281} fill={TEXT_MUTED}>recall@5</text>
-      <g className={HVI.on} style={delay(ms)}>
-        <rect x={x + 64} y={273} width={(recallHits / 5) * 120} height={10} rx={2} fill={GREEN} fillOpacity={0.8} className={HVI.grow} style={grow(ms)} />
-      </g>
+      <rect x={x + 64} y={273} width={(recallHits / 5) * 120} height={10} rx={2} fill={GREEN} fillOpacity={0.8} className={CC.grow} style={cue(s(ms))} />
       <text {...mono} x={x + 192} y={281}>{recallHits} of 5</text>
       <text {...mono} x={x} y={297} fill={TEXT_MUTED}>visited</text>
-      <g className={HVI.on} style={delay(ms + 150)}>
-        <rect x={x + 64} y={289} width={(visitedN / maxVisited) * 120} height={10} rx={2} fill={AMBER} fillOpacity={0.8} className={HVI.grow} style={grow(ms + 150)} />
-      </g>
+      <rect x={x + 64} y={289} width={(visitedN / maxVisited) * 120} height={10} rx={2} fill={AMBER} fillOpacity={0.8} className={CC.grow} style={cue(s(ms + 150))} />
       <text {...mono} x={x + 192} y={297}>{visitedN} nodes</text>
     </g>
   );
 }
 
+/* 9.6 s timeline: both panels start from the same entry point and the query walks the same greedy route; the beam
+   then opens and pops candidates closest first (two for the narrow frontier, fifteen for the wide one), the missed
+   true neighbours are ringed, and recall and visited bars grow once each search ends. */
 const EfSearch: CoverComponent = ({ uid, title, className }) => {
   const narrow = visitedBy(EF_NARROW);
   const wide = visitedBy(EF_WIDE);
   const hits = (v: boolean[]) => EF_TOP5.filter((i) => v[i]).length;
   return (
-    <CoverFrame uid={uid} title={title} className={className} glow={[320, 160, 240]}>
-      <style>{STYLE}</style>
-      <g style={loop(EF_LOOP)}>
+    <CoverFrame uid={uid} title={title} className={className} glow={[320, 160, 240]} loop={9.6}>
+      <g>
         <text {...caption} x={40} y={44}>Small efSearch: a narrow frontier</text>
         <text {...caption} x={600} y={44} textAnchor="end">Large efSearch: a wide frontier</text>
         <Frontier x={40} y={56} radius={EF_NARROW} />
@@ -308,14 +296,17 @@ const EfSearch: CoverComponent = ({ uid, title, className }) => {
 const POST_ROWS = ['#1  tenant A', '#2  tenant A', '#3  tenant A', '#4  tenant A', '#5  tenant A', '#6  tenant A', '#7  tenant A', '#8  tenant A', '#9  tenant A', '#10 tenant A'];
 const PRE_IDS = ['B  #1032', 'B  #0417', 'B  #2210', 'B  #0088', 'B  #1975', 'B  #0640', 'B  #3301', 'B  #0152', 'B  #2764', 'B  #0919'];
 const PRE_RANKED = ['#1  0.12', '#2  0.15', '#3  0.19', '#4  0.21', '#5  0.24', '#6  0.26', '#7  0.30', '#8  0.31', '#9  0.35', '#10 0.38'];
-const FT_LOOP = 10000;
-const FT_START = 1000;
+/* 9.6 s timeline: both sides fetch their ten rows at once; on the left the ten nearest flow into the WHERE, a scan
+   finds no tenant B row and the result lands at zero; on the right the bitmap rows flow into the distance order and
+   the ranked ten fill in, nearest first. */
+const FT_START = 0.3;
+const FT_FLOW = FT_START + 1.5;
 
-function Rows({ x, y, w, rows, tone, ms, step }: { x: number; y: number; w: number; rows: string[]; tone: string; ms: number; step: number }) {
+function Rows({ x, y, w, rows, tone, at, step }: { x: number; y: number; w: number; rows: string[]; tone: string; at: number; step: number }) {
   return (
     <g>
       {rows.map((r, i) => (
-        <g key={r} className={HVI.grow} style={grow(ms + i * step)}>
+        <g key={r} className={CC.grow} style={cue(at + i * step, 0.7)}>
           <rect x={x} y={y + i * 19} width={w} height={16} rx={3} fill={tone} fillOpacity={0.14} stroke={tone} strokeOpacity={0.5} strokeWidth={1} />
           <text {...mono} x={x + 6} y={y + i * 19 + 11.5} fill={tone === TEXT_MUTED ? TEXT : tone}>{r}</text>
         </g>
@@ -324,43 +315,34 @@ function Rows({ x, y, w, rows, tone, ms, step }: { x: number; y: number; w: numb
   );
 }
 
-function Flow({ d, ms }: { d: string; ms: number }) {
-  return (
-    <g className={HVI.on} style={delay(ms)}>
-      <path d={d} fill="none" stroke={ACCENT} strokeWidth={1.25} strokeDasharray="4 4" className={ANIM.flow} />
-    </g>
-  );
-}
-
 const FilterTrap: CoverComponent = ({ uid, title, className }) => (
-  <CoverFrame uid={uid} title={title} className={className} glow={[320, 170, 240]}>
-    <style>{STYLE}</style>
-    <g style={loop(FT_LOOP)}>
+  <CoverFrame uid={uid} title={title} className={className} glow={[320, 170, 240]} loop={9.6}>
+    <g>
       <text {...caption} x={40} y={44}>Post filter: nearest ten, then WHERE</text>
       <text {...caption} x={600} y={44} textAnchor="end">Pre filter: WHERE first, then order by distance</text>
 
       <Panel x={40} y={56} w={272} h={240} />
       <text {...caption} x={56} y={74}>ORDER BY distance LIMIT 10</text>
       <Edge d="M178 181H194" uid={uid} />
-      <g className={HVI.on} style={delay(FT_START)}>
-        <Rows x={56} y={88} w={116} rows={POST_ROWS} tone={TEXT_MUTED} ms={FT_START} step={60} />
-        <Flow d="M178 181H190" ms={FT_START + 1000} />
-      </g>
+      <Rows x={56} y={88} w={116} rows={POST_ROWS} tone={TEXT_MUTED} at={FT_START} step={0.06} />
+      <Token d="M178 181 L192 181" at={FT_FLOW} t={0.4} />
+      <Token d="M178 181 L192 181" at={FT_FLOW + 0.25} t={0.4} />
       <rect x={200} y={88} width={96} height={187} rx={4} fill={ROSE} fillOpacity={0.04} stroke={ROSE} strokeOpacity={0.6} strokeWidth={1} strokeDasharray="3 3" />
-      <rect x={200} y={88} width={96} height={187} rx={4} fill={ROSE} fillOpacity={0.1} className={HVI.on} style={delay(FT_START + 1200)} />
+      <Sweep uid={uid} x={200} y={88} w={96} h={187} at={FT_FLOW + 0.5} t={1.1} band={48} vertical />
+      <rect x={200} y={88} width={96} height={187} rx={4} fill={ROSE} fillOpacity={0.1} className={CC.fade} style={cue(FT_FLOW + 1.5)} />
       <text {...mono} x={248} y={104} textAnchor="middle" fill={TEXT_MUTED}>tenant = &apos;B&apos;</text>
-      <g className={HVI.on} style={delay(FT_START + 4800)}>
-        <text {...mono} x={248} y={185} textAnchor="middle" fill={ROSE} className={ANIM.blink}>0 rows</text>
+      <Ping cx={248} cy={181} r={14} at={FT_FLOW + 1.6} tone={ROSE} />
+      <g className={CC.pop} style={cue(FT_FLOW + 1.75)}>
+        <text {...mono} x={248} y={185} textAnchor="middle" fill={ROSE}>0 rows</text>
       </g>
 
       <Panel x={328} y={56} w={272} h={240} />
       <text {...caption} x={344} y={74}>bitmap of tenant = &apos;B&apos;, then distance</text>
       <Edge d="M466 181H482" uid={uid} />
-      <g className={HVI.on} style={delay(FT_START)}>
-        <Rows x={344} y={88} w={116} rows={PRE_IDS} tone={GREEN} ms={FT_START} step={60} />
-        <Flow d="M466 181H478" ms={FT_START + 1000} />
-        <Rows x={488} y={88} w={96} rows={PRE_RANKED} tone={ACCENT} ms={FT_START + 1400} step={100} />
-      </g>
+      <Rows x={344} y={88} w={116} rows={PRE_IDS} tone={GREEN} at={FT_START + 0.2} step={0.06} />
+      <Token d="M466 181 L480 181" at={FT_FLOW + 0.2} t={0.4} />
+      <Token d="M466 181 L480 181" at={FT_FLOW + 0.45} t={0.4} />
+      <Rows x={488} y={88} w={96} rows={PRE_RANKED} tone={ACCENT} at={FT_FLOW + 0.7} step={0.1} />
 
       <Tag x={40} y={328} text="post filter empties" tone="rose" />
       <Tag x={168} y={328} text="over-fetch: raise ef_search and LIMIT" />

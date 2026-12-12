@@ -1,8 +1,10 @@
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import LazyCover from './articles/LazyCover';
 import { caseHref, homeCases } from './articles/data';
 
-const delay = (i: number) => (i % 3 ? ` d${i % 3}` : '');
+/** Entrance stagger by column: the two featured cards share a row, then rows of three. */
+const stagger = (i: number) => ({ '--rd': `${((i < 2 ? i : (i - 2) % 3) * 0.09).toFixed(2)}s` } as CSSProperties);
 
 const BookIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -17,7 +19,9 @@ const Arrow = () => (
 
 /**
  * Case studies: eight white cards (two featured) linking to /case-studies/<slug>. Server-rendered; each cover is a
- * LazyCover that imports its own module near the viewport and animates while on screen.
+ * LazyCover that imports its own module near the viewport and animates while on screen. Each card reveals on its own
+ * ([data-reveal], core.ts): it rises, a curtain wipes off the cover and the copy follows. Hover depth (tilt, cover
+ * parallax) is fx/cards.ts; the lift, shadow and sheen sweep are CSS (motion-home-b.css).
  */
 export default function Cases() {
   const cards = homeCases();
@@ -26,18 +30,18 @@ export default function Cases() {
       <div className="wrap">
         <div className="sec-head" data-reveal>
           <span className="secnum" aria-hidden="true">07</span>
-          <div className="sec-label mono"><span className="n">07</span><span>Case studies</span></div>
           <h2 className="h2 lines">
             <span className="ln"><span>How the work</span></span>
             <span className="ln"><span><em>actually ships.</em></span></span>
           </h2>
           <p className="sec-lede rise d2">Long-form write-ups of the decisions behind the systems: what we tried, what failed and what made it to production.</p>
         </div>
-        <div className="cases" data-reveal>
+        <div className="cases">
           {cards.map((c, i) => (
-            <Link key={c.slug} href={caseHref(c.slug)} prefetch={false} className={`case${c.featured ? ' feat' : ''} rise${delay(i)}`}>
+            <Link key={c.slug} href={caseHref(c.slug)} prefetch={false} className={`case${c.featured ? ' feat' : ''}`} data-reveal style={stagger(i)}>
               <div className="cv cvx" aria-hidden="true">
                 <LazyCover cover={c.cover} title={c.title} />
+                <span className="cv-sheen" />
               </div>
               <div className="body">
                 <div className="cs-k mono"><BookIcon />Case study {String(i + 1).padStart(2, '0')}</div>

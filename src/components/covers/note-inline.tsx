@@ -1,7 +1,7 @@
 'use client';
 /* Inline covers (no per-article module), split out so the home page can load them without every article cover. */
-import type { CSSProperties, ReactNode, SVGProps } from 'react';
-import { ACCENT, AMBER, ANIM, CoverFrame, GREEN, LINE, LINE_SOFT, NODE_FILL, ROSE, TEXT_MUTED } from './shared';
+import type { ReactNode, SVGProps } from 'react';
+import { ACCENT, AMBER, CC, CoverFrame, cue, GREEN, LINE, LINE_SOFT, NODE_FILL, Ping, ride, ROSE, TEXT_MUTED } from './shared';
 
 export type NoteCoverId = 'game-economy' | 'public-wifi' | 'recon';
 
@@ -20,45 +20,26 @@ const label: SVGProps<SVGTextElement> = {
 const caption: SVGProps<SVGTextElement> = { ...label, fontSize: 9, fill: MUTED, fillOpacity: 1 };
 const mono: SVGProps<SVGTextElement> = { ...caption, fontFamily: 'var(--font-mono, ui-monospace, monospace)', letterSpacing: 0 };
 
-/* Windows are fractions of one loop (--nc-t): hop 7% (short edge or a brief highlight), run 30% (long edge), on 55% (a state that holds, strokes draw over the first 10%), off is the inverse of on. */
-const STYLE = `
-@keyframes nc-hop { 0% { offset-distance: 0%; opacity: 0; } 0.7% { opacity: 1; } 6.3% { opacity: 1; } 7% { offset-distance: 100%; opacity: 0; } 100% { offset-distance: 100%; opacity: 0; } }
-@keyframes nc-run { 0% { offset-distance: 0%; opacity: 0; } 1% { opacity: 1; } 29% { opacity: 1; } 30% { offset-distance: 100%; opacity: 0; } 100% { offset-distance: 100%; opacity: 0; } }
-@keyframes nc-on { 0% { opacity: 0; stroke-dashoffset: 1; } 2% { opacity: 1; } 10% { stroke-dashoffset: 0; } 55% { opacity: 1; stroke-dashoffset: 0; } 57%, 100% { opacity: 0; stroke-dashoffset: 0; } }
-@keyframes nc-off { 0% { opacity: 1; } 2% { opacity: 0; } 55% { opacity: 0; } 57%, 100% { opacity: 1; } }
-.nc-hop, .nc-run, .nc-on { opacity: 0; }
-@media all{
-  .cover-live .nc-hop { animation: nc-hop var(--nc-t, 10s) linear infinite; }
-  .cover-live .nc-run { animation: nc-run var(--nc-t, 10s) linear infinite; }
-  .cover-live .nc-on { animation: nc-on var(--nc-t, 10s) linear infinite; }
-  .cover-live .nc-off { animation: nc-off var(--nc-t, 10s) linear infinite; }
-}
-@media (prefers-reduced-motion: reduce) { .nc-hop, .nc-run, .nc-on, .nc-off { animation: none !important; } }
-`;
+/* Every note cover runs on the shared choreography (CoverFrame `loop`, CC classes in src/app/css/articles.css): one pass
+   per loop, cues in ms below. Hop is a short ride (0.7 s), run a long one; Blip is a brief highlight on the working part;
+   states that hold use CC.fade, so the static frame is the settled outcome. */
+const sec = (ms: number) => ms / 1000;
 
 type Win = 'hop' | 'run';
-
-const at = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
-const along = (path: string, ms: number): CSSProperties => ({
-  offsetPath: `path("${path}")`,
-  offsetRotate: '0deg',
-  animationDelay: `${ms}ms`,
-});
 
 interface SceneProps {
   uid: string;
   title: string;
   className?: string;
   glow: [number, number, number];
-  t: string;
+  loop?: number;
   children: ReactNode;
 }
 
-function Scene({ uid, title, className, glow, t, children }: SceneProps) {
+function Scene({ uid, title, className, glow, loop, children }: SceneProps) {
   return (
-    <CoverFrame uid={uid} title={title} className={className} glow={glow}>
-      <style>{STYLE}</style>
-      <g strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" style={{ '--nc-t': t } as CSSProperties}>
+    <CoverFrame uid={uid} title={title} className={className} glow={glow} loop={loop}>
+      <g strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
         {children}
       </g>
     </CoverFrame>
@@ -68,7 +49,7 @@ function Scene({ uid, title, className, glow, t, children }: SceneProps) {
 function Pulse({ x, y, path, ms, win = 'hop', tone = ACCENT }: { x: number; y: number; path: string; ms: number; win?: Win; tone?: string }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <g className={`nc-${win}`} style={along(path, ms)}>
+      <g className={CC.move} style={ride(path, sec(ms), win === 'run' ? 2.2 : 0.7)}>
         <circle r={2.4} fill={tone} />
         <circle r={5} fill={tone} fillOpacity={0.25} />
       </g>
@@ -76,13 +57,16 @@ function Pulse({ x, y, path, ms, win = 'hop', tone = ACCENT }: { x: number; y: n
   );
 }
 
-function Blip({ x, y, w, h, r = 4, ms, tone = ACCENT }: { x: number; y: number; w: number; h: number; r?: number; ms: number; tone?: string }) {
-  return <rect x={x} y={y} width={w} height={h} rx={r} fill={tone} fillOpacity={0.16} stroke={tone} strokeOpacity={0.6} className="nc-hop" style={at(ms)} />;
+function Blip({ x, y, w, h, r = 4, ms, tone = ACCENT, t = 0.9 }: { x: number; y: number; w: number; h: number; r?: number; ms: number; tone?: string; t?: number }) {
+  return <rect x={x} y={y} width={w} height={h} rx={r} fill={tone} fillOpacity={0.16} stroke={tone} strokeOpacity={0.6} className={CC.flash} style={cue(sec(ms), t)} />;
 }
 
 function Draw({ d, ms, tone, width = 1.75 }: { d: string; ms: number; tone: string; width?: number }) {
-  return <path d={d} fill="none" stroke={tone} strokeWidth={width} pathLength={1} strokeDasharray={1} className="nc-on" style={at(ms)} />;
+  return <path d={d} fill="none" stroke={tone} strokeWidth={width} pathLength={1} className={CC.draw} style={cue(sec(ms), 0.6)} />;
 }
+
+/* A state that switches on at `ms` and holds to the reset beat. */
+const hold = (ms: number) => ({ className: CC.fade, style: cue(sec(ms), 0.5) });
 
 interface CoverProps { title: string; className?: string }
 
@@ -99,7 +83,7 @@ function GameEconomy({ title, className }: CoverProps) {
   const shield = 'M336 124l38 14v30q0 40-38 58q-38-18-38-58v-30z';
   const written = 2;
   return (
-    <Scene uid={u} title={title} className={className} glow={[336, 176, 168]} t="10s">
+    <Scene uid={u} title={title} className={className} glow={[336, 176, 168]} loop={9.6}>
       <text {...caption} x="40" y="44">Client</text>
       <text {...caption} x="600" y="44" textAnchor="end">Server authority</text>
 
@@ -129,16 +113,17 @@ function GameEconomy({ title, className }: CoverProps) {
       <circle cx="292" cy="216" r="9" fill={INK} stroke={LINE} />
       <path d="M288 212l8 8M296 212l-8 8" stroke="#5B6678" strokeWidth="1.5" />
       <Draw d="M288 212l8 8M296 212l-8 8" ms={4500} tone={ROSE} />
+      <Ping cx={292} cy={216} r={9} at={4.45} tone={ROSE} />
       <text {...caption} x="292" y="240" fontSize="8" textAnchor="middle">rejected</text>
-      <text {...caption} x="292" y="240" fontSize="8" textAnchor="middle" fill={ROSE} className="nc-on" style={at(4600)}>rejected</text>
+      <text {...caption} x="292" y="240" fontSize="8" textAnchor="middle" fill={ROSE} {...hold(4600)}>rejected</text>
       <text {...caption} x="220" y="262" fontSize="8" textAnchor="middle">forged packet</text>
 
       <circle cx="336" cy="172" r="52" fill="none" stroke={TINT} strokeOpacity="0.25" strokeDasharray="2 6" />
-      <g className="nc-on" style={at(1400)}>
-        <circle cx="336" cy="172" r="52" fill="none" stroke={TINT} strokeOpacity="0.6" strokeDasharray="2 6" className={ANIM.flow} />
-        <path d={shield} fill={ACCENT} fillOpacity="0.14" stroke="none" className={ANIM.pulse} />
+      <g {...hold(1400)}>
+        <circle cx="336" cy="172" r="52" fill="none" stroke={TINT} strokeOpacity="0.6" strokeDasharray="2 6" />
+        <path d={shield} fill={ACCENT} fillOpacity="0.14" stroke="none" />
       </g>
-      <circle cx="336" cy="172" r="52" fill="none" stroke={ROSE} strokeOpacity="0.7" className="nc-hop" style={at(4500)} />
+      <circle cx="336" cy="172" r="52" fill="none" stroke={ROSE} strokeOpacity="0.7" className={CC.flash} style={cue(4.5, 0.9)} />
       <path d={shield} fill="#F6F8FB" stroke={ACCENT} strokeOpacity="0.75" />
       <path d="M321 172l11 11 20-24" fill="none" stroke={TINT} strokeWidth="1.75" />
       <Draw d="M321 172l11 11 20-24" ms={1500} tone={GREEN} />
@@ -158,17 +143,11 @@ function GameEconomy({ title, className }: CoverProps) {
         return (
           <g key={id}>
             {i > 0 && <path d={`M448 ${y - 12}h144`} stroke={LINE_SOFT} />}
-            <g className={appended ? 'nc-off' : undefined} style={appended ? at(0) : undefined}>
+            <g {...(appended ? hold(3100) : {})}>
               <circle cx="456" cy={y - 3} r="2.5" fill={ok ? TINT : 'none'} stroke={ok ? 'none' : LINE} fillOpacity="0.8" />
               <text {...mono} x="590" y={y} textAnchor="end" fill={ok ? '#0B1426' : MUTED} fillOpacity={ok ? 0.9 : 1} style={ok ? undefined : { textDecoration: 'line-through' }}>{delta}</text>
             </g>
             <text {...mono} x="468" y={y} fill={ok ? '#5B6678' : MUTED}>{id}</text>
-            {appended && (
-              <g className="nc-on" style={at(3100)}>
-                <circle cx="456" cy={y - 3} r="2.5" fill={TINT} fillOpacity="0.8" />
-                <text {...mono} x="590" y={y} textAnchor="end" fill="#0B1426" fillOpacity={0.9}>{delta}</text>
-              </g>
-            )}
             {appended && <Blip x={446} y={y - 13} w={148} h={22} r={3} ms={3100} tone={GREEN} />}
             {!ok && <Blip x={446} y={y - 13} w={148} h={22} r={3} ms={4700} tone={ROSE} />}
           </g>
@@ -187,7 +166,7 @@ function PublicWifi({ title, className }: CoverProps) {
   const eye = 'M336 192q16-12 32 0q-16 12-32 0z';
   const beacons = ['M188 168a34 34 0 0 1 48 0', 'M176 156a51 51 0 0 1 72 0', 'M164 144a68 68 0 0 1 96 0'];
   return (
-    <Scene uid={u} title={title} className={className} glow={[224, 192, 168]} t="10s">
+    <Scene uid={u} title={title} className={className} glow={[224, 192, 168]} loop={10.4}>
       <text {...caption} x="40" y="44">Public Wi-Fi</text>
       <text {...caption} x="600" y="44" textAnchor="end">On-path interception</text>
 
@@ -205,7 +184,7 @@ function PublicWifi({ title, className }: CoverProps) {
         {beacons.map((d) => <path key={d} d={d} />)}
       </g>
       <g fill="none" stroke={TINT} strokeOpacity="0.9">
-        {beacons.map((d, i) => <path key={d} d={d} className="nc-hop" style={at(i * 150)} />)}
+        {beacons.map((d, i) => <path key={d} d={d} className={CC.flash} style={cue(i * 0.15, 0.7)} />)}
       </g>
       <rect x="184" y="176" width="56" height="32" rx="6" fill={NODE_FILL} stroke={LINE} />
       <circle cx="200" cy="192" r="2" fill={TINT} fillOpacity="0.9" />
@@ -225,12 +204,12 @@ function PublicWifi({ title, className }: CoverProps) {
       <Draw d={eye} ms={2900} tone={ROSE} width={1.25} />
       <text {...caption} x="352" y="236" textAnchor="middle">Listener</text>
       <rect x="296" y="248" width="112" height="40" rx="6" fill={INK} stroke={LINE_SOFT} />
-      <rect x="296" y="248" width="112" height="40" rx="6" fill="none" stroke={ROSE} strokeOpacity="0.6" className="nc-on" style={at(3000)} />
+      <rect x="296" y="248" width="112" height="40" rx="6" fill="none" stroke={ROSE} strokeOpacity="0.6" {...hold(3000)} />
       <text {...mono} x="304" y="262" fontSize="8">GET /login</text>
       <text {...mono} x="304" y="276" fontSize="8">cookie=sess…</text>
       <Blip x={300} y={254} w={52} h={11} r={2} ms={3000} tone={ROSE} />
       <Blip x={300} y={268} w={62} h={11} r={2} ms={3300} tone={ROSE} />
-      <rect x="297" y="249" width="110" height="38" rx="6" fill={INK} fillOpacity="0.8" className="nc-on" style={at(5600)} />
+      <rect x="297" y="249" width="110" height="38" rx="6" fill={INK} fillOpacity="0.8" className={CC.flash} style={cue(5.3, 3)} />
       <text {...caption} x="352" y="306" fontSize="8" textAnchor="middle">plaintext, readable</text>
 
       <path d="M392 192h68" stroke={LINE} markerEnd={arrow} />
@@ -238,22 +217,22 @@ function PublicWifi({ title, className }: CoverProps) {
 
       <path d={tunnel} fill="none" stroke={TINT} strokeOpacity="0.35" strokeWidth="9" />
       <path d={tunnel} fill="none" stroke={ACCENT} strokeOpacity="0.9" strokeDasharray="4 6" />
-      <g className="nc-on" style={at(5200)}>
-        <path d={tunnel} fill="none" stroke="#0B1426" strokeOpacity="0.7" strokeDasharray="4 6" className={ANIM.flow} />
+      <g {...hold(4900)}>
+        <path d={tunnel} fill="none" stroke="#0B1426" strokeOpacity="0.7" strokeDasharray="4 6" />
       </g>
-      <Pulse x={100} y={176} path="M0 0 C60 -104 320 -104 422 -20" ms={5400} win="run" />
+      <Pulse x={100} y={176} path="M0 0 C60 -104 320 -104 422 -20" ms={5100} win="run" />
       <rect x="298" y="86" width="44" height="26" rx="6" fill="#F6F8FB" stroke={ACCENT} strokeOpacity="0.6" />
       <rect x="315" y="97" width="10" height="8" rx="1.5" fill="none" stroke={TINT} />
       <path d="M317 97v-3a3 3 0 0 1 6 0v3" fill="none" stroke={TINT} />
-      <Blip x={298} y={86} w={44} h={26} r={6} ms={5200} />
+      <Blip x={298} y={86} w={44} h={26} r={6} ms={4900} />
       <text {...caption} x="320" y="72" textAnchor="middle" fill={TINT} fillOpacity="0.9">HTTPS / VPN tunnel</text>
       <text {...caption} x="430" y="136" fontSize="8" textAnchor="middle">encrypted end to end</text>
 
       <circle cx="536" cy="192" r="40" fill={NODE_FILL} stroke={LINE} />
       <ellipse cx="536" cy="192" rx="16" ry="40" fill="none" stroke={LINE_SOFT} />
       <path d="M496 192h80M504 172h64M504 212h64" stroke={LINE_SOFT} />
-      <circle cx="536" cy="192" r="42" fill="none" stroke={AMBER} strokeOpacity="0.7" className="nc-hop" style={at(4300)} />
-      <circle cx="536" cy="192" r="42" fill="none" stroke={ACCENT} strokeOpacity="0.9" className="nc-hop" style={at(8400)} />
+      <circle cx="536" cy="192" r="42" fill="none" stroke={AMBER} strokeOpacity="0.7" className={CC.flash} style={cue(4.3, 0.8)} />
+      <circle cx="536" cy="192" r="42" fill="none" stroke={ACCENT} strokeOpacity="0.9" className={CC.flash} style={cue(7.3, 0.9)} />
       <text {...caption} x="536" y="256" textAnchor="middle">Web</text>
     </Scene>
   );
@@ -267,7 +246,7 @@ function Chip({ x, y, w, text, active, on }: ChipProps) {
       <rect x={x} y={y} width={w} height="18" rx="4" fill={active ? ACCENT : NODE_FILL} fillOpacity={active ? 0.16 : 1} stroke={active ? ACCENT : LINE} strokeOpacity={active ? 0.5 : 1} />
       <text {...mono} x={x + w / 2} y={y + 12.5} fontSize="8" textAnchor="middle" fill={active ? '#0B1426' : '#5B6678'}>{text}</text>
       {on !== undefined && (
-        <g className="nc-on" style={at(on)}>
+        <g {...hold(on)}>
           <rect x={x} y={y} width={w} height="18" rx="4" fill={ACCENT} fillOpacity="0.16" stroke={ACCENT} strokeOpacity="0.5" />
           <text {...mono} x={x + w / 2} y={y + 12.5} fontSize="8" textAnchor="middle" fill="#0B1426">{text}</text>
         </g>
@@ -298,7 +277,7 @@ function Recon({ title, className }: CoverProps) {
   // Hosts enter the funnel at (280,120), fan out to x=346 at these heights; only the two marked survive to the ranked list.
   const hosts: [number, boolean][] = [[132, false], [150, true], [168, false], [186, true], [204, false]];
   return (
-    <Scene uid={u} title={title} className={className} glow={[176, 168, 160]} t="11s">
+    <Scene uid={u} title={title} className={className} glow={[176, 168, 160]} loop={10.4}>
       <text {...caption} x="40" y="44">Search console</text>
       <text {...caption} x="600" y="44" textAnchor="end">Triage</text>
 
@@ -307,7 +286,7 @@ function Recon({ title, className }: CoverProps) {
       <circle cx="66" cy="81" r="4" fill="none" stroke="#5B6678" />
       <path d="M69 84l4 4" stroke="#5B6678" />
       <text {...mono} x="80" y="85" fill="#0B1426" fillOpacity="0.9">page.domain:*.target …</text>
-      <rect x="236" y="76" width="1.5" height="10" fill={TINT} className={ANIM.blink} />
+      <rect x="236" y="76" width="1.5" height="10" fill={TINT} />
       <Blip x={52} y={68} w={216} h={26} r={6} ms={0} />
 
       {chips.map(([text, x, y, w, active], i) => <Chip key={text} x={x} y={y} w={w} text={text} active={active} on={active ? undefined : 800 + (i - 1) * 450} />)}
@@ -318,18 +297,22 @@ function Recon({ title, className }: CoverProps) {
           <rect x="52" y={170 + i * 20} width="6" height="6" rx="1.5" fill={i < 2 ? TINT : LINE} fillOpacity={i < 2 ? 0.8 : 1} />
           <rect x="66" y={171 + i * 20} width={[120, 96, 140, 84, 112, 60][i]} height="4" rx="2" fill="#0B1426" fillOpacity={i < 2 ? 0.22 : 0.1} />
           <rect x="220" y={171 + i * 20} width={[32, 24, 40, 20, 28, 16][i]} height="4" rx="2" fill="#0B1426" fillOpacity="0.08" />
-          {i >= 2 && <rect x="50" y={168 + i * 20} width="204" height="10" fill={NODE_FILL} fillOpacity="0.85" className="nc-on" style={at(1100 + (i - 2) * 450)} />}
+          {i >= 2 && <rect x="50" y={168 + i * 20} width="204" height="10" fill={NODE_FILL} fillOpacity="0.85" {...hold(1100 + (i - 2) * 450)} />}
         </g>
       ))}
-      <text {...mono} x="52" y="296" fontSize="8" className="nc-off" style={at(2700)}>12,400 results</text>
-      <text {...mono} x="52" y="296" fontSize="8" fill={TINT} className="nc-on" style={at(2700)}>38 candidates</text>
+      {/* Before/after: the raw count shows while the filters run, then the candidate count lands on an opaque backing. */}
+      <text {...mono} x="52" y="296" fontSize="8" className={CC.flash} style={cue(0, 3)}>12,400 results</text>
+      <g {...hold(2700)}>
+        <rect x="50" y="286" width="96" height="13" fill={NODE_FILL} />
+        <text {...mono} x="52" y="296" fontSize="8" fill={TINT}>38 candidates</text>
+      </g>
 
       <path d="M280 120h16" stroke={LINE} />
       <path d="M296 104L392 148v40L296 232z" fill={ACCENT} fillOpacity="0.06" stroke={LINE} />
       <path d="M296 104L392 148M296 232L392 188" stroke={LINE} strokeDasharray="3 4" />
-      <g className="nc-on" style={at(3000)}>
-        <path d="M296 104L392 148v40L296 232z" fill={ACCENT} fillOpacity="0.1" stroke="none" className={ANIM.pulse} />
-        <path d="M296 104L392 148M296 232L392 188" stroke={ACCENT} strokeOpacity="0.8" strokeDasharray="3 4" className={ANIM.flow} />
+      <g className={CC.flash} style={cue(3, 2)}>
+        <path d="M296 104L392 148v40L296 232z" fill={ACCENT} fillOpacity="0.1" stroke="none" />
+        <path d="M296 104L392 148M296 232L392 188" stroke={ACCENT} strokeOpacity="0.8" strokeDasharray="3 4" />
       </g>
       {funnelDots.map((n, col) => {
         const x = 308 + col * 15;
@@ -355,7 +338,7 @@ function Recon({ title, className }: CoverProps) {
           <g key={name}>
             <text {...mono} x="434" y={y + 3} fontSize="8">0{i + 1}</text>
             <text {...mono} x="450" y={y + 3} fontSize="8" fill="#5B6678">{name}</text>
-            <rect x="508" y={y - 3} width={w * 0.84} height="6" rx="2" fill={TINT} fillOpacity={0.8 - i * 0.16} />
+            <rect x="508" y={y - 3} width={w * 0.84} height="6" rx="2" fill={TINT} fillOpacity={0.8 - i * 0.16} className={CC.grow} style={cue(sec(4850 + i * 350), 0.8)} />
             <Blip x={428} y={y - 9} w={168} h={20} r={3} ms={4750 + i * 350} />
           </g>
         );
@@ -375,7 +358,7 @@ function Recon({ title, className }: CoverProps) {
         <g key={name}>
           <rect x={x - 22} y={y - 8} width="44" height="16" rx="4" fill={hot ? ACCENT : NODE_FILL} fillOpacity={hot ? 0.16 : 1} stroke={hot ? ACCENT : LINE} strokeOpacity={hot ? 0.5 : 1} />
           <text {...mono} x={x} y={y + 3} fontSize="8" textAnchor="middle" fill={hot ? '#0B1426' : MUTED}>{name}</text>
-          {hot && <rect x={x - 25} y={y - 11} width="50" height="22" rx="6" fill="none" stroke={ACCENT} strokeOpacity="0.9" className="nc-on" style={at(7000)} />}
+          {hot && <rect x={x - 25} y={y - 11} width="50" height="22" rx="6" fill="none" stroke={ACCENT} strokeOpacity="0.9" {...hold(7000)} />}
         </g>
       ))}
     </Scene>
@@ -385,9 +368,9 @@ function Recon({ title, className }: CoverProps) {
 function Fallback({ title, className }: CoverProps) {
   const u = 'nc-fb';
   return (
-    <Scene uid={u} title={title} className={className} glow={[320, 180, 150]} t="10s">
+    <Scene uid={u} title={title} className={className} glow={[320, 180, 150]}>
       {[32, 64, 96].map((r, i) => (
-        <circle key={r} cx="320" cy="180" r={r} fill="none" stroke={i === 0 ? ACCENT : LINE} strokeOpacity={i === 0 ? 0.6 : 1} strokeDasharray={i ? '2 6' : undefined} className={i ? ANIM.flow : undefined} />
+        <circle key={r} cx="320" cy="180" r={r} fill="none" stroke={i === 0 ? ACCENT : LINE} strokeOpacity={i === 0 ? 0.6 : 1} strokeDasharray={i ? '2 6' : undefined} />
       ))}
       <text {...label} x="320" y="184" textAnchor="middle">Note</text>
     </Scene>

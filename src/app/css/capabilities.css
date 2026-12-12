@@ -1,1 +1,25 @@
 /* capabilities: additions on top of src/app/site.css (global so deferred sections keep their CSS in the server HTML). */
+
+/* ---------- build sequence (fx/capabilities.ts, keyed off core's .in; #arch gets .drawn when it is over) ----------
+   Layers appear in order: column --c every .65s, rows --k .06s apart (set in Capabilities.tsx). Each wire fades in
+   and is traced by a light pulse as its source layer lands (--w, set per wire), then its packets join.
+   Keyframes fill backwards only, so after the sequence the focus dimming and hover transitions are untouched. */
+@keyframes cap-in{from{opacity:0;translate:0 14px;scale:.97}}
+@keyframes cap-fade{from{opacity:0}}
+#arch.in:not(.drawn) .arch-h{animation:cap-in .7s cubic-bezier(.16,1,.3,1) calc(.1s + var(--c,0) * .65s) backwards}
+#arch.in:not(.drawn) .an,
+#arch.in:not(.drawn) .ao,
+#arch.in:not(.drawn) .arch-lead{animation:cap-in .75s cubic-bezier(.16,1,.3,1) calc(.1s + var(--c,0) * .65s + var(--k,0) * .06s) backwards}
+#arch.in:not(.drawn) .aw{animation:cap-fade .8s ease var(--w,0s) backwards}
+#arch.in:not(.drawn) .apk{animation:cap-fade .6s ease calc(var(--w,0s) + .75s) backwards}
+
+/* light trace: one short dash (pathLength 1) runs the wire from source to target, in the direction data flows */
+#arch .at{fill:none;stroke:#1F5EFF;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.16 1.2;stroke-dashoffset:.2;opacity:0;pointer-events:none}
+@keyframes cap-trace{0%{stroke-dashoffset:.2;opacity:1}100%{stroke-dashoffset:-1.04;opacity:1}}
+#arch.in:not(.drawn) .at{animation:cap-trace .95s cubic-bezier(.45,0,.2,1) var(--w,0s) both}
+/* after the build, every focus change (cycle, hover or click) re-runs the trace on the focused wires */
+#arch.drawn .at.run{animation:cap-trace 1.1s cubic-bezier(.45,0,.2,1) both}
+
+/* packets on focused wires carry a soft halo */
+#arch .apk-h{fill:#1F5EFF;opacity:0;transition:opacity .35s ease}
+#arch.focus .apk.hit .apk-h{opacity:.2}

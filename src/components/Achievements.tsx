@@ -10,7 +10,9 @@ import { certificates, type Certificate } from '@/content/certificates';
  * The certificate masonry, exactly as the original portfolio showed it (real scans at their own proportions,
  * issuer-themed documents where no scan exists, caption on hover), on white. The record dialog is portalled to <body>. A click opens the full record:
  * issuer, date, credential ID with copy, description and, where the issuer publishes one, a verify link.
- * Styles: .gal/.ct/.fr/.ctc and .lbx in site.css. Mounted lazily by site/proof/CertWall.tsx.
+ * Styles: .gal/.ct/.fr/.ctc and .lbx in site.css, motion in motion-home-b.css. Mounted lazily by site/proof/CertWall.tsx.
+ * Entrance: tiles rise in as they scroll into view, staggered within each batch that arrives together (so the
+ * columns fill in a wave instead of sweeping down one column). If anything goes wrong every tile is shown.
  */
 
 const GRID_SIZES = '(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 300px';
@@ -34,6 +36,29 @@ export default function Achievements() {
   const opener = useRef<HTMLButtonElement | null>(null);
   const dialog = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
+
+  const gal = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = gal.current;
+    if (!root) return;
+    const tiles = Array.from(root.querySelectorAll<HTMLElement>('.ct'));
+    const showAll = () => tiles.forEach((t) => t.classList.add('in'));
+    if (!('IntersectionObserver' in window)) { showAll(); return; }
+    const timers: number[] = [];
+    const io = new IntersectionObserver((es) => {
+      let k = 0;
+      for (const e of es) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        const el = e.target as HTMLElement;
+        timers.push(window.setTimeout(() => el.classList.add('in'), Math.min(k++, 9) * 70));
+      }
+    }, { rootMargin: '0px 0px -6% 0px' });
+    tiles.forEach((t) => io.observe(t));
+    // Safety net: tiles already scrolled past (or a stalled observer) never stay hidden.
+    const late = window.setTimeout(() => tiles.forEach((t) => { if (t.getBoundingClientRect().top < innerHeight) t.classList.add('in'); }), 3000);
+    return () => { io.disconnect(); timers.forEach((t) => window.clearTimeout(t)); window.clearTimeout(late); };
+  }, []);
 
   const close = useCallback(() => {
     setOpen(null);
@@ -72,7 +97,7 @@ export default function Achievements() {
 
   return (
     <>
-      <div className="gal">
+      <div className="gal gx" ref={gal}>
         {certificates.map((item, i) => (
           <button
             key={item.alt}

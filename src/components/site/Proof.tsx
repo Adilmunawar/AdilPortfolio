@@ -15,7 +15,6 @@ export default function Proof() {
       <div className="wrap">
         <div className="sec-head" data-reveal>
           <span className="secnum" aria-hidden="true">10</span>
-          <div className="sec-label mono"><span className="n">10</span><span>Proof</span></div>
           <h2 className="h2 lines"><span className="ln"><span>Evidence,</span></span><span className="ln"><span><em>not adjectives.</em></span></span></h2>
           <p className="sec-lede rise d2">Every credential, in one place: certificates from MIT, the EU Space Programme, Microsoft, AWS, Google, GitHub, Anthropic and more, plus every badge earned.</p>
         </div>
@@ -33,14 +32,13 @@ export default function Proof() {
         </div>
       </div>
       <div className="bwall" data-reveal>
-        <div className="wrap"><h3 className="bwall-h">Badges <span className="mono">{badgeCount} badges</span></h3></div>
+        <h3 className="sr">{badgeCount} badges</h3>
         <div className="mq-rows">
           {badgeGroups.map((g, i) => (
-            <div className={`mq-row bdg-row rise d${Math.min(i + 1, 4)}`} key={g.group} role="group" aria-label={`${g.group} badges`}>
-              <div className="wrap"><h4 className="mq-title mono"><b>{String(i + 1).padStart(2, '0')}</b>{g.group}<span>{g.badges.length}</span></h4></div>
+            <div className={`mq-row bdg-row rise d${Math.min(i + 1, 4)}`} data-dir={i % 2 ? 'right' : 'left'} key={g.group} role="group" aria-label={`${g.group} badges`}>
               <Marquee dir={i % 2 ? 'right' : 'left'} itemClass="bdg-li" min={16} perItem={3.2} viewClass="bdg-view" items={g.badges.map((b) => ({
                 key: b.file,
-                node: <span className="bdg" role="img" aria-label={b.title} data-t={b.title}><BadgeImg file={b.file} size={80} /></span>,
+                node: <span className="bdg" role="img" aria-label={b.title} data-t={b.title}><BadgeImg file={b.file} size={120} /></span>,
               }))} />
             </div>
           ))}

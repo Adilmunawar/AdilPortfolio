@@ -1,6 +1,7 @@
+import { asset } from '@/lib/asset';
 /** Data for the NovaScope case study (/work/novascope), ported verbatim from design/hero-concepts/case-novascope.html. */
 
-export const A = '/p/novascope/';
+export const A = asset('/p/novascope/');
 
 export type SceneKey = 'city' | 'ndre' | 'ndvi';
 export const SCENES: Record<SceneKey, { orig: string; bicubic: string; top: string; cap: string }> = {

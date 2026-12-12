@@ -3,8 +3,9 @@ import type { CSSProperties, ReactNode } from 'react';
 /**
  * Drifting row, pure CSS (`.mq-*` in site.css). The track holds two identical copies and slides by exactly one,
  * so the loop is seamless; short lists repeat inside each copy until it is wider than the screen. Only the first
- * round of the first copy is exposed to assistive tech. Pauses on hover, off screen (core.ts `paused` on the
- * section) and under reduced motion, where the row becomes a plain horizontal scroller.
+ * round of the first copy is exposed to assistive tech. Pauses on hover and off screen in CSS; where
+ * fx/marquee.ts runs (#toolkit, #proof) it takes over the same animation: speed follows scroll velocity and
+ * direction, and hover glides the row to a stop. Rows with data-dir slide in from that side (motion-home-b.css).
  */
 export default function Marquee({
   items, dir = 'left', min = 12, perItem = 4.4, itemClass, viewClass,

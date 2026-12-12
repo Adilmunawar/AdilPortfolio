@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
 import { Inter, IBM_Plex_Mono, Jost } from 'next/font/google';
-import { Analytics } from '@vercel/analytics/next';
 import ZenithAssistant from '@/components/Zenith/ZenithAssistant';
 import ChunkReload from '@/components/ChunkReload';
 import { SITE_URL, profile, roles, sameAs, services, knowsAbout } from '@/content/profile';
@@ -11,6 +10,11 @@ import '@/app/css/work.css';
 import '@/app/css/capabilities.css';
 import '@/app/css/articles.css';
 import '@/app/css/proof.css';
+import '@/app/css/services.css';
+import '@/app/css/hero-motion.css';
+import '@/app/css/motion-home-a.css';
+import '@/app/css/motion-home-b.css';
+import '@/app/css/reader-motion.css';
 
 const sans = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
 const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono', display: 'swap' });
@@ -42,7 +46,7 @@ export const metadata: Metadata = {
     follow: true,
     googleBot: { index: true, follow: true, 'max-video-preview': -1, 'max-image-preview': 'large', 'max-snippet': -1 },
   },
-  icons: { icon: '/favicon.ico', apple: '/apple-touch-icon.png' },
+  icons: { apple: '/apple-touch-icon.png' }, // favicon comes from src/app/favicon.ico (listing it again made browsers fetch it twice)
   twitter: { card: 'summary_large_image', title: TITLE, description: profile.tagline, images: [`${SITE_URL}/og-image.png`] },
   other: { 'ai-content': `${SITE_URL}/llms.txt` },
 };
@@ -94,6 +98,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* Marks JS-enabled documents so scroll-reveal styles never hide content from crawlers or failed scripts. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        {/* Images and tool logos come from jsDelivr (see next.config.js): open the connection early. */}
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="" />
       </head>
       <body>
         {children}
@@ -108,7 +114,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             gtag('config', 'G-8L6JGGFF0R');
           `}
         </Script>
-        {process.env.VERCEL ? <Analytics /> : null}
       </body>
     </html>
   );

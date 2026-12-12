@@ -1,0 +1,93 @@
+/* Hero motion layer (src/components/site/hero/HeroOrbit.tsx + fx/hero.ts).
+   An Earth observation pass: field parcels in a plane rotated like a descending orbit's ground track, a pushbroom
+   scan line crossing the swath at constant orbital speed (linear on purpose), and a wipe trailing it that turns
+   the raw imagery look into crisp vector parcels. Only HTML wrappers move, with transform and opacity; the SVGs
+   are painted once. The wipe and the scan rail share one duration, delay and easing so they stay registered.
+   fx/hero.ts adds .paused on .hm while the hero is off screen (site.css pauses every descendant animation).
+   Every class and keyframe is prefixed hm- because section CSS is global. */
+
+.hm{
+  --T:18s;            /* one revisit: pass, hold, fade, gap */
+  --t0:3.2s;          /* first pass starts after the portrait lands and the soft-light demo ends */
+  --lag:.6s;          /* processing lag: vector parcels appear a beat behind the scan line */
+  --x:80%;            /* swath position across the hero */
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:layout paint
+}
+.hm-par{position:absolute;inset:-40px}
+@media (hover:hover) and (pointer:fine){.hm-par{will-change:transform}}  /* parallax runs on fine pointers only */
+.hm-plane{
+  --L:max(820px,122vh);
+  position:absolute;left:var(--x);top:50%;height:var(--L);width:calc(var(--L) * 520 / 1100);
+  transform:translate(-50%,-50%) rotate(12deg)
+}
+.hm-img{position:absolute;inset:0;display:block;width:100%;height:100%;animation:hm-in 1.6s cubic-bezier(.22,.8,.2,1) .9s both}
+@keyframes hm-in{from{opacity:0;transform:translate3d(0,-18px,0)}to{opacity:.85;transform:none}}
+
+/* The swath: SW0..SW1 of the 520-unit plane (140..380), so left 26.923% and width 46.154%. */
+.hm-wipe,.hm-swath,.hm-scan{position:absolute;top:0;height:100%;left:26.923%;width:46.154%}
+
+/* Imagery to vector: the wrapper slides down the track and clips; its child counter-slides so the vector map stays put. */
+.hm-wipe{overflow:hidden;transform:translate3d(0,-100%,0);animation:hm-wipe var(--T) linear calc(var(--t0) + var(--lag)) infinite both}
+.hm-vec{position:absolute;inset:0;transform:translate3d(0,100%,0);animation:hm-vec var(--T) linear calc(var(--t0) + var(--lag)) infinite both}
+.hm-vec svg{display:block;width:100%;height:100%}
+@keyframes hm-wipe{
+  0%{transform:translate3d(0,-100%,0);opacity:1}
+  44.444%{transform:translate3d(0,0,0)}
+  80%{opacity:1;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+  92%,100%{transform:translate3d(0,0,0);opacity:0}
+}
+@keyframes hm-vec{0%{transform:translate3d(0,100%,0)}44.444%,100%{transform:translate3d(0,0,0)}}
+
+/* Swath edges and the dashed ground track draw in along the direction of travel, once. */
+.hm-swath{border-left:1px solid rgba(31,94,255,.2);border-right:1px solid rgba(31,94,255,.2);transform-origin:50% 0;animation:hm-draw 1.8s cubic-bezier(.7,0,.2,1) 1.3s both}
+.hm-swath i{position:absolute;left:50%;top:0;bottom:0;width:1px;background:repeating-linear-gradient(to bottom,rgba(31,94,255,.45) 0 3px,rgba(31,94,255,0) 3px 9px)}
+@keyframes hm-draw{from{transform:scaleY(0)}to{transform:none}}
+
+/* Scan rail: as tall as the plane but empty except the line at its foot (transparent tiles are not rastered). */
+.hm-scan{transform:translate3d(0,-100%,0);opacity:0;animation:hm-scan var(--T) linear var(--t0) infinite both}
+.hm-scan b{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(to top,rgba(31,94,255,.13),rgba(31,94,255,0))}
+.hm-scan b::before{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,rgba(31,94,255,.3),#1F5EFF 50%,rgba(31,94,255,.3))}
+.hm-scan b::after{content:"";position:absolute;left:50%;bottom:0;width:7px;height:7px;margin:0 0 -3.5px -3.5px;border-radius:50%;background:#1F5EFF;box-shadow:0 0 0 2px #fff,0 0 0 7px rgba(31,94,255,.14)}
+@keyframes hm-scan{
+  0%{transform:translate3d(0,-100%,0);opacity:0}
+  3%{opacity:1}
+  41%{opacity:1}
+  44.444%,100%{transform:translate3d(0,0,0);opacity:0}
+}
+
+/* Static window: opaque page tint over the plane's edges and over the copy corners (no mask on animated content). */
+.hm-fade{position:absolute;inset:0;background:
+  linear-gradient(to top,var(--bg) 0%,var(--bg) 20%,rgba(246,248,251,0) 46%),
+  radial-gradient(32% 66% at 80% 40%,rgba(246,248,251,0) 50%,var(--bg) 100%)}
+
+@media (min-width:768px) and (max-width:1240px){
+  /* Portrait sits at 62%: run the pass through the open space on the left, clear of the copy below. */
+  .hm{--x:21%}
+  .hm-fade{background:
+    linear-gradient(to top,var(--bg) 0%,var(--bg) 34%,rgba(246,248,251,0) 58%),
+    radial-gradient(30% 54% at 22% 36%,rgba(246,248,251,0) 45%,var(--bg) 100%)}
+}
+@media (max-width:767px){
+  /* Phones: the pass shows around the cut-out portrait's shoulder, kept off the copy; no row texture. */
+  .hm{--x:74%}
+  .hm-plane{--L:max(700px,105vh)}
+  .hm-rows{display:none}
+  .hm-fade{background:
+    linear-gradient(to top,var(--bg) 0%,var(--bg) 40%,rgba(246,248,251,0) 62%),
+    radial-gradient(48% 36% at 74% 30%,rgba(246,248,251,0) 40%,var(--bg) 100%)}
+}
+
+/* Entrance: the copy block arrives as three beats instead of one. backwards fill only, so hover transforms still work. */
+.hcopy>.lead{animation:hm-rise .9s cubic-bezier(.22,.8,.2,1) .3s backwards}
+.hcopy .cta>a{animation:hm-rise .8s cubic-bezier(.22,.8,.2,1) .42s backwards}
+.hcopy .cta>a+a{animation-delay:.5s}
+.hcopy .hsoc>a{animation:hm-rise .7s cubic-bezier(.22,.8,.2,1) .58s backwards}
+.hcopy .hsoc>a:nth-child(2){animation-delay:.63s}
+.hcopy .hsoc>a:nth-child(3){animation-delay:.68s}
+.hcopy .hsoc>a:nth-child(4){animation-delay:.73s}
+@keyframes hm-rise{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+
+/* Phones: the lead line sits over the bottom of the portrait, so fade the suit out behind it (was dark on dark). */
+@media (max-width:767px){
+  .stage{-webkit-mask-image:linear-gradient(90deg,#000 84%,transparent 99%),linear-gradient(0deg,transparent 0%,transparent 8%,#000 34%);mask-image:linear-gradient(90deg,#000 84%,transparent 99%),linear-gradient(0deg,transparent 0%,transparent 8%,#000 34%)}
+}

@@ -73,9 +73,11 @@ const Rosette = ({
   cx, cy, rx, ry, count = 18, color, opacity = 0.5, width = 0.5,
 }: { cx: number; cy: number; rx: number; ry: number; count?: number; color: string; opacity?: number; width?: number }) => (
   <g transform={`translate(${cx} ${cy})`} fill="none" stroke={color} strokeOpacity={opacity} strokeWidth={width}>
-    {Array.from({ length: count }, (_, i) => (
-      <ellipse key={i} rx={rx} ry={ry} transform={`rotate(${(180 / count) * i})`} />
-    ))}
+    <g className="cd-rot">
+      {Array.from({ length: count }, (_, i) => (
+        <ellipse key={i} rx={rx} ry={ry} transform={`rotate(${(180 / count) * i})`} />
+      ))}
+    </g>
   </g>
 );
 
@@ -123,7 +125,7 @@ const Seal = ({ id, cx, cy, ring, core, text, font = SANS }: { id: string; cx: n
       <path id={`${id}-arc`} d="M 0 28 a 28 28 0 1 1 0 -56 a 28 28 0 1 1 0 56" />
     </defs>
     <Rosette cx={0} cy={0} rx={30} ry={11} count={16} color={ring} opacity={0.22} width={0.4} />
-    <circle r="40" fill="none" stroke={ring} strokeOpacity="0.85" strokeWidth="3.2" strokeDasharray="1.6 3.1" />
+    <circle className="cd-rot rev" r="40" fill="none" stroke={ring} strokeOpacity="0.85" strokeWidth="3.2" strokeDasharray="1.6 3.1" />
     <circle r="38" fill="none" stroke={ring} strokeWidth="1.5" />
     <circle r="36.2" fill="none" stroke="#ffffff" strokeOpacity="0.5" strokeWidth="0.7" />
     <circle r="34" fill="none" stroke={ring} strokeOpacity="0.45" strokeWidth="0.75" strokeDasharray="2 2.5" />
@@ -167,130 +169,92 @@ const MitBars = ({ red, dark }: { red: string; dark: string }) => (
   </>
 );
 
-const MitDocument = ({ id, title, issuer, issued, credentialId }: CertificateDocumentProps & { id: string }) => {
-  const red = '#a31f34';
-  const dark = '#750014';
-  const ink = '#1b1b1f';
-  const muted = '#6b6f78';
-  const lines = wrap(title, 30);
-  return (
-    <>
-      <defs>
-        <linearGradient id={`${id}-paper`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fffdfb" />
-          <stop offset="1" stopColor="#f5efec" />
-        </linearGradient>
-        <pattern id={`${id}-hatch`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <line x1="0" y1="0" x2="0" y2="6" stroke={red} strokeOpacity="0.06" strokeWidth="1" />
-        </pattern>
-        <PaperDefs id={id} ink={ink} accent={red} />
-      </defs>
-
-      <Paper id={id} />
-      <rect width="640" height="480" fill={`url(#${id}-hatch)`} />
-
-      <g transform="translate(300 128) scale(6.6)" opacity="0.028">
-        <MitBars red={red} dark={red} />
-      </g>
-
-      <rect x="0" y="0" width="16" height="480" fill={red} />
-      <rect x="16" y="0" width="3" height="480" fill={dark} />
-      <rect x="40" y="26" width="574" height="428" fill="none" stroke={red} strokeOpacity="0.35" strokeWidth="1.25" />
-      <rect x="45" y="31" width="564" height="418" fill="none" stroke={red} strokeOpacity="0.16" strokeWidth="0.6" />
-      <Corners color={red} inset={34} />
-
-      <g transform="translate(60 62)">
-        <MitBars red={red} dark={dark} />
-      </g>
-      <text x="112" y="74" fontFamily={SERIF} fontSize="15" letterSpacing="3.5" fill={dark} fontWeight="600">MIT</text>
-      <text x="112" y="90" fontFamily={SANS} fontSize="9.5" letterSpacing="2.4" fill={muted}>PROFESSIONAL EDUCATION</text>
-      <text x="580" y="74" textAnchor="end" fontFamily={SANS} fontSize="9" letterSpacing="2.6" fill={red}>CERTIFICATE</text>
-      <text x="580" y="90" textAnchor="end" fontFamily={SANS} fontSize="9" letterSpacing="2.6" fill={muted}>OF COMPLETION</text>
-      <line x1="60" y1="108" x2="580" y2="108" stroke={red} strokeOpacity="0.4" strokeWidth="1" />
-      <Microtext x={60} y={116} width={520} text="MASSACHUSETTS INSTITUTE OF TECHNOLOGY PROFESSIONAL EDUCATION" color={red} />
-      <GuillocheBand id={id} x={60} y={120} width={520} height={12} />
-
-      <text x="60" y="164" fontFamily={SANS} fontSize="11.5" fill={muted}>This certifies that</text>
-      <text x="60" y="206" fontFamily={SERIF} fontSize="38" fill={ink}>Adil Munawar</text>
-      <line x1="60" y1="220" x2="330" y2="220" stroke={red} strokeWidth="1.5" />
-      <text x="60" y="252" fontFamily={SANS} fontSize="11.5" fill={muted}>has successfully completed the online course</text>
-      {lines.map((line, i) => (
-        <text key={line} x="60" y={288 + i * 30} fontFamily={SERIF} fontSize="25" fill={red} fontWeight="600">
-          {line}
-        </text>
-      ))}
-      <text x="60" y={lines.length > 1 ? 352 : 322} fontFamily={SANS} fontSize="11" fill={muted}>{issuer}</text>
-
-      <Seal id={id} cx={534} cy={382} ring={red} core={red} text="RECORD OF COMPLETION" />
-      <Footer issued={issued} credentialId={credentialId} ink={ink} muted={muted} />
-      <Vignette id={id} />
-    </>
-  );
-};
-
-const EuspaDocument = ({ id, title, issued, credentialId }: CertificateDocumentProps & { id: string }) => {
-  const navy = '#0b2a6f';
-  const blue = '#1a4fd8';
-  const gold = '#e8b300';
-  const ink = '#111a2e';
-  const muted = '#5f6b84';
-  const lines = wrap(title, 32);
+/* Clean certificate used for MIT and EUSPA: white paper, one accent, clear hierarchy, no ornament. */
+const CleanDocument = ({
+  id, title, issued, credentialId, accent, deep, ink, muted, mark, org, orgSub, issuerShort, sealText,
+}: CertificateDocumentProps & {
+  id: string; accent: string; deep: string; ink: string; muted: string; mark: React.ReactNode; org: string; orgSub: string;
+  issuerShort: string; sealText: string;
+}) => {
+  const lines = wrap(title, 34);
+  const ty = lines.length > 1 ? 262 : 276;
   return (
     <>
       <defs>
         <linearGradient id={`${id}-paper`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#eef2fb" />
+          <stop offset="1" stopColor="#f6f8fb" />
         </linearGradient>
-        <linearGradient id={`${id}-band`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor={navy} />
-          <stop offset="1" stopColor={blue} />
-        </linearGradient>
-        <clipPath id={`${id}-clip`}>
-          <rect width="640" height="132" />
-        </clipPath>
-        <PaperDefs id={id} ink={ink} accent={navy} />
+        <path id={`${id}-arc`} d="M 0 25 a 25 25 0 1 1 0 -50 a 25 25 0 1 1 0 50" />
       </defs>
-      <Paper id={id} />
-      <rect width="640" height="132" fill={`url(#${id}-band)`} />
-      <g clipPath={`url(#${id}-clip)`}>
-        <Rosette cx={540} cy={70} rx={150} ry={52} count={20} color="#ffffff" opacity={0.16} width={0.6} />
-        <circle cx="540" cy="70" r="120" fill="none" stroke="#ffffff" strokeOpacity="0.08" strokeWidth="1" />
-      </g>
-      <g fill={gold}>
-        <circle cx="611" cy="40" r="2.4" />
-        <circle cx="470" cy="98" r="2" />
-        <circle cx="598" cy="106" r="1.6" />
-        <circle cx="500" cy="34" r="1.6" />
-        <circle cx="540" cy="70" r="3.2" />
-      </g>
-      <rect x="0" y="132" width="640" height="4" fill={gold} />
-      <text x="60" y="58" fontFamily={SANS} fontSize="9.5" letterSpacing="2.6" fill="#c9d6ff">EU AGENCY FOR THE SPACE PROGRAMME</text>
-      <text x="60" y="88" fontFamily={SERIF} fontSize="24" fill="#ffffff" fontWeight="600">EUSPA</text>
-      <text x="60" y="110" fontFamily={SANS} fontSize="10.5" letterSpacing="1.8" fill="#dfe7ff">CERTIFICATE OF COMPLETION</text>
+      <rect width="640" height="480" fill={`url(#${id}-paper)`} />
+      <rect x="0" y="0" width="640" height="6" fill={accent} />
+      <rect x="20" y="26" width="600" height="434" rx="6" fill="none" stroke="#e3e8ef" strokeWidth="1" />
 
-      <rect x="28" y="152" width="584" height="300" fill="none" stroke={navy} strokeOpacity="0.2" strokeWidth="1" />
-      <rect x="33" y="157" width="574" height="290" fill="none" stroke={navy} strokeOpacity="0.1" strokeWidth="0.6" />
-      <Corners color={navy} inset={34} top={158} size={18} />
-      <Microtext x={60} y={168} width={520} text="EUROPEAN UNION AGENCY FOR THE SPACE PROGRAMME" color={navy} />
-      <GuillocheBand id={id} x={60} y={430} width={520} height={12} />
+      <g transform="translate(52 58)">{mark}</g>
+      <text x="104" y="72" fontFamily={SANS} fontSize="15" fontWeight="700" fill={ink} letterSpacing="0.2">{org}</text>
+      <text x="104" y="89" fontFamily={SANS} fontSize="10" fill={muted} letterSpacing="0.3">{orgSub}</text>
+      <text x="588" y="72" textAnchor="end" fontFamily={SANS} fontSize="9" fontWeight="600" letterSpacing="2.2" fill={accent}>CERTIFICATE</text>
+      <text x="588" y="87" textAnchor="end" fontFamily={SANS} fontSize="9" letterSpacing="2.2" fill={muted}>OF COMPLETION</text>
+      <line x1="52" y1="114" x2="588" y2="114" stroke="#e3e8ef" strokeWidth="1" />
 
-      <text x="60" y="190" fontFamily={SANS} fontSize="11.5" fill={muted}>This certificate is awarded to</text>
-      <text x="60" y="232" fontFamily={SERIF} fontSize="36" fill={ink}>Adil Munawar</text>
-      <line x1="60" y1="246" x2="300" y2="246" stroke={gold} strokeWidth="2" />
-      <text x="60" y="278" fontFamily={SANS} fontSize="11.5" fill={muted}>for completing the training course</text>
+      <text x="52" y="156" fontFamily={SANS} fontSize="10" letterSpacing="2" fill={muted}>AWARDED TO</text>
+      <text x="52" y="200" fontFamily={SERIF} fontSize="40" fill={ink}>Adil Munawar</text>
+      <rect x="52" y="214" width="56" height="3" rx="1.5" fill={accent} />
+      <text x="52" y={ty - 22} fontFamily={SANS} fontSize="10" letterSpacing="2" fill={muted}>FOR COMPLETING</text>
       {lines.map((line, i) => (
-        <text key={line} x="60" y={314 + i * 28} fontFamily={SERIF} fontSize="23" fill={navy} fontWeight="600">
+        <text key={line} x="52" y={ty + 4 + i * 30} fontFamily={SANS} fontSize="23" fontWeight="700" fill={deep} letterSpacing="-0.3">
           {line}
         </text>
       ))}
 
-      <Seal id={id} cx={534} cy={382} ring={navy} core={blue} text="EU SPACE PROGRAMME" />
-      <Footer issued={issued} credentialId={credentialId} ink={ink} muted={muted} />
-      <Vignette id={id} />
+      <line x1="52" y1="372" x2="588" y2="372" stroke="#e3e8ef" strokeWidth="1" />
+      {[
+        ['ISSUED', issued ?? 'Completed', SANS],
+        ['CREDENTIAL ID', credentialId ?? 'On record', MONO],
+        ['ISSUER', issuerShort, SANS],
+      ].map(([k, v, f], i) => (
+        <g key={k} transform={`translate(${52 + i * 150} 398)`}>
+          <text fontFamily={SANS} fontSize="10" letterSpacing="1.8" fill={muted}>{k}</text>
+          <text y="22" fontFamily={f} fontSize={f === MONO ? 12.5 : 15} fontWeight={f === MONO ? 400 : 600} fill={ink}>{v.length > (f === MONO ? 15 : 16) ? v.slice(0, f === MONO ? 14 : 15) + '…' : v}</text>
+        </g>
+      ))}
+
+      <g transform="translate(548 412)">
+        <circle className="cd-rot rev" r="32" fill="none" stroke={accent} strokeOpacity="0.55" strokeWidth="2" strokeDasharray="1.4 3" />
+        <circle r="27" fill="#ffffff" stroke={accent} strokeWidth="1.2" />
+        <text fontFamily={SANS} fontSize="5.4" letterSpacing="1.4" fill={accent} fontWeight="600">
+          <textPath href={`#${id}-arc`} startOffset="50%" textAnchor="middle">{sealText}</textPath>
+        </text>
+        <circle r="13" fill={accent} />
+        <path d="M -5.5 0.5 L -1.8 4.2 L 5.8 -4" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
     </>
   );
 };
+
+const MitDocument = (p: CertificateDocumentProps & { id: string }) => (
+  <CleanDocument {...p} accent="#a31f34" deep="#1b1b1f" ink="#1b1b1f" muted="#6b6f78"
+    mark={<g transform="scale(1.05)"><MitBars red="#a31f34" dark="#8a8b8c" /></g>}
+    org="MIT Professional Education" orgSub="Massachusetts Institute of Technology"
+    issuerShort="MIT" sealText="RECORD OF COMPLETION · MIT ·" />
+);
+
+const EuspaMark = () => (
+  <g>
+    <rect width="40" height="32" rx="5" fill="#0b2a6f" />
+    {Array.from({ length: 12 }, (_, i) => {
+      const a = (i / 12) * Math.PI * 2;
+      return <circle key={i} cx={20 + Math.cos(a) * 10} cy={16 + Math.sin(a) * 10} r="1.5" fill="#f2c200" />;
+    })}
+  </g>
+);
+
+const EuspaDocument = (p: CertificateDocumentProps & { id: string }) => (
+  <CleanDocument {...p} accent="#1a4fd8" deep="#0b2a6f" ink="#111a2e" muted="#5f6b84"
+    mark={<EuspaMark />} org="EUSPA" orgSub="EU Agency for the Space Programme"
+    issuerShort="EUSPA" sealText="EU SPACE PROGRAMME · EUSPA ·" />
+);
 
 const GoogleDocument = ({ id, title, issuer, issued, credentialId }: CertificateDocumentProps & { id: string }) => {
   const blue = '#1a73e8';
@@ -394,6 +358,15 @@ export const CertificateDocument = (props: CertificateDocumentProps) => {
   return (
     <svg viewBox="0 0 640 480" width="100%" height="100%" role="img" aria-label={`${props.title}, ${props.issuer}`} className="block">
       <Body id={id} {...props} />
+      {/* foil sheen: a soft diagonal light that crosses the document every few seconds (CSS .cd-foil) */}
+      <defs>
+        <linearGradient id={`${id}-foil`} x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#ffffff" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path className="cd-foil" d="M 0 0 L 110 0 L 10 480 L -100 480 Z" fill={`url(#${id}-foil)`} pointerEvents="none" />
     </svg>
   );
 };

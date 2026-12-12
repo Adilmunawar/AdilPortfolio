@@ -152,16 +152,6 @@
 .zenith-subtitle:first-child { opacity: 1; }
 
 /* Respect the OS "reduce motion" setting everywhere. */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-  .reveal { transition: none; }
-  .reveal, .js .hero-in, .js .zenith-orb-enter, .nav-row-in { opacity: 1 !important; transform: none !important; }
-}
 
 /* ------------------------------------------------------------------ */
 /* Legacy decorative utilities, calmed                                  */
@@ -434,16 +424,6 @@
   );
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .logoloop__track {
-    transform: translate3d(0, 0, 0) !important;
-  }
-
-  .logoloop__item img,
-  .logoloop__node {
-    transition: none !important;
-  }
-}
 
 /* LogoLoop motion: a compositor-only CSS animation. The component sets   */
 /* --logoloop-seq (one sequence width) and --logoloop-duration; the loop  */
@@ -777,7 +757,6 @@
 /* Testimonial autoplay progress: transform-only so it stays on the compositor. */
 @keyframes testimonial-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .testimonial-progress { animation: testimonial-progress linear forwards; transform: scaleX(0); will-change: transform; }
-@media (prefers-reduced-motion: reduce) { .testimonial-progress { animation: none; } }
 
 /* ------------------------------------------------------------------ */
 /* Reader (.prose is only the note / case-study dialogs): long code    */

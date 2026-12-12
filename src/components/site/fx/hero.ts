@@ -1,9 +1,9 @@
-/** Hero: soft-light portrait reveal, 3D depth on the name, fitted name size, local clock. Ported from the approved prototype. */
-import { $, $$, fine as isFine, reduced as isReduced } from './util';
+/** Hero: soft-light portrait reveal, 3D depth on the name and the orbit layer, fitted name size, local clock, orbit loop paused off screen. */
+import { $, $$, fine as isFine, reduced as isReduced, onVisible } from './util';
 
 export default function hero(root: HTMLElement) {
   const stage = $('.stage', root), back = $('.name', root), front = $('.name.front', root), soft = $('.soft', root);
-  const measure = $('#measure', root), clock = $('#clock', root);
+  const measure = $('#measure', root), clock = $('#clock', root), orbit = $('.hm', root), orbitPar = $('.hm-par', root);
   if (!stage || !back || !front || !soft) return;
   const softImg = $('img', soft)!;
   const fine = isFine(), reduced = isReduced();
@@ -21,6 +21,8 @@ export default function hero(root: HTMLElement) {
   const render = () => {
     back.style.transform = `translate3d(${nx * -18}px, ${ny * -10}px, 0)`; front.style.transform = back.style.transform;
     stage.style.transform = `translateX(-50%) translate3d(${nx * 8}px, ${ny * 5}px, 0)`;
+    // The ground plane is the deepest layer: it drifts furthest against the pointer.
+    if (orbitPar) orbitPar.style.transform = `translate3d(${nx * -26}px, ${ny * -14}px, 0)`;
     const R = D / 2; soft.style.transform = `translate3d(${x - R}px, ${y - R}px, 0)`; softImg.style.transform = `translate3d(${R - x}px, ${R - y}px, 0)`;
   };
   const tick = (t: number) => {
@@ -46,6 +48,8 @@ export default function hero(root: HTMLElement) {
   let tapTimer = 0;
   if (!fine) on(stage, 'pointerdown', (e) => { [tx, ty] = local(e); x = tx; y = ty; setOn(true); clearTimeout(tapTimer); tapTimer = window.setTimeout(() => setOn(false), 1600); });
   stage.style.touchAction = 'pan-y';
+  // The orbit loop runs only while the hero is on screen (the class goes on .hm, not #hero, so the entrance never pauses).
+  if (orbit) offs.push(onVisible(root, (v) => orbit.classList.toggle('paused', !v)));
 
   const demo = () => {
     if (reduced) return;

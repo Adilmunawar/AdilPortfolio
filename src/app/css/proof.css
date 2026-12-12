@@ -7,8 +7,6 @@ html:not(.js) .heat i{opacity:1;transform:none}
 /* Ring segments draw in from zero when the panel is revealed (core.ts adds .in). */
 .lc-seg{stroke-dasharray:var(--dl) 400;transition-delay:calc(var(--i,0) * .26s)}
 .js .panel:not(.in) .lc-seg{stroke-dasharray:0 400}
-.lc-b img{width:30px;height:30px;object-fit:contain}
-@media (prefers-reduced-motion:reduce){.lc-seg,.heat i,.lc-bar b{transition:none}}
 
 /* ---------- projects index ---------- */
 .filter{display:inline-flex;align-items:center;gap:8px}

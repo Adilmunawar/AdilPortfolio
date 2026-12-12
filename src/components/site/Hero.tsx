@@ -1,6 +1,8 @@
+import { asset } from '@/lib/asset';
 /* The portrait is sliced into eight CSS strips (.sl) and revealed by a soft light; plain <img> keeps the slice geometry exact. */
 /* eslint-disable @next/next/no-img-element */
 import { profile, channels } from '@/content/profile';
+import HeroOrbit from './hero/HeroOrbit';
 
 const ICONS: Record<string, JSX.Element> = {
   GitHub: <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />,
@@ -20,19 +22,20 @@ const Name = ({ front = false }) => (
 export default function Hero() {
   return (
     <section className="hero" id="hero">
+      <HeroOrbit />
       <div className="hgrid" aria-hidden="true" />
       <h1 className="sr">{profile.name}, Head of AI. {profile.tagline}</h1>
       <Name />
       <div className="stage" role="img" aria-label={`Portrait of ${profile.name}`}>
         {Array.from({ length: 8 }, (_, i) => (
           <div className="sl" key={i} style={{ '--i': i } as React.CSSProperties}>
-            <div className="in"><img src="/p/portrait-bw.webp" alt="" width={898} height={1198} decoding="async" {...(i === 0 ? { fetchPriority: 'high' as const } : {})} /></div>
+            <div className="in"><img src={asset('/p/portrait-bw.webp')} alt="" width={898} height={1198} decoding="async" {...(i === 0 ? { fetchPriority: 'high' as const } : {})} /></div>
           </div>
         ))}
-        <div className="soft" aria-hidden="true"><img src="/p/portrait-duotone.webp" alt="" width={898} height={1198} decoding="async" /></div>
+        <div className="soft" aria-hidden="true"><img src={asset('/p/portrait-duotone.webp')} alt="" width={898} height={1198} decoding="async" /></div>
       </div>
       <Name front />
-      <div className="hcopy enter" style={{ animationDelay: '.25s' }}>
+      <div className="hcopy">
         <p className="lead">Production AI for satellite imagery, <span>and the platforms that put it to work.</span></p>
         <div className="cta">
           <a className="btn btn-primary" href="#work">View selected work {ARROW}</a>

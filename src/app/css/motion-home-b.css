@@ -1,0 +1,226 @@
+/* motion-home-b: motion layer, see AGENTS.md.
+   Home sections #bands, #toolkit, #cases, #projects, #zenith, #proof, #recommendations, #notes, #contact.
+   Transform and opacity only; entrances are keyframes with `backwards` fill so hover transitions never inherit a
+   reveal delay; hidden pre-states are scoped to `.js` so nothing hides without JavaScript. Behaviour lives in
+   fx/{bands,marquee,cards,projects,recommendations,contact}.ts and Achievements.tsx; every rule here also stands
+   on its own when a module has not loaded. No reduced-motion blocks (AGENTS.md rule 5). */
+
+:root{--hb-out:cubic-bezier(.16,1,.3,1);--hb-spring:cubic-bezier(.34,1.56,.64,1)}
+@keyframes hb-up{from{opacity:0;transform:translate3d(0,14px,0)}}
+@keyframes hb-rise{from{opacity:0;transform:translate3d(0,34px,0)}}
+
+/* ================= bands: deck depth, parallax, pick ================= */
+/* .bl holds the layer's depth in the deck (spacing --sp from fx/bands.ts, eased every frame, so no transition);
+   .bl-c is the visible card and owns the pick slide-out transition. Parallax rides on the stack's custom props. */
+.bands-stack{transform:translate(-50%,-50%) translate3d(0,var(--ty,0px),0) rotateX(calc(58deg + var(--rx,0deg))) rotateZ(calc(-36deg + var(--rz,0deg)))}
+.bl{overflow:visible;border-radius:0;box-shadow:none;transform-style:preserve-3d;transition:none;transform:translate3d(0,0,calc(var(--i,0) * var(--sp,6) * 1px))}
+.bl::after{content:none}
+.bl-c{position:absolute;inset:0;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 1px 0 rgba(255,255,255,.22) inset;transition:transform .95s var(--hb-out),opacity .5s,filter .5s,box-shadow .5s}
+.bl-c img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .9s var(--ease) calc(var(--i,0) * 70ms + .1s),transform 1.4s var(--hb-out) calc(var(--i,0) * 70ms + .1s)}
+.bl-c::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.16),transparent 40%);pointer-events:none}
+.bands-stack.pick .bl,.bands-stack.pick .bl.on{opacity:1;filter:none;box-shadow:none;transform:translate3d(0,0,calc(var(--i,0) * var(--sp,6) * 1px))}
+.bands-stack.pick .bl-c{opacity:.92;filter:saturate(.9) brightness(.86)}
+/* the picked card lifts clear of the deck at any spacing (14 = the widest --sp) */
+.bands-stack.pick .bl.on .bl-c{opacity:1;filter:none;transform:translate3d(-104%,0,calc(var(--rest,0) * 14px + 24px));box-shadow:0 0 0 1px rgba(255,255,255,.5),0 30px 60px -10px rgba(0,0,0,.55)}
+.bands-stack.pick .bl.on::before{content:none}
+.bands-stack.pick .bl.on .bl-c::before{content:"";position:absolute;top:0;bottom:0;left:0;z-index:2;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5) 50%,transparent);transform:translate3d(-110%,0,0);animation:bl-scan 1.2s .45s cubic-bezier(.4,0,.2,1) both;pointer-events:none}
+.bands-read{transform:translate3d(0,var(--py,0px),0)}
+/* entrance: the layers develop bottom-up while fx/bands.ts opens the deck from a closed pile */
+.js .bands-stage[data-reveal]:not(.in) .bl-c img{opacity:0;transform:scale(1.14)}
+.js .bands-copy[data-reveal]:not(.in) .bands-list li{opacity:0;transform:translate3d(0,12px,0)}
+.bands-list li{transition:opacity .6s var(--ease) calc(var(--n,0) * 40ms + .35s),transform .8s var(--hb-out) calc(var(--n,0) * 40ms + .35s)}
+/* layer list: swatch springs, and the active layer carries the autoplay progress (paused under the pointer) */
+.bands-list button{position:relative;overflow:hidden}
+.bands-list button i{transition:transform .5s var(--hb-spring)}
+.bands-list button:hover i,.bands-list button[aria-pressed="true"] i{transform:scale(1.22)}
+.bands-list button::after{content:"";position:absolute;left:10px;right:10px;bottom:3px;height:1.5px;border-radius:2px;background:#7FA4FF;transform:scaleX(0);transform-origin:0 50%;opacity:0;transition:opacity .3s}
+.bands-list.run button[aria-pressed="true"]::after{opacity:.85;animation:br-run 3.2s linear forwards}
+.bands.hold .bands-list button::after,.bands.hold .br-prog i{animation-play-state:paused}
+@media (max-width:900px){
+  .bands-stack{transform:translateX(12%) translate3d(0,var(--ty,0px),0) rotateX(calc(58deg + var(--rx,0deg))) rotateZ(calc(-36deg + var(--rz,0deg)))}
+  .bands-stack.pick .bl.on .bl-c{transform:translate3d(0,0,calc(var(--rest,0) * 14px + 70px))}
+}
+
+/* ================= drifting rows: #toolkit and the #proof badge wall ================= */
+/* fx/marquee.ts drives the CSS loop (speed, direction, glide to a stop); the hard hover pause is only the fallback. */
+.mqfx .mq-row:hover .mq-track{animation-play-state:running}
+/* each row slides in from the side it drifts toward (#proof already clips x; the toolkit must too, for phones) */
+#toolkit{overflow-x:clip}
+.mq-row[data-dir] .mq-view{transition:transform 1.5s var(--hb-out);transition-delay:inherit}
+.js [data-reveal]:not(.in) .mq-row[data-dir="left"] .mq-view{transform:translate3d(90px,0,0)}
+.js [data-reveal]:not(.in) .mq-row[data-dir="right"] .mq-view{transform:translate3d(-90px,0,0)}
+/* logos lift on a spring over a soft halo; the rest of the row steps back */
+.tk-logo{position:relative;transition:opacity .4s var(--ease)}
+.tk-logo img{transition:transform .6s var(--hb-spring)}
+.tk-logo:hover img{transform:translate3d(0,-6px,0) scale(1.12) rotate(-4deg)}
+.tk-logo::before{content:"";position:absolute;left:-14px;top:50%;z-index:-1;width:clamp(72px,6.4vw,88px);aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(31,94,255,.16),transparent);opacity:0;transform:translate3d(0,-50%,0) scale(.5);transition:opacity .35s var(--ease),transform .6s var(--hb-out);pointer-events:none}
+.tk-logo:hover::before{opacity:1;transform:translate3d(0,-50%,0) scale(1)}
+.tk-logo span{transition:color .25s,transform .5s var(--hb-out)}
+.tk-logo:hover span{transform:translate3d(3px,0,0)}
+.tk-word{transition:color .3s,opacity .4s var(--ease)}
+.tk-word i{transition:transform .5s var(--hb-spring),opacity .3s}
+.tk-word:hover i{transform:scale(1.8);opacity:1}
+.bdg-li{transition:opacity .4s var(--ease)}
+.bdg img{transition:transform .6s var(--hb-spring)}
+.bdg:hover img{transform:translate3d(0,-8px,0) scale(1.1)}
+@media (hover:hover){
+  .mq-row:hover .tk-logo:not(:hover),.mq-row:hover .tk-word:not(:hover),.mq-row:hover .bdg-li:not(:hover){opacity:.42}
+}
+
+/* ================= case-study and note cards ================= */
+/* Each card reveals on its own (core.ts): it rises, a curtain wipes off the cover, the copy follows.
+   --rd is the per-card column stagger set in Cases.tsx / Notes.tsx. */
+.js #cases .case[data-reveal]:not(.in),.js #notes .ncard[data-reveal]:not(.in){opacity:0}
+#cases .case.in,#notes .ncard.in{animation:hb-card 1.05s var(--hb-out) var(--rd,0s) backwards}
+@keyframes hb-card{from{opacity:0;transform:translate3d(0,46px,0) scale(.965)}}
+#cases .case .cv::after,#notes .ncard .cv::after{content:"";position:absolute;inset:0;z-index:4;background:linear-gradient(100deg,#DCE6FF,#EEF3FF 55%,#F7F9FC);transform:scaleX(0);transform-origin:100% 50%;pointer-events:none}
+.js #cases .case[data-reveal]:not(.in) .cv::after,.js #notes .ncard[data-reveal]:not(.in) .cv::after{transform:scaleX(1)}
+#cases .case.in .cv::after,#notes .ncard.in .cv::after{animation:hb-wipe 1s var(--ease2) calc(var(--rd,0s) + .18s) backwards}
+@keyframes hb-wipe{from{transform:scaleX(1)}}
+#cases .case.in .body>*,#notes .ncard.in .nb>*{animation:hb-up .8s var(--hb-out) backwards}
+#cases .case.in .body>:nth-child(1),#notes .ncard.in .nb>:nth-child(1){animation-delay:calc(var(--rd,0s) + .3s)}
+#cases .case.in .body>:nth-child(2),#notes .ncard.in .nb>:nth-child(2){animation-delay:calc(var(--rd,0s) + .36s)}
+#cases .case.in .body>:nth-child(3),#notes .ncard.in .nb>:nth-child(3){animation-delay:calc(var(--rd,0s) + .42s)}
+#cases .case.in .body>:nth-child(4),#notes .ncard.in .nb>:nth-child(4){animation-delay:calc(var(--rd,0s) + .48s)}
+#cases .case.in .body>:nth-child(5){animation-delay:calc(var(--rd,0s) + .54s)}
+/* hover and focus depth: lift, deeper shadow, the cover zooms and a light sheen sweeps across it once.
+   fx/cards.ts adds tilt and in-frame cover parallax on fine pointers (.tl while it holds the transform). */
+#cases .case,#notes .ncard{transition:transform .6s var(--hb-out),border-color .3s,box-shadow .5s var(--ease)}
+#cases .case.tl,#notes .ncard.tl{transition:border-color .3s,box-shadow .5s var(--ease);will-change:transform}
+#cases .case:focus-visible,#notes .ncard:focus-visible{outline:none;transform:translate3d(0,-6px,0);border-color:var(--blue);box-shadow:0 0 0 3px rgba(31,94,255,.24),0 34px 60px -36px rgba(11,42,122,.45)}
+#notes .ncard:is(:hover,:focus-visible) .cv .cvslot>svg,#cases .case:focus-visible .cv .cvslot>svg{transform:scale(1.035)}
+#cases .case:focus-visible .arrow-link::after{transform:scaleX(1);transform-origin:0 50%}
+#notes .ncard b{transition:color .3s}
+#notes .ncard:is(:hover,:focus-visible) b{color:var(--deep)}
+.cv-sheen{position:absolute;top:-10%;bottom:-10%;left:0;z-index:3;width:45%;background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,.6) 50%,transparent 80%);transform:translate3d(-110%,0,0);pointer-events:none}
+#cases .case:is(:hover,:focus-visible) .cv-sheen,#notes .ncard:is(:hover,:focus-visible) .cv-sheen{transform:translate3d(330%,0,0);transition:transform 1.1s cubic-bezier(.3,.6,.2,1) .05s}
+@media (max-width:640px){#cases .case,#notes .ncard{--rd:0s!important}}
+
+/* ================= projects index ================= */
+#projects .plist{position:relative}
+.js #projects .plist[data-reveal] .prow{transition:opacity .7s var(--ease) calc(var(--i,0) * 45ms),transform .9s var(--hb-out) calc(var(--i,0) * 45ms)}
+.js #projects .plist[data-reveal]:not(.in) .prow{opacity:0;transform:translate3d(0,18px,0)}
+#projects .prow.leaving{pointer-events:none}
+#projects .prow{isolation:isolate}
+#projects .prow:hover{background:none}
+#projects .prow::before{content:"";position:absolute;top:0;bottom:0;left:-14px;right:-14px;z-index:-1;border-radius:12px;background:linear-gradient(90deg,var(--tint),rgba(238,243,255,0) 85%);opacity:0;transform:scaleX(.94);transform-origin:0 50%;transition:opacity .35s var(--ease),transform .6s var(--hb-out);pointer-events:none}
+/* the title text slides, never b or .pl: a transform there would shrink the whole-row link (.pl::after) */
+#projects .prow .pt{display:inline-block;transition:transform .5s var(--hb-out)}
+#projects .prow .n{transition:color .25s}
+#projects .prow p{transition:color .3s}
+#projects .prow .lk a{transition:color .2s,border-color .2s,transform .35s var(--hb-out)}
+@media (hover:hover){
+  #projects .prow:hover::before{opacity:1;transform:none}
+  #projects .prow:hover .pt{transform:translate3d(8px,0,0)}
+  #projects .prow:hover .n{color:var(--blue)}
+  #projects .prow:hover p{color:#3B475C}
+  #projects .prow .lk a:hover{transform:translate3d(0,-2px,0)}
+}
+#projects .filter{min-height:44px;transition:background-color .25s,color .25s,border-color .25s,box-shadow .3s,transform .35s var(--hb-spring)}
+#projects .filter:active{transform:scale(.95)}
+#projects .filter[aria-pressed="true"]{box-shadow:0 10px 22px -14px rgba(11,20,38,.6)}
+#projects .filter span{display:inline-block;min-width:1.4em;text-align:right;font-variant-numeric:tabular-nums}
+#pcv{display:inline-block;font-variant-numeric:tabular-nums}
+
+/* ================= ask zenith (console stays as is; only its entrance) ================= */
+.js #zenith .zen[data-reveal]:not(.in) :is(.sug,.zstats li){opacity:0}
+#zenith .zen.in :is(.sug,.zstats li){animation:hb-up .7s var(--hb-out) backwards}
+#zenith .zen.in .sug:nth-child(1){animation-delay:.45s}#zenith .zen.in .sug:nth-child(2){animation-delay:.52s}
+#zenith .zen.in .sug:nth-child(3){animation-delay:.59s}#zenith .zen.in .sug:nth-child(4){animation-delay:.66s}
+#zenith .zen.in .sug:nth-child(n+5){animation-delay:.73s}
+#zenith .zen.in .zstats li:nth-child(1){animation-delay:.2s}#zenith .zen.in .zstats li:nth-child(2){animation-delay:.27s}
+#zenith .zen.in .zstats li:nth-child(3){animation-delay:.34s}#zenith .zen.in .zstats li:nth-child(n+4){animation-delay:.41s}
+#zenith .sug svg{transition:transform .35s var(--hb-out)}
+#zenith .sug:hover svg{transform:translate3d(4px,0,0)}
+
+/* ================= proof: certificate wall ================= */
+/* Achievements.tsx adds .gx and reveals tiles (.in) as they scroll in, staggered per arriving batch. */
+.gal.gx .ct{opacity:0}
+.gal.gx .ct.in{opacity:1;animation:hb-tile .95s var(--hb-out) backwards}
+@keyframes hb-tile{from{opacity:0;transform:translate3d(0,30px,0) scale(.96)}}
+/* hover: the scan or document zooms slowly inside its frame, the caption rises in */
+.gal .ct .fr>img,.gal .ct .fr>svg{transition:transform .9s var(--hb-out)}
+.gal .ct:is(:hover,:focus-visible) .fr>img,.gal .ct:is(:hover,:focus-visible) .fr>svg{transform:scale(1.06)}
+.gal .ctc{transition:opacity .35s var(--ease)}
+.gal .ctc b,.gal .ctc span{transform:translate3d(0,8px,0);transition:transform .5s var(--hb-out)}
+.gal .ct:is(:hover,:focus-visible) .ctc :is(b,span){transform:none}
+.gal .ct:is(:hover,:focus-visible) .ctc span{transition-delay:.05s}
+.gal .ct:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+@media (hover:none){.gal .ctc b,.gal .ctc span{transform:none}}
+/* record dialog: the card settles in, the certificate and the facts follow */
+.lbx-card{transition:transform .6s var(--hb-out)}
+.lbx:not(.open) .lbx-card{transform:translate3d(0,28px,0) scale(.97)}
+.lbx.open .lbx-vis .fr{animation:hb-pop .7s var(--hb-out) .06s backwards}
+@keyframes hb-pop{from{opacity:0;transform:translate3d(0,16px,0) scale(.97)}}
+.lbx.open .lbx-info>*{animation:hb-up .6s var(--hb-out) backwards}
+.lbx.open .lbx-info>:nth-child(1){animation-delay:.12s}.lbx.open .lbx-info>:nth-child(2){animation-delay:.17s}
+.lbx.open .lbx-info>:nth-child(3){animation-delay:.22s}.lbx.open .lbx-info>:nth-child(4){animation-delay:.27s}
+.lbx.open .lbx-info>:nth-child(n+5){animation-delay:.32s}
+
+/* ================= recommendations ================= */
+/* All quotes share one grid cell, so the block keeps the height of the longest quote and never jumps.
+   fx/recommendations.ts sets data-dir; the leaving quote (.out) exits one way, the arriving one comes from the other. */
+.js #quotes{display:grid}
+.js #quotes .quote{position:relative;inset:auto;grid-area:1/1;opacity:0;visibility:hidden;transform:translate3d(56px,0,0);transition:opacity .45s var(--ease),transform .8s var(--hb-out),visibility 0s linear .8s}
+.js #quotes[data-dir="prev"] .quote{transform:translate3d(-56px,0,0)}
+.js #quotes .quote.out{transform:translate3d(-56px,0,0)}
+.js #quotes[data-dir="prev"] .quote.out{transform:translate3d(56px,0,0)}
+.js #quotes .quote.on{opacity:1;visibility:visible;transform:none;transition:opacity .6s var(--ease) .08s,transform .9s var(--hb-out) .04s,visibility 0s}
+.js #quotes .quote.park{transition:none}
+/* the arriving quote rises in word by word (.qw spans from Recommendations.tsx, --w capped at 48) */
+.js #quotes .qw{display:inline-block;opacity:0;transform:translate3d(0,.45em,0);transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.js #quotes .quote.on .qw{opacity:1;transform:none;transition:opacity .6s var(--ease) calc(var(--w,0) * 16ms + .12s),transform .8s var(--hb-out) calc(var(--w,0) * 16ms + .12s)}
+.js .recs[data-reveal]:not(.in) #quotes .quote.on .qw{opacity:0;transform:translate3d(0,.45em,0)}
+.js #quotes .quote blockquote::before{transform-origin:0 100%;opacity:0;transform:scale(.6) translate3d(0,10px,0);transition:opacity .3s,transform .3s}
+.js #quotes .quote.on blockquote::before{opacity:1;transform:none;transition:opacity .5s var(--ease) .05s,transform .8s var(--hb-spring) .05s}
+.js #quotes .quote .who{opacity:0;transform:translate3d(0,10px,0);transition:opacity .3s,transform .3s}
+.js #quotes .quote.on .who{opacity:1;transform:none;transition:opacity .6s var(--ease) .4s,transform .8s var(--hb-out) .4s}
+.js .recs[data-reveal]:not(.in) #quotes .quote.on .who,.js .recs[data-reveal]:not(.in) #quotes .quote.on blockquote::before{opacity:0}
+#qcount{display:inline-block;font-variant-numeric:tabular-nums}
+#qcount.roll{animation:hb-roll .45s var(--hb-out)}
+@keyframes hb-roll{from{opacity:0;transform:translate3d(0,7px,0)}}
+.qnav button{transition:border-color .2s,transform .3s var(--hb-spring)}
+.qnav button:active{transform:scale(.92)}
+.qnav button svg{transition:transform .35s var(--hb-out)}
+#qprev:hover svg{transform:translate3d(-3px,0,0)}
+#qnext:hover svg{transform:translate3d(3px,0,0)}
+
+/* ================= contact ================= */
+.contact{position:relative}
+.contact>.wrap{position:relative;z-index:1}
+/* soft glow eased after the pointer by fx/contact.ts (fine pointers) */
+.c-glow{position:absolute;left:0;top:0;z-index:0;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;background:radial-gradient(closest-side,rgba(31,94,255,.22),rgba(31,94,255,.07) 55%,transparent);opacity:0;transition:opacity .6s var(--ease);pointer-events:none}
+.contact.glow .c-glow{opacity:1}
+@media (hover:none){.c-glow{display:none}}
+/* magnetic email button: a darker fill grows from where the pointer entered (--fx/--fy) */
+#contact .mag{position:relative;overflow:hidden;isolation:isolate;transition:background-color .2s,box-shadow .5s var(--ease)}
+#contact .mag::before{content:"";position:absolute;left:var(--fx,50%);top:var(--fy,50%);z-index:-1;width:260%;aspect-ratio:1;border-radius:50%;background:#0E3FC4;transform:translate(-50%,-50%) scale(0);transition:transform .7s var(--hb-out);pointer-events:none}
+#contact .mag:is(:hover,:focus-visible)::before{transform:translate(-50%,-50%) scale(1)}
+#contact .mag:hover{box-shadow:0 24px 50px -20px rgba(31,94,255,.65)}
+#contact .mag:focus-visible{outline:2px solid #fff;outline-offset:4px}
+#contact .mag:active{transform:scale(.97)}
+#contact .links .btn:hover{transform:translate3d(0,-2px,0)}
+#copymail.ok{animation:hb-ok .5s var(--hb-spring)}
+@keyframes hb-ok{from{transform:scale(.93)}}
+/* drawn underlines on the footer links */
+#contact .fcols a{position:relative;align-self:flex-start}
+#contact .foot a{position:relative}
+#contact .fcols a::after,#contact .foot a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:100% 50%;transition:transform .45s var(--hb-out);pointer-events:none}
+#contact .fcols a:is(:hover,:focus-visible)::after,#contact .foot a:is(:hover,:focus-visible)::after{transform:scaleX(1);transform-origin:0 50%}
+@media (max-width:640px){
+  #contact .fcols div{gap:0}
+  #contact .fcols a{display:flex;align-items:center;min-height:44px}
+  #contact .fcols a::after{bottom:10px}
+}
+/* the solutions block and the footer columns reveal on their own */
+.js #contact .fsol[data-reveal]:not(.in) :is(.fs-big,.fs-sub,.fs-list li),.js #contact .fcols[data-reveal]:not(.in)>div{opacity:0}
+#contact .fsol.in .fs-big{animation:hb-rise 1.1s var(--hb-out) backwards}
+#contact .fsol.in .fs-sub{animation:hb-rise 1.1s var(--hb-out) .12s backwards}
+#contact .fsol.in .fs-list li{animation:hb-chip .6s var(--hb-out) calc(.25s + var(--i,0) * 45ms) backwards}
+@keyframes hb-chip{from{opacity:0;transform:translate3d(0,10px,0) scale(.94)}}
+#contact .fcols.in>div{animation:hb-up .8s var(--hb-out) backwards}
+#contact .fcols.in>div:nth-child(2){animation-delay:.08s}
+#contact .fcols.in>div:nth-child(3){animation-delay:.16s}
+
+/* Hidden slides sit 56px to the side; keep them from widening the page on phones. */
+#recommendations{overflow-x:clip}

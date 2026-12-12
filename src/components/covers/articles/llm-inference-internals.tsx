@@ -1,45 +1,12 @@
 'use client';
 import type { CSSProperties } from 'react';
-import { ACCENT, AMBER, ANIM, caption, CoverFrame, delay, Edge, GREEN, LINE, LINE_SOFT, mono, NODE_FILL, NODE_FILL_2, Panel, ROSE, Tag, TEXT_MUTED, type CoverComponent } from '../shared';
+import { ACCENT, AMBER, caption, CC, CoverFrame, cue, Edge, GREEN, LINE, LINE_SOFT, mono, NODE_FILL, NODE_FILL_2, Panel, Ping, ride, ROSE, Sweep, Tag, TEXT_MUTED, Token, type CoverComponent } from '../shared';
 
 const PAPER = '#0B1426';
 
-const GATE = 'lii-gate';
-const GO = 'lii-go';
-const RUN = 'lii-run';
-const CUR = 'lii-cur';
-const DRAW = 'lii-draw';
-const STYLE = `
-.lii-go{opacity:0}
-.lii-run{transform:translateX(1px)}
-.lii-cur{opacity:0}
-.lii-draw{stroke-dasharray:1}
-@media all{
-.cover-live .lii-gate{animation:lii-gate 12s linear infinite both}
-.cover-live .lii-go{animation:lii-go 12s linear infinite}
-.cover-live .lii-run{animation:lii-run 12s linear infinite}
-.cover-live .lii-draw{animation:lii-draw 12s linear infinite both}
-.cover-live .lii-cur{opacity:1}
-}
-@media (prefers-reduced-motion:reduce){
-.lii-gate,.lii-go,.lii-run,.lii-draw{animation:none !important}
-.lii-cur{opacity:0 !important}
-}
-@keyframes lii-gate{0%{opacity:0}3%{opacity:1}60%{opacity:1}64%{opacity:0}100%{opacity:0}}
-@keyframes lii-go{0%{offset-distance:0%;opacity:0}0.5%{opacity:1}5%{offset-distance:100%;opacity:1}5.5%{offset-distance:100%;opacity:0}100%{offset-distance:100%;opacity:0}}
-@keyframes lii-run{0%{transform:translateX(0)}50%{transform:translateX(1px)}97%{transform:translateX(1px)}100%{transform:translateX(0)}}
-@keyframes lii-draw{0%{stroke-dashoffset:1;opacity:1}6%{stroke-dashoffset:0;opacity:1}60%{stroke-dashoffset:0;opacity:1}64%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:1;opacity:0}}
-`;
-
-const go = (dx: number, dy: number, ms = 0): CSSProperties => ({
-  offsetPath: `path("M0 0 L${dx} ${dy}")`,
-  offsetRotate: '0deg',
-  animationDelay: `${ms}ms`,
-});
-
 const PROMPT = ['The', 'KV', 'cac', 'he', 'is', 'read', 'each', 'step'];
 
-/* A row of token boxes; with from set, boxes fade in left to right from that time. */
+/* A row of token boxes; with from set (seconds), boxes rise in left to right from that cue. */
 function TokenRow({ x, y, w, h, gap, tokens, tone = 'muted', from, stagger = 0 }: {
   x: number; y: number; w: number; h: number; gap: number; tokens: string[]; tone?: 'muted' | 'accent'; from?: number; stagger?: number;
 }) {
@@ -50,7 +17,7 @@ function TokenRow({ x, y, w, h, gap, tokens, tone = 'muted', from, stagger = 0 }
       {tokens.map((t, i) => {
         const bx = x + i * (w + gap);
         return (
-          <g key={`${t}-${i}`} className={gated ? GATE : undefined} style={gated ? delay(from + i * stagger) : undefined}>
+          <g key={`${t}-${i}`} className={gated ? CC.rise : undefined} style={gated ? cue(from + i * stagger) : undefined}>
             <rect x={bx} y={y} width={w} height={h} rx={3} fill={accent ? ACCENT : NODE_FILL_2} fillOpacity={accent ? 0.22 : 1} stroke={accent ? ACCENT : LINE} strokeOpacity={accent ? 0.7 : 1} strokeWidth={1} />
             <text {...mono} x={bx + w / 2} y={y + h / 2 + 3.5} textAnchor="middle">{t}</text>
           </g>
@@ -60,13 +27,12 @@ function TokenRow({ x, y, w, h, gap, tokens, tone = 'muted', from, stagger = 0 }
   );
 }
 
-/* Cache cells, rows are layers and columns are token positions; stagger fills columns, rowStagger fills layers. */
-function CacheGrid({ x, y, cols, rows, cw, ch, gx, gy, outline = false, from, stagger = 0, rowStagger = 0, opacity = 0.4 }: {
-  x: number; y: number; cols: number; rows: number; cw: number; ch: number; gx: number; gy: number; outline?: boolean; from?: number; stagger?: number; rowStagger?: number; opacity?: number;
+/* Cache cells, rows are layers and columns are token positions. Animate whole rows from the caller, never cells. */
+function CacheGrid({ x, y, cols, rows, cw, ch, gx, gy, outline = false, opacity = 0.4 }: {
+  x: number; y: number; cols: number; rows: number; cw: number; ch: number; gx: number; gy: number; outline?: boolean; opacity?: number;
 }) {
   const cells: [number, number][] = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push([r, c]);
-  const gated = from !== undefined;
   return (
     <g>
       {cells.map(([r, c]) => (
@@ -81,8 +47,6 @@ function CacheGrid({ x, y, cols, rows, cw, ch, gx, gy, outline = false, from, st
           fillOpacity={outline ? undefined : opacity}
           stroke={outline ? LINE_SOFT : undefined}
           strokeWidth={outline ? 1 : undefined}
-          className={gated ? GATE : undefined}
-          style={gated ? delay(from + c * stagger + r * rowStagger) : undefined}
         />
       ))}
     </g>
@@ -99,18 +63,22 @@ function Seq({ x, y, w, tone }: { x: number; y: number; w: number; tone: string 
   );
 }
 
-function Idle({ x, y, w }: { x: number; y: number; w: number }) {
-  return <rect x={x} y={y} width={w} height={16} rx={3} fill={ROSE} fillOpacity={0.1} stroke={ROSE} strokeOpacity={0.5} strokeWidth={1} strokeDasharray="3 3" className={ANIM.pulse} />;
+/* An idle stretch of a slot; with flash set, a tinted copy marks it for that cue window (one group per figure). */
+function Idle({ x, y, w, flash = false }: { x: number; y: number; w: number; flash?: boolean }) {
+  return flash
+    ? <rect x={x} y={y} width={w} height={16} rx={3} fill={ROSE} fillOpacity={0.24} stroke={ROSE} strokeOpacity={0.9} strokeWidth={1} />
+    : <rect x={x} y={y} width={w} height={16} rx={3} fill={ROSE} fillOpacity={0.1} stroke={ROSE} strokeOpacity={0.5} strokeWidth={1} strokeDasharray="3 3" />;
 }
 
-/* Curtain is 1 unit wide inside a group scaled to the panel width, so translateX(1px) in the keyframe equals one panel width. */
-function Timeline({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+/* Curtain is 1 unit wide inside a group scaled to the panel width, so --cc-sx 1px equals one panel width.
+   CC.slide: the base state is the slid end, so the static frame shows the whole timeline. */
+function Timeline({ x, y, w, h, at, t }: { x: number; y: number; w: number; h: number; at: number; t: number }) {
   return (
-    <svg x={x} y={y} width={w} height={h} overflow="hidden">
+    <svg x={x} y={y} width={w} height={h} overflow="hidden" aria-hidden="true">
       <g transform={`scale(${w} 1)`}>
-        <g className={RUN}>
+        <g className={CC.slide} style={{ ...cue(at, t, 'linear'), '--cc-sx': '1px' } as CSSProperties}>
           <rect x={0} y={0} width={1} height={h} fill={NODE_FILL} />
-          <line x1={0} y1={0} x2={0} y2={h} stroke={PAPER} strokeOpacity={0.7} strokeWidth={1} vectorEffect="non-scaling-stroke" className={`${CUR} ${GATE}`} />
+          <line x1={0} y1={0} x2={0} y2={h} stroke={PAPER} strokeOpacity={0.7} strokeWidth={1} vectorEffect="non-scaling-stroke" />
         </g>
       </g>
     </svg>
@@ -119,51 +87,73 @@ function Timeline({ x, y, w, h }: { x: number; y: number; w: number; h: number }
 
 const DRAFT_TOKENS: [string, string, boolean][] = [['the', GREEN, false], ['cache', GREEN, false], ['is', GREEN, false], ['at', AMBER, false], ['every', ROSE, true]];
 
-/* Cover: cache filling on the left, batching slots and a verified draft on the right. */
+/* Cover: cache filling on the left, batching slots and a verified draft on the right.
+   9.6 s timeline: the prompt lands and prefill writes every layer of the cache, then each decode step reads the whole
+   cache; meanwhile the batch timeline runs and refills freed slots, and the draft tokens are checked in one verify
+   pass (accept, accept, accept, resample, discard). */
+const PROMPT_AT = 0.1;
+const PREFILL_AT = 0.8;
+const READ_AT = [2.0, 2.8, 3.6];
+const DRAFT_AT = 2.4;
+const VERIFY_AT = 4.3;
 const Cover: CoverComponent = ({ uid, title, className }) => (
-  <CoverFrame uid={uid} title={title} className={className} glow={[240, 170, 220]}>
-    <style>{STYLE}</style>
+  <CoverFrame uid={uid} title={title} className={className} glow={[240, 170, 220]} loop={9.6}>
     <text {...caption} x={40} y={44}>Prefill fills the cache, decode reads it every step</text>
     <text {...caption} x={600} y={44} textAnchor="end">Slots and drafts</text>
 
     <Panel x={40} y={56} w={320} h={200} />
-    <TokenRow x={56} y={70} w={30} h={18} gap={4} tokens={PROMPT} from={0} stagger={60} />
-    <Edge d="M190 92V100" uid={uid} className={GATE} style={delay(600)} />
+    {PROMPT.map((t, i) => (
+      <g key={`${t}-${i}`} className={CC.rise} style={cue(PROMPT_AT + i * 0.06)}>
+        <rect x={56 + i * 34} y={70} width={30} height={18} rx={3} fill={NODE_FILL_2} stroke={LINE} strokeWidth={1} />
+        <text {...mono} x={71 + i * 34} y={82.5} textAnchor="middle">{t}</text>
+      </g>
+    ))}
+    <g className={CC.fade} style={cue(0.6)}><Edge d="M190 92V100" uid={uid} /></g>
     <CacheGrid x={56} y={104} cols={8} rows={6} cw={30} ch={16} gx={4} gy={4} outline />
-    <CacheGrid x={56} y={104} cols={8} rows={6} cw={30} ch={16} gx={4} gy={4} from={800} rowStagger={110} />
-    <g transform="translate(56 104)">
-      {[2100, 2900, 3700].map((ms) => (
-        <g key={ms} className={GO} style={go(238, 0, ms)}>
-          <rect width={30} height={116} fill={PAPER} fillOpacity={0.16} />
-        </g>
-      ))}
-    </g>
+    {[0, 1, 2, 3, 4, 5].map((r) => (
+      <g key={r} className={CC.fade} style={cue(PREFILL_AT + r * 0.11, 0.4)}>
+        <CacheGrid x={56} y={104 + r * 20} cols={8} rows={1} cw={30} ch={16} gx={4} gy={4} />
+      </g>
+    ))}
+    {READ_AT.map((s) => (
+      <g key={s} className={CC.move} style={ride('M56 104 L294 104', s, 0.7)}>
+        <rect width={30} height={116} fill={PAPER} fillOpacity={0.16} />
+      </g>
+    ))}
     <text {...caption} x={56} y={240}>per token: 2 x layers x kv heads x head dim x bytes</text>
 
     <Panel x={376} y={56} w={224} h={92} />
     <text {...mono} x={392} y={79.5} fill={TEXT_MUTED}>s0</text>
     <text {...mono} x={392} y={101.5} fill={TEXT_MUTED}>s1</text>
     <text {...mono} x={392} y={123.5} fill={TEXT_MUTED}>s2</text>
-    <g className={GATE} style={delay(0)}>
+    <g className={CC.fade} style={cue(0, 0.05)}>
       <Seq x={412} y={68} w={176} tone={ACCENT} />
       <Seq x={412} y={90} w={80} tone={ACCENT} />
       <Seq x={496} y={90} w={92} tone={GREEN} />
       <Seq x={412} y={112} w={124} tone={ACCENT} />
       <Seq x={540} y={112} w={48} tone={GREEN} />
     </g>
-    <Timeline x={412} y={66} w={176} h={64} />
+    <svg x={412} y={66} width={176} height={64} overflow="hidden" aria-hidden="true">
+      <g transform="scale(176 1)">
+        <g className={CC.slide} style={{ ...cue(0.8, 4, 'linear'), '--cc-sx': '1px' } as CSSProperties}>
+          <rect x={0} y={0} width={1} height={64} fill={NODE_FILL} />
+          <line x1={0} y1={0} x2={0} y2={64} stroke={PAPER} strokeOpacity={0.7} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+        </g>
+      </g>
+    </svg>
     <text {...caption} x={392} y={140}>continuous batching: a freed slot is refilled</text>
 
     <Panel x={376} y={164} w={224} h={92} />
     <text {...caption} x={392} y={182}>draft tokens after one verify pass</text>
     {DRAFT_TOKENS.map(([t], i) => (
-      <g key={`d-${t}`} className={GATE} style={delay(1200 + i * 220)}>
+      <g key={`d-${t}`} className={CC.rise} style={cue(DRAFT_AT + i * 0.22)}>
         <rect x={392 + i * 42} y={196} width={36} height={22} rx={3} fill={ACCENT} fillOpacity={0.18} stroke={ACCENT} strokeOpacity={0.7} strokeWidth={1} />
         <text {...mono} x={410 + i * 42} y={210.5} textAnchor="middle">{t}</text>
       </g>
     ))}
+    <Sweep uid={uid} x={388} y={192} w={212} h={30} at={VERIFY_AT} t={0.8} band={48} />
     {DRAFT_TOKENS.map(([t, tone, dead], i) => (
-      <g key={`v-${t}`} className={GATE} style={delay(3000 + i * 160)}>
+      <g key={`v-${t}`} className={CC.pop} style={cue(VERIFY_AT + 0.35 + i * 0.12)}>
         <rect x={390 + i * 42} y={194} width={40} height={26} fill={NODE_FILL} />
         <rect x={392 + i * 42} y={196} width={36} height={22} rx={3} fill={tone} fillOpacity={dead ? 0.05 : 0.22} stroke={tone} strokeOpacity={dead ? 0.5 : 0.75} strokeWidth={1} strokeDasharray={dead ? '3 3' : undefined} />
         <text {...mono} x={410 + i * 42} y={210.5} textAnchor="middle" fill={dead ? TEXT_MUTED : tone}>{t}</text>
@@ -180,44 +170,47 @@ const Cover: CoverComponent = ({ uid, title, className }) => (
   </CoverFrame>
 );
 
-/* Figure 1: prefill writes every column of the cache at once; decode reads all of them and appends one. */
+/* Figure 1: prefill writes every column of the cache at once; decode reads all of them and appends one.
+   9.6 s timeline: the prompt lands and prefill writes all six layers in one pass; on the decode side a read scans every
+   cached column, the new token is produced and its K and V column is appended, then the next step reads all of them. */
 const PrefillDecode: CoverComponent = ({ uid, title, className }) => (
-  <CoverFrame uid={uid} title={title} className={className} glow={[320, 180, 220]}>
-    <style>{STYLE}</style>
+  <CoverFrame uid={uid} title={title} className={className} glow={[320, 180, 220]} loop={9.6}>
     <text {...caption} x={40} y={44}>Prefill: the whole prompt in one pass</text>
     <text {...caption} x={600} y={44} textAnchor="end">Decode: one token per step</text>
 
     <Panel x={40} y={56} w={272} h={240} />
-    <TokenRow x={56} y={70} w={26} h={18} gap={4} tokens={PROMPT} from={0} stagger={60} />
-    <g className={GATE} style={delay(600)}>
+    <TokenRow x={56} y={70} w={26} h={18} gap={4} tokens={PROMPT} from={0.1} stagger={0.06} />
+    <g className={CC.fade} style={cue(0.6)}>
       <Edge d="M174 92V110" uid={uid} />
       <text {...caption} x={182} y={104}>all positions at once</text>
     </g>
     <CacheGrid x={56} y={116} cols={8} rows={6} cw={26} ch={14} gx={4} gy={4} outline />
-    <CacheGrid x={56} y={116} cols={8} rows={6} cw={26} ch={14} gx={4} gy={4} from={800} rowStagger={110} />
+    {[0, 1, 2, 3, 4, 5].map((r) => (
+      <g key={r} className={CC.fade} style={cue(0.8 + r * 0.11, 0.4)}>
+        <CacheGrid x={56} y={116 + r * 18} cols={8} rows={1} cw={26} ch={14} gx={4} gy={4} />
+      </g>
+    ))}
     <text {...caption} x={56} y={236}>KV cache: one column of K and V per token</text>
     <Tag x={56} y={268} text="compute bound" tone="accent" />
     <Tag x={152} y={268} text="matrix x matrix" />
 
     <Panel x={328} y={56} w={272} h={240} />
-    <TokenRow x={344} y={70} w={22} h={18} gap={5} tokens={PROMPT} from={0} />
-    <g className={GATE} style={delay(2150)}>
-      <g className={ANIM.pulse}>
-        <rect x={560} y={70} width={22} height={18} rx={3} fill={ACCENT} fillOpacity={0.25} stroke={ACCENT} strokeWidth={1} />
-        <text {...mono} x={571} y={82.5} textAnchor="middle" fill={ACCENT}>new</text>
-      </g>
+    <TokenRow x={344} y={70} w={22} h={18} gap={5} tokens={PROMPT} />
+    <g className={CC.pop} style={cue(2.15)}>
+      <rect x={560} y={70} width={22} height={18} rx={3} fill={ACCENT} fillOpacity={0.25} stroke={ACCENT} strokeWidth={1} />
+      <text {...mono} x={571} y={82.5} textAnchor="middle" fill={ACCENT}>new</text>
     </g>
-    <Edge d="M571 110V94" uid={uid} className={GATE} style={delay(2000)} />
+    <Edge d="M571 110V94" uid={uid} className={CC.fade} style={cue(2.0)} />
     <CacheGrid x={344} y={116} cols={8} rows={6} cw={22} ch={14} gx={5} gy={4} outline />
-    <CacheGrid x={344} y={116} cols={8} rows={6} cw={22} ch={14} gx={5} gy={4} from={0} />
+    <CacheGrid x={344} y={116} cols={8} rows={6} cw={22} ch={14} gx={5} gy={4} />
     {Array.from({ length: 6 }, (_, r) => (
-      <rect key={r} x={560} y={116 + r * 18} width={22} height={14} rx={2} fill={ACCENT} fillOpacity={0.18} stroke={ACCENT} strokeOpacity={0.7} strokeWidth={1} strokeDasharray="2 2" className={GATE} style={delay(2500 + r * 90)} />
+      <rect key={r} x={560} y={116 + r * 18} width={22} height={14} rx={2} fill={ACCENT} fillOpacity={0.18} stroke={ACCENT} strokeOpacity={0.7} strokeWidth={1} strokeDasharray="2 2" className={CC.fade} style={cue(2.5 + r * 0.09, 0.4)} />
     ))}
     <g transform="translate(344 116)">
-      <g className={GO} style={go(189, 0, 1400)}>
+      <g className={CC.move} style={ride('M0 0 L189 0', 1.2, 0.7)}>
         <rect width={22} height={104} fill={PAPER} fillOpacity={0.18} />
       </g>
-      <g className={GO} style={go(216, 0, 3500)}>
+      <g className={CC.move} style={ride('M0 0 L216 0', 3.4, 0.8)}>
         <rect width={22} height={104} fill={PAPER} fillOpacity={0.18} />
       </g>
     </g>
@@ -239,9 +232,13 @@ const CONT: [number, number][][] = [
   [[104, 80], [188, 200], [392, 196]],
 ];
 
+/* 12 s timeline: both panels run on one clock (a cursor sweeps the shared time axis); once the run is drawn, the idle
+   stretches static batching wasted are marked, and the continuous slots are shown with no gap. */
+const BATCH_AT = 0.5;
+const BATCH_T = 6;
+const IDLE_AT = BATCH_AT + BATCH_T + 0.3;
 const ContinuousBatching: CoverComponent = ({ uid, title, className }) => (
-  <CoverFrame uid={uid} title={title} className={className} glow={[320, 190, 240]}>
-    <style>{STYLE}</style>
+  <CoverFrame uid={uid} title={title} className={className} glow={[320, 190, 240]} loop={12}>
     <text {...caption} x={40} y={44}>Static batching: four slots, one batch at a time</text>
     <Panel x={40} y={56} w={560} h={112} />
     {STATIC_1.map((w, i) => {
@@ -249,7 +246,7 @@ const ContinuousBatching: CoverComponent = ({ uid, title, className }) => (
       return (
         <g key={`s1-${i}`}>
           <text {...mono} x={52} y={y + 11.5} fill={TEXT_MUTED}>slot {i}</text>
-          <g className={GATE} style={delay(0)}>
+          <g>
             <Seq x={104} y={y} w={w} tone={ACCENT} />
             {w < 240 && <Idle x={104 + w + 4} y={y} w={240 - w - 4} />}
             <Seq x={352} y={y} w={STATIC_2[i]} tone={GREEN} />
@@ -258,8 +255,19 @@ const ContinuousBatching: CoverComponent = ({ uid, title, className }) => (
         </g>
       );
     })}
+    <g className={CC.flash} style={cue(IDLE_AT, 1.6)}>
+      {STATIC_1.map((w, i) => {
+        const y = 68 + i * 22;
+        return (
+          <g key={`idle-${i}`}>
+            {w < 240 && <Idle x={104 + w + 4} y={y} w={240 - w - 4} flash />}
+            {STATIC_2[i] < 236 && <Idle x={352 + STATIC_2[i] + 4} y={y} w={236 - STATIC_2[i] - 4} flash />}
+          </g>
+        );
+      })}
+    </g>
     <path d="M348 62V154" stroke={LINE} strokeWidth={1} strokeDasharray="3 3" />
-    <Timeline x={104} y={64} w={484} h={92} />
+    <Timeline x={104} y={64} w={484} h={92} at={BATCH_AT} t={BATCH_T} />
     <text {...caption} x={104} y={162}>the next batch starts only when the longest sequence of this one ends</text>
 
     <text {...caption} x={40} y={190}>Continuous batching: the scheduler runs at every decode step</text>
@@ -269,13 +277,16 @@ const ContinuousBatching: CoverComponent = ({ uid, title, className }) => (
       return (
         <g key={`c-${i}`}>
           <text {...mono} x={52} y={y + 11.5} fill={TEXT_MUTED}>slot {i}</text>
-          <g className={GATE} style={delay(0)}>
+          <g>
             {row.map(([x, w], j) => <Seq key={`${x}-${j}`} x={x} y={y} w={w} tone={j % 2 === 0 ? ACCENT : GREEN} />)}
           </g>
         </g>
       );
     })}
-    <Timeline x={104} y={210} w={484} h={92} />
+    <Timeline x={104} y={210} w={484} h={92} at={BATCH_AT} t={BATCH_T} />
+    {CONT.flatMap((row, i) => row.slice(1).map(([x]) => (
+      <Ping key={`join-${i}-${x}`} cx={x} cy={222 + i * 22} r={6} at={BATCH_AT + ((x - 104) / 484) * BATCH_T} tone={GREEN} />
+    )))}
     <text {...caption} x={104} y={308}>a slot frees at the next step and the newcomer's prefill runs in that same step</text>
 
     <Tag x={40} y={336} text="idle slot" tone="rose" />
@@ -290,11 +301,14 @@ const DRAFT = ['the', 'cache', 'is', 'read', 'every'];
 const RATIO = ['p/q 1.3', 'p/q 0.9', 'p/q 0.6', 'p/q 0.1', 'p/q 0.8'];
 const RESULT: [string, string, boolean][] = [['the', GREEN, false], ['cache', GREEN, false], ['is', GREEN, false], ['at', AMBER, false], ['every', ROSE, true]];
 const COL = (i: number) => 148 + i * 72;
-const HOP = 520;
+const HOP = 0.52;
+const VERIFY = 3.0;
 
+/* 9.6 s timeline: the draft model hops five times, one token per hop; the target then frames all five positions in
+   a single pass and writes every p/q ratio at once (the fourth is rejected), and the result row keeps the accepted
+   prefix, the corrected token and the discarded tail. */
 const SpeculativeDecoding: CoverComponent = ({ uid, title, className }) => (
-  <CoverFrame uid={uid} title={title} className={className} glow={[320, 190, 240]}>
-    <style>{STYLE}</style>
+  <CoverFrame uid={uid} title={title} className={className} glow={[320, 190, 240]} loop={9.6}>
     <text {...caption} x={40} y={44}>Draft proposes, target verifies, the acceptance rule keeps the target's distribution</text>
 
     <Panel x={40} y={56} w={560} h={76} />
@@ -302,18 +316,16 @@ const SpeculativeDecoding: CoverComponent = ({ uid, title, className }) => (
     <Edge d="M134 101H146" uid={uid} />
     {DRAFT.map((t, i) => (
       <g key={`hop-${t}`} transform={`translate(${i === 0 ? 94 : COL(i) - 44} 101)`}>
-        <g className={GO} style={go(i === 0 ? 82 : 72, 0, 200 + i * HOP)}>
-          <circle r={2.5} fill={ACCENT} />
-        </g>
+        <Token d={`M0 0 L${i === 0 ? 82 : 72} 0`} at={0.2 + i * HOP} t={0.4} r={2.5} />
       </g>
     ))}
-    <g className={GATE} style={delay(0)}>
+    <g className={CC.rise} style={cue(0)}>
       <rect x={56} y={88} width={76} height={26} rx={3} fill={NODE_FILL_2} stroke={LINE} strokeWidth={1} />
       <text {...mono} x={94} y={104.5} textAnchor="middle" fill={TEXT_MUTED}>context</text>
     </g>
     {DRAFT.map((t, i) => (
       <g key={t}>
-        <g className={GATE} style={delay(500 + i * HOP)}>
+        <g className={CC.rise} style={cue(0.55 + i * HOP)}>
           <rect x={COL(i)} y={88} width={56} height={26} rx={3} fill={ACCENT} fillOpacity={0.18} stroke={ACCENT} strokeOpacity={0.7} strokeWidth={1} />
           <text {...mono} x={COL(i) + 28} y={104.5} textAnchor="middle">{t}</text>
         </g>
@@ -325,20 +337,21 @@ const SpeculativeDecoding: CoverComponent = ({ uid, title, className }) => (
 
     <Panel x={40} y={148} w={560} h={76} />
     <text {...caption} x={56} y={166}>target model: one forward pass scores all positions in parallel</text>
-    <path d="M144 176H496V212H144Z" fill="none" stroke={ACCENT} strokeOpacity={0.7} strokeWidth={1.25} pathLength={1} className={DRAW} style={delay(3000)} />
+    <path d="M144 176H496V212H144Z" fill="none" stroke={ACCENT} strokeOpacity={0.7} strokeWidth={1.25} pathLength={1} className={CC.draw} style={cue(VERIFY, 0.75)} />
     {RATIO.map((t, i) => (
-      <g key={t} className={GATE} style={delay(3500)}>
+      <g key={t} className={CC.fade} style={cue(VERIFY + 0.5)}>
         <rect x={COL(i)} y={180} width={56} height={26} rx={3} fill={i === 3 ? ROSE : ACCENT} fillOpacity={0.14} stroke={i === 3 ? ROSE : ACCENT} strokeOpacity={0.6} strokeWidth={1} />
         <text {...mono} x={COL(i) + 28} y={196.5} textAnchor="middle" fill={i === 3 ? ROSE : undefined}>{t}</text>
       </g>
     ))}
+    <Ping cx={COL(3) + 28} cy={193} r={12} at={VERIFY + 0.75} tone={ROSE} />
     <text {...caption} x={508} y={189}>one pass, cost</text>
     <text {...caption} x={508} y={201}>about one token</text>
 
     <Panel x={40} y={240} w={560} h={76} />
     <text {...caption} x={56} y={258}>result: accepted prefix, one corrected token, the rest discarded</text>
     {RESULT.map(([t, tone, dead], i) => (
-      <g key={t} className={GATE} style={delay(3800 + i * 140)}>
+      <g key={t} className={CC.pop} style={cue(VERIFY + 1.0 + i * 0.14)}>
         <rect x={COL(i)} y={272} width={56} height={26} rx={3} fill={tone} fillOpacity={dead ? 0.05 : 0.2} stroke={tone} strokeOpacity={dead ? 0.5 : 0.75} strokeWidth={1} strokeDasharray={dead ? '3 3' : undefined} />
         <text {...mono} x={COL(i) + 28} y={288.5} textAnchor="middle" fill={dead ? TEXT_MUTED : tone}>{t}</text>
       </g>

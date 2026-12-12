@@ -1,0 +1,150 @@
+/* reader-motion: motion layer for the readers (/case-studies/<slug>, /notes/<slug>, /projects/<slug>), see AGENTS.md.
+   Everything is scoped under .rd-page (articles) or .pj (projects); the file is global and loads last.
+   Transform and opacity only. Entrances are CSS keyframes (play before hydration and without JS). Scroll reveals:
+   ReaderFX adds .rm-on to the page root only after marking on-screen blocks .in, so the hidden pre-states below
+   never apply without JS; each block's transition sits on its .in rule, so arming never fades anything out.
+   Deliberately not switched off for reduced motion (owner decision, AGENTS.md rule 5). */
+
+.rd-page,.pj{--rm-out:cubic-bezier(.16,1,.3,1);--rm-io:cubic-bezier(.65,0,.35,1);--rm-soft:cubic-bezier(.22,.8,.2,1)}
+
+@keyframes rm-rise{from{opacity:0;transform:translate3d(0,16px,0)}}
+@keyframes rm-fade{from{opacity:0}}
+@keyframes rm-word{from{transform:translate3d(0,112%,0)}}
+@keyframes rm-settle{from{opacity:0;transform:translate3d(0,26px,0) scale(.965)}}
+@keyframes rm-lift{from{transform:translate3d(0,26px,0) scale(.965)}}
+@keyframes rm-zoom{from{transform:scale(1.06)}}
+@keyframes rm-sweep{0%{opacity:0;transform:translate3d(0,calc(-50% - 48px),0)}14%,82%{opacity:1}100%{opacity:0;transform:translate3d(0,calc(50% + 48px),0)}}
+@keyframes rm-rail{0%{opacity:1;transform:scaleY(0)}68%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(1)}}
+
+/* ================= entrance: title block and cover ================= */
+/* Word masks (SplitWords): each word rises out of its own clip. Transform only, no opacity, so the h1 paints at once
+   for LCP. The padding/negative-margin pairs keep ascenders, descenders and the tight tracking from being clipped
+   without changing line boxes. */
+.rd-page .rd-title .rw,.pj h1 .rw{display:inline-block;max-width:100%;overflow:hidden;vertical-align:top;padding:.08em .07em .14em 0;margin:-.08em -.07em -.14em 0}
+.rd-page .rd-title .rw>span,.pj h1 .rw>span{display:inline-block;animation:rm-word 1s var(--rm-out) calc(60ms + min(var(--i,0),12) * 42ms) both}
+
+.rd-page .rd-kicker{animation:rm-rise .7s var(--rm-out) both}
+.rd-page .rd-dek{animation:rm-rise .9s var(--rm-out) .32s both}
+.rd-page .rd-tags li{animation:rm-rise .7s var(--rm-out) .42s both}
+.rd-page .rd-tags li:nth-child(2){animation-delay:.46s}.rd-page .rd-tags li:nth-child(3){animation-delay:.5s}
+.rd-page .rd-tags li:nth-child(4){animation-delay:.54s}.rd-page .rd-tags li:nth-child(5){animation-delay:.58s}
+.rd-page .rd-tags li:nth-child(n+6){animation-delay:.62s}
+.rd-page .rd-cover{animation:rm-settle 1.2s var(--rm-out) .26s both}
+
+.pj .pj-crumb{animation:rm-rise .7s var(--rm-out) both}
+.pj .pj-kind{animation:rm-rise .7s var(--rm-out) .06s both}
+.pj .pj-act{animation:rm-rise .8s var(--rm-out) .4s both}
+.pj .pj-art{animation:rm-settle 1.2s var(--rm-out) .3s both}
+/* The screenshot is the likely LCP image (priority): lift and zoom without ever holding it at opacity 0. */
+.pj .pj-art.shot{animation-name:rm-lift;animation-delay:.12s}
+.pj .pj-art.shot img{animation:rm-zoom 1.8s var(--rm-out) .12s both}
+
+/* ================= header: progress bar on the sticky bar, name / back-to-top swap ================= */
+.rd-page .rd-top .rd-progress{position:absolute;top:auto;bottom:-1px;left:0;right:0;height:2px;z-index:1;background:linear-gradient(90deg,var(--deep),var(--blue));transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
+.rd-page .rd-topr{display:grid;align-items:center;justify-items:end;min-width:0}
+.rd-page .rd-topr>*{grid-area:1/1}
+.rd-page .rd-home{transition:opacity .3s var(--rm-soft),transform .45s var(--rm-out),visibility 0s}
+.rd-page .rd-totop{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 12px;border-radius:999px;background:var(--tint);color:var(--deep);opacity:0;visibility:hidden;transform:translate3d(0,10px,0);transition:opacity .3s var(--rm-soft),transform .45s var(--rm-out),visibility 0s .45s,background-color .2s}
+.rd-page .rd-totop svg{transition:transform .3s var(--rm-out)}
+.rd-page .rd-totop:hover{color:var(--blue)}
+.rd-page .rd-totop:hover svg{transform:translateY(-2px)}
+.rd-page .rd-top.up .rd-totop{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.rd-page .rd-top.up .rd-home{opacity:0;visibility:hidden;transform:translate3d(0,-10px,0);transition:opacity .25s var(--rm-soft),transform .45s var(--rm-out),visibility 0s .45s}
+
+/* ================= anchors: land below the 60px sticky bar ================= */
+.rd-page .rd-body :is(h2,h3,h4){scroll-margin-top:92px}
+.rd-page .rd-title{scroll-margin-top:92px}
+.rd-page .rd-title:focus,.rd-page .rd-body :is(h2,h3,h4):focus{outline:none}
+.rd-page .rd-title:focus-visible,.rd-page .rd-body :is(h2,h3,h4):focus-visible{outline:2px solid var(--blue);outline-offset:6px;border-radius:6px}
+
+/* ================= scroll reveals ================= */
+/* Generic block: fade and rise. */
+.rd-page.rm-on .rd-body>:not(.in),
+.rd-page.rm-on .rd-brief>div:not(.in),
+.rd-page.rm-on .rd-end:not(.in),
+.pj.rm-on .pj-desc:not(.in),
+.pj.rm-on .pj-next:not(.in){opacity:0;transform:translate3d(0,18px,0)}
+.rd-page .rd-body>.in,
+.rd-page .rd-brief>div.in,
+.rd-page .rd-end.in,
+.pj .pj-desc.in,
+.pj .pj-next.in{transition:opacity .8s var(--rm-soft) var(--rd-d,0ms),transform 1s var(--rm-out) var(--rd-d,0ms)}
+
+/* Media blocks settle with a touch of scale. */
+.rd-page.rm-on .rd-body>:is(figure,.rd-mermaid,.rd-code):not(.in){transform:translate3d(0,22px,0) scale(.985)}
+
+/* Headings: a short accent line above draws in after the heading rises (absolute, so no layout cost). */
+.rd-page .rd-body>:is(h2,h3){position:relative}
+.rd-page .rd-body>:is(h2,h3)::before{content:"";position:absolute;left:0;top:-14px;width:28px;height:2px;border-radius:2px;background:var(--blue);transform-origin:0 50%}
+.rd-page.rm-on .rd-body>:is(h2,h3):not(.in)::before{transform:scaleX(0)}
+.rd-page .rd-body>:is(h2,h3).in::before{transition:transform .9s var(--rm-out) calc(var(--rd-d,0ms) + .22s)}
+
+/* Rules draw across. */
+.rd-page.rm-on .rd-body>hr:not(.in){opacity:1;transform:scaleX(0)}
+.rd-page .rd-body>hr{transform-origin:0 50%}
+.rd-page .rd-body>hr.in{transition:transform 1.1s var(--rm-out) var(--rd-d,0ms)}
+
+/* Lists and tables: the box stays, its items stagger in. The table wrapper scrolls on x only, so the lowered rows
+   never flash a vertical scrollbar (Windows) while they rise. */
+.rd-page .rd-table{overflow-y:hidden}
+.rd-page.rm-on .rd-body>:is(ul,ol,.rd-table):not(.in){opacity:1;transform:none}
+.rd-page.rm-on .rd-body>:is(ul,ol):not(.in)>li,
+.rd-page.rm-on .rd-body>.rd-table:not(.in) tr,
+.pj.rm-on .pj-facts:not(.in) dl>div,
+.pj.rm-on .pj-facts:not(.in) :is(h2,.pj-tech),
+.pj.rm-on .pj-more:not(.in) :is(h2,li){opacity:0;transform:translate3d(0,12px,0)}
+.rd-page .rd-body>:is(ul,ol).in>li,
+.rd-page .rd-body>.rd-table.in tr,
+.pj .pj-facts.in dl>div,
+.pj .pj-facts.in :is(h2,.pj-tech),
+.pj .pj-more.in :is(h2,li){transition:opacity .7s var(--rm-soft) calc(var(--rd-d,0ms) + var(--n,0) * 55ms),transform .85s var(--rm-out) calc(var(--rd-d,0ms) + var(--n,0) * 55ms)}
+.rd-page .rd-body>:is(ul,ol)>li:nth-child(2),.rd-page .rd-table tbody tr:nth-child(1),.pj .pj-facts dl>div:nth-child(2),.pj .pj-more li:nth-child(1){--n:1}
+.rd-page .rd-body>:is(ul,ol)>li:nth-child(3),.rd-page .rd-table tbody tr:nth-child(2),.pj .pj-facts dl>div:nth-child(3),.pj .pj-more li:nth-child(2){--n:2}
+.rd-page .rd-body>:is(ul,ol)>li:nth-child(4),.rd-page .rd-table tbody tr:nth-child(3),.pj .pj-facts dl>div:nth-child(4),.pj .pj-more li:nth-child(3){--n:3}
+.rd-page .rd-body>:is(ul,ol)>li:nth-child(5),.rd-page .rd-table tbody tr:nth-child(4),.pj .pj-facts dl>div:nth-child(5){--n:4}
+.rd-page .rd-body>:is(ul,ol)>li:nth-child(6),.rd-page .rd-table tbody tr:nth-child(5),.pj .pj-facts dl>div:nth-child(6){--n:5}
+.rd-page .rd-body>:is(ul,ol)>li:nth-child(7),.rd-page .rd-table tbody tr:nth-child(6),.pj .pj-facts h2{--n:6}
+.rd-page .rd-body>:is(ul,ol)>li:nth-child(n+8),.rd-page .rd-table tbody tr:nth-child(n+7),.pj .pj-facts .pj-tech{--n:7}
+
+/* Code: rises, then a highlight band sweeps the lines once while a blue rail draws down the left edge. */
+.rd-page .rd-code{position:relative}
+.rd-page .rd-code::before,.rd-page .rd-code::after{content:"";position:absolute;left:0;top:41px;bottom:0;pointer-events:none;opacity:0}
+.rd-page .rd-code::after{right:0;background:linear-gradient(180deg,rgba(31,94,255,0),rgba(31,94,255,.085) 50%,rgba(31,94,255,0)) 0 50%/100% 96px no-repeat}
+.rd-page .rd-code::before{width:2px;background:var(--blue);transform-origin:50% 0;z-index:1}
+.rd-page .rd-code.in::after{animation:rm-sweep 1.6s var(--rm-io) calc(var(--rd-d,0ms) + .35s) both}
+.rd-page .rd-code.in::before{animation:rm-rail 1.6s var(--rm-io) calc(var(--rd-d,0ms) + .35s) both}
+
+/* Mermaid: the rendered diagram fades in over its source text; nodes and edges follow in a short cascade. */
+.rd-page .rd-mermaid svg{animation:rm-fade .6s var(--rm-soft) both}
+.rd-page .rd-mermaid.in svg :is(.node,.cluster){animation:rm-fade .6s var(--rm-soft) calc(var(--rd-d,0ms) + .2s + var(--n,0) * 60ms) both}
+.rd-page .rd-mermaid.in svg :is(.edgePath,.flowchart-link,.edgeLabel){animation:rm-fade .7s var(--rm-soft) calc(var(--rd-d,0ms) + .55s) both}
+.rd-page .rd-mermaid svg .node:nth-child(2){--n:1}.rd-page .rd-mermaid svg .node:nth-child(3){--n:2}
+.rd-page .rd-mermaid svg .node:nth-child(4){--n:3}.rd-page .rd-mermaid svg .node:nth-child(5){--n:4}
+.rd-page .rd-mermaid svg .node:nth-child(6){--n:5}.rd-page .rd-mermaid svg .node:nth-child(n+7){--n:6}
+
+/* ================= "On this page" rail (desktop, where the left gutter fits) ================= */
+.rd-page .rd-flow{position:relative}
+.rd-page .rd-toc{display:none}
+@media (min-width:1280px){
+  .rd-page .rd-toc{display:block;position:absolute;top:0;bottom:0;right:calc(100% + 12px);width:208px}
+  .rd-page .rd-toc-in{position:sticky;top:92px;max-height:calc(100vh - 124px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:2px 0 8px}
+  .rd-page .rd-toc-in::-webkit-scrollbar{display:none}
+}
+.rd-page .rd-toc-h{color:var(--faint);margin-bottom:12px}
+.rd-page .rd-toc-rail{position:relative;border-left:1px solid var(--line)}
+.rd-page .rd-toc-ind{position:absolute;left:-1px;top:0;width:2px;height:1px;background:var(--blue);transform-origin:0 0;opacity:0;transition:transform .6s var(--rm-out),opacity .3s var(--rm-soft)}
+.rd-page .rd-toc-ind.on{opacity:1}
+.rd-page .rd-toc li a{display:flex;gap:10px;padding:6px 0 6px 14px;font-size:13.5px;line-height:1.4;color:var(--muted);transition:color .25s var(--rm-soft)}
+.rd-page .rd-toc li a>span:last-child{transition:transform .35s var(--rm-out)}
+.rd-page .rd-toc li a .mono{flex:none;padding-top:1px;font-size:11px;color:var(--faint);transition:color .25s var(--rm-soft)}
+.rd-page .rd-toc li a:hover{color:var(--ink)}
+.rd-page .rd-toc li a:hover>span:last-child{transform:translateX(3px)}
+.rd-page .rd-toc li a.on{color:var(--ink)}
+.rd-page .rd-toc li a.on .mono{color:var(--blue)}
+.rd-page .rd-toc li.sub a{padding-left:26px;font-size:13px}
+.rd-page .rd-toc-foot{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:18px;padding-left:15px}
+.rd-page .rd-toc-pct{color:var(--faint)}
+.rd-page .rd-toc-pct:empty{display:none}
+.rd-page .rd-toc-top{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--blue)}
+.rd-page .rd-toc-top svg{transition:transform .3s var(--rm-out)}
+.rd-page .rd-toc-top:hover svg{transform:translateY(-2px)}

@@ -1,24 +1,43 @@
 /* articles: additions on top of src/app/site.css (global so deferred sections keep their CSS in the server HTML). */
 
-/* ---------- cover motion: on every device while the cover is on screen (CoverFrame adds .cover-live) ----------
-   globals.css still holds the old rules behind (hover:hover) and (min-width:768px); these ungated rules win on
-   phones too. Transform, opacity and stroke-dashoffset only. */
-.cover-live .ca-flow{animation:ca-flow 1.6s linear infinite}
-.cover-live .ca-pulse{animation:ca-pulse 2.4s ease-in-out infinite}
-.cover-live .ca-drift{animation:ca-drift 4s ease-in-out infinite}
-.cover-live .ca-rise{animation:ca-rise 3.6s ease-in-out infinite}
-.cover-live .ca-spin{animation:ca-spin 14s linear infinite}
-.cover-live .ca-scan{animation:ca-scan 3.2s ease-in-out infinite}
-.cover-live .ca-blink{animation:ca-blink 1.4s steps(1,end) infinite}
-.cover-live .ca-grow{animation:ca-grow-loop 6s cubic-bezier(.16,1,.3,1) infinite}
-.cover-live .ca-travel{animation:ca-travel 2s linear infinite}
-.ca-draw{stroke-dasharray:1;stroke-dashoffset:1}
-.cover-live .ca-draw{animation:ca-draw-loop 7s cubic-bezier(.16,1,.3,1) infinite}
-.cover-live .cs-hop{animation:cs-hop 10s linear infinite both}
-.cover-live .cs-hop-s{animation:cs-hop-s 10s linear infinite both}
-.cover-live .cs-window{animation:cs-window 10s linear infinite both}
-.cover-live .cs-hold{animation:cs-hold 10s linear infinite both}
-@media (prefers-reduced-motion:reduce){.cover-live *{animation:none!important}.ca-draw{stroke-dashoffset:0}}
+/* ---------- cover choreography: CC classes from covers/shared.tsx (CoverFrame `loop` prop) ----------
+   One timeline per cover. Each node plays once at its cue --cc-d (seconds) for --cc-t, holding nodes then leave together at
+   --cv-end, and CoverFrame's clock remounts the scene each --cc-loop. Base styles are the finished frame, so a cover that
+   is not live (or is paused) reads complete; hidden states exist only inside keyframes, except transient overlays
+   (tokens, sweeps, flashes, pings), which are hidden at rest. Transform, opacity and stroke-dashoffset only. */
+svg.cc{--cv-expo:cubic-bezier(.16,1,.3,1);--cv-back:cubic-bezier(.34,1.56,.64,1);--cv-io:cubic-bezier(.65,0,.35,1);--cv-exit:cubic-bezier(.55,0,.85,.35);--cv-end:calc(var(--cc-loop,9.6s) - .7s)}
+.cc-move,.cc-sweep,.cc-flash,.cc-ping{opacity:0}
+.cc-move{offset-rotate:0deg}
+.cc-rise,.cc-pop,.cc-grow,.cc-growy,.cc-ping{transform-box:fill-box}
+.cc-pop,.cc-ping{transform-origin:center}
+.cc-grow{transform-origin:0 50%}
+.cc-growy{transform-origin:50% 100%}
+.cc-slide{transform:translateX(var(--cc-sx,0px))}
+.cover-live .cc-clock{animation:cc-clock var(--cc-loop,9.6s) linear both}
+.cover-live .cc-fade{animation:cc-fade var(--cc-t,.6s) var(--cc-e,var(--cv-expo)) var(--cc-d,0s) both,cc-exit .5s var(--cv-exit) var(--cv-end) forwards}
+.cover-live .cc-rise{animation:cc-rise var(--cc-t,.7s) var(--cc-e,var(--cv-expo)) var(--cc-d,0s) both,cc-exit .5s var(--cv-exit) var(--cv-end) forwards}
+.cover-live .cc-pop{animation:cc-pop var(--cc-t,.55s) var(--cc-e,var(--cv-back)) var(--cc-d,0s) both,cc-exit .5s var(--cv-exit) var(--cv-end) forwards}
+.cover-live .cc-grow{animation:cc-grow var(--cc-t,.9s) var(--cc-e,var(--cv-expo)) var(--cc-d,0s) both,cc-exit .5s var(--cv-exit) var(--cv-end) forwards}
+.cover-live .cc-growy{animation:cc-growy var(--cc-t,.8s) var(--cc-e,var(--cv-expo)) var(--cc-d,0s) both,cc-exit .5s var(--cv-exit) var(--cv-end) forwards}
+.cover-live .cc-draw{stroke-dasharray:1;animation:cc-draw var(--cc-t,1.1s) var(--cc-e,var(--cv-io)) var(--cc-d,0s) both,cc-exit .5s var(--cv-exit) var(--cv-end) forwards}
+.cover-live .cc-move{animation:cc-move var(--cc-t,.6s) var(--cc-e,var(--cv-io)) var(--cc-d,0s) both}
+.cover-live .cc-sweep{animation:cc-sweep var(--cc-t,1.2s) var(--cc-e,var(--cv-io)) var(--cc-d,0s) both}
+.cover-live .cc-flash{animation:cc-flash var(--cc-t,.9s) linear var(--cc-d,0s) both}
+.cover-live .cc-ping{animation:cc-ping var(--cc-t,.8s) var(--cv-expo) var(--cc-d,0s) forwards}
+.cover-live .cc-slide{animation:cc-slide var(--cc-t,2s) var(--cc-e,linear) var(--cc-d,0s) both}
+@keyframes cc-clock{to{opacity:0}}
+@keyframes cc-fade{from{opacity:0}}
+@keyframes cc-rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes cc-pop{from{opacity:0;transform:scale(.4)}}
+@keyframes cc-grow{from{transform:scaleX(0)}}
+@keyframes cc-growy{from{transform:scaleY(0)}}
+@keyframes cc-draw{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}to{stroke-dashoffset:0}}
+@keyframes cc-exit{to{opacity:0}}
+@keyframes cc-move{0%{offset-distance:0%;opacity:0}12%,88%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@keyframes cc-sweep{0%{transform:translateX(0);opacity:0}12%,88%{opacity:1}100%{transform:translateX(var(--cc-sx,100px));opacity:0}}
+@keyframes cc-flash{0%,100%{opacity:0}18%,78%{opacity:1}}
+@keyframes cc-ping{0%{opacity:.9;transform:scale(.5)}100%{opacity:0;transform:scale(2)}}
+@keyframes cc-slide{from{transform:translateX(0)}to{transform:translateX(var(--cc-sx,0px))}}
 
 /* ---------- home cards: LazyCover slot inside the server-rendered .cv box ---------- */
 .cv .cvslot{position:absolute;inset:0;display:block}
@@ -108,4 +127,3 @@
   .rd-end{grid-template-columns:auto minmax(0,1fr);align-items:center}
   .rd-next{justify-self:end;max-width:420px}
 }
-@media (prefers-reduced-motion:reduce){.rd-next,.rd-back svg,.rd-endback svg{transition:none}}
