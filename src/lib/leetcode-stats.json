@@ -1,8 +1,8 @@
 {
-  "totalSolved": 1466,
+  "totalSolved": 1467,
   "totalQuestions": 4143,
-  "acceptanceRate": 89.73016512283529,
-  "ranking": 9630,
+  "acceptanceRate": 89.73429951690821,
+  "ranking": 9634,
   "easy": {
     "total": 980,
     "solved": 320
@@ -13,6 +13,6 @@
   },
   "hard": {
     "total": 1001,
-    "solved": 552
+    "solved": 553
   }
 }
