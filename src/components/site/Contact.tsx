@@ -14,7 +14,7 @@ const BUTTONS = ['GitHub', 'LinkedIn', 'WhatsApp', 'Telegram', 'Instagram'].map(
 const CONNECT = ['GitHub', 'LinkedIn', 'Email', 'WhatsApp', 'Telegram', 'Instagram'].map(channel);
 
 /**
- * Contact and footer. The "© 2026" string below is rewritten every January by .github/workflows/update-year.yml.
+ * Contact and footer. The "© 2027" string below is rewritten every January by .github/workflows/update-year.yml.
  * Behaviour (magnetic email button with a fill that grows from the pointer, a soft glow that follows the pointer
  * across the section, copy email) lives in fx/contact.ts; every link works without it. The solution chips and the
  * footer columns reveal on their own; footer links draw their underline on hover (motion-home-b.css).
@@ -47,7 +47,7 @@ export default function Contact() {
           <div><span className="mono">For machines</span>{MACHINES.map(([h, l]) => <a key={h} href={h}>{l}</a>)}</div>
         </div>
         <footer className="foot mono">
-          <span>© 2026 {profile.name} · {profile.headline} · {profile.location.label}</span>
+          <span>© 2027 {profile.name} · {profile.headline} · {profile.location.label}</span>
           <span><a href="/llms.txt">llms.txt</a> · <a href="/ai-profile.json">ai-profile.json</a></span>
         </footer>
       </div>

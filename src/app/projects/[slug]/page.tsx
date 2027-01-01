@@ -162,7 +162,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
       </main>
 
       <footer className="wrap pj-foot mono">
-        <span>© 2026 {profile.name} · {profile.headline} · {profile.location.label}</span>
+        <span>© 2027 {profile.name} · {profile.headline} · {profile.location.label}</span>
         <span><a href="/#projects">All projects</a> · <a href="/llms.txt">llms.txt</a></span>
       </footer>
     </div>
